@@ -197,7 +197,7 @@ border:1px solid #ffb8d9;color:#fff;background:#1b132eaa;padding:11px 16px;borde
 <div id="fx">
   <button data-tod="day" class="on">白天</button><button data-tod="dusk">黃昏</button><button data-tod="night">夜晚</button>
   <span class="sep"></span>
-  <button id="bRain">下雨</button><button id="bBloom" class="on">光暈</button><button id="bFilm" class="on">底片</button><button id="bSound">聲音</button>
+  <button id="bRain">下雨</button><button id="bBloom" style="display:none">光暈</button><button id="bFilm" style="display:none">底片</button><button id="bSound">聲音</button>
 </div>
 <div id="mapWrap"><canvas id="map" width="320" height="320"></canvas></div>
 <button id="helpBtn" class="chip">操作 ／ 傳送</button>
@@ -234,7 +234,7 @@ border:1px solid #ffb8d9;color:#fff;background:#1b132eaa;padding:11px 16px;borde
     <tr><td>互動／上下車</td><td>E（坐下上課、福利社、借書、健康中心、澆水、投籃…；坐著時再按一次站起來）</td></tr>
     <tr><td>作息</td><td>上課 3 分鐘、下課 100 秒，打開「聲音」可以聽到鐘聲</td></tr>
     <tr><td>開車</td><td>W 油門、S 煞車倒車、A/D 轉向</td></tr>
-    <tr><td>天氣與時間</td><td>畫面上方：白天／黃昏／夜晚、下雨、光暈、底片、聲音</td></tr>
+    <tr><td>天氣與時間</td><td>畫面上方：白天／黃昏／夜晚、下雨、聲音；右下角手機</td></tr>
   </table>
   <h2>快速傳送</h2>
   <div class="tpRow">
@@ -3259,7 +3259,7 @@ const PRESETS={
  day:{top:'#5b95d4',bot:'#d6e2ea',glow:'#000000',fog:'#cfdbe4',fogN:90,fogF:380,hs:'#e6efff',hg:'#8f877a',hemi:0.62,sun:'#fff1da',sunI:0.85,dir:[-70,120,60],night:0,lit:2,bloom:[0.18,0.35,0.9],lift:[0,0,0],gain:[1.02,1.0,0.98],gamma:1.0,sat:1.06,expo:1.0},
  dusk:{top:'#33466e',bot:'#e79a6b',glow:'#5a2a10',fog:'#a87b6c',fogN:50,fogF:300,hs:'#ffc6a0',hg:'#4f4040',hemi:0.5,sun:'#ffad72',sunI:0.72,dir:[-130,30,20],night:0.6,lit:0.62,bloom:[0.7,0.5,0.62],lift:[0.02,0.0,0.03],gain:[1.06,0.97,0.9],gamma:1.0,sat:1.1,expo:1.0},
  night:{top:'#141028',bot:'#4a3048',glow:'#6a3828',fog:'#2a2030',fogN:40,fogF:300,hs:'#7276a6',hg:'#2a2018',hemi:0.5,sun:'#a8b4e0',sunI:0.2,dir:[50,120,-40],night:1,lit:0.48,bloom:[1.05,0.6,0.5],lift:[0.0,0.012,0.03],gain:[1.1,0.99,0.88],gamma:1.0,sat:1.15,expo:1.15}};
-const ST={tod:'day',rain:false,bloom:true,film:true,sound:false,night:1};
+const ST={tod:'day',rain:false,bloom:false,film:false,sound:false,night:1};/*V71：不要光暈和底片*/
 const pmrem=new THREE.PMREMGenerator(renderer);let envRT=null;
 function buildEnv(p){const es=new THREE.Scene();const sm=new THREE.ShaderMaterial({side:THREE.BackSide,uniforms:{top:{value:new THREE.Color(p.top)},bot:{value:new THREE.Color(p.bot)}},vertexShader:SKY_VS,
   fragmentShader:'uniform vec3 top;uniform vec3 bot;varying vec3 vP;void main(){float h=clamp(vP.y*1.4+0.02,0.,1.);gl_FragColor=vec4(mix(bot,top,pow(h,0.6)),1.);\n#include <encodings_fragment>\n}'});
@@ -3284,7 +3284,7 @@ function applyPreset(){const p=PRESETS[ST.tod];ST.night=p.night;
  ROAD.roughnessMap=ST.rain?T_PUDDLE:null;ROAD.needsUpdate=true;
  rain.visible=ST.rain;rainMat.uniforms.uA.value=p.night>0.5?0.32:0.4;rainMat.uniforms.uCol.value.set(p.night>0.5?'#8f9bb0':'#c3cad3');
  if(bloom){bloom.enabled=ST.bloom;bloom.strength=p.bloom[0];bloom.radius=p.bloom[1];bloom.threshold=p.bloom[2];}
- if(finalPass){const u=finalPass.uniforms;u.uLift.value.set(...p.lift);u.uGain.value.set(...p.gain);u.uGamma.value=p.gamma;u.uSat.value=p.sat*(ST.rain?0.9:1);u.uExpo.value=p.expo;const nt=p.night>0.5;u.uGrain.value=ST.film?(nt?0.085:0.05):0;u.uVig.value=ST.film?(nt?0.58:0.42):0.12;u.uBlur.value=ST.film?(nt?1:0.6):0;u.uAsp.value=innerWidth/innerHeight;}
+ if(finalPass){const u=finalPass.uniforms;u.uLift.value.set(...p.lift);u.uGain.value.set(...p.gain);u.uGamma.value=p.gamma;u.uSat.value=p.sat*(ST.rain?0.9:1);u.uExpo.value=p.expo;const nt=p.night>0.5;u.uGrain.value=ST.film?(nt?0.085:0.05):0;u.uVig.value=ST.film?(nt?0.58:0.42):0;u.uBlur.value=ST.film?(nt?1:0.6):0;u.uAsp.value=innerWidth/innerHeight;}
  buildEnv(p);
  document.querySelectorAll('[data-tod]').forEach(b=>b.classList.toggle('on',b.dataset.tod===ST.tod));
  bRain.classList.toggle('on',ST.rain);bBloom.classList.toggle('on',ST.bloom);bFilm.classList.toggle('on',ST.film);bSound.classList.toggle('on',ST.sound);
@@ -5338,7 +5338,7 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
  // 奧昇英國小學：粉紫色大看板、白色招牌、藍色直立招牌
  D64.oxen=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;
   FP(zc,GH+0.55,w-0.4,1.0,TXE(512,96,(g,W,H)=>{g.fillStyle='#f4f4f2';g.fillRect(0,0,W,H);SH_TXT(g,'奧 昇 英 國 小 學',W/2,32,34,'#1d1d1f');SH_TXT(g,'OXEN ENGLISH SCHOOL',W/2,72,26,'#1d1d1f','900','serif');},0.5));
-  FP(zc,GH+2.35,w-0.2,2.5,TXE(512,224,(g,W,H)=>{const gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#c9b8d8');gr.addColorStop(0.5,'#e8c8d0');gr.addColorStop(1,'#d8b8c8');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  FP(zc,GH+2.35,w-0.3,2.5,TXE(512,224,(g,W,H)=>{const gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#c9b8d8');gr.addColorStop(0.5,'#e8c8d0');gr.addColorStop(1,'#d8b8c8');g.fillStyle=gr;g.fillRect(0,0,W,H);
    g.fillStyle='#b03a4a';g.beginPath();g.moveTo(0,H);g.lineTo(W*0.6,H*0.35);g.lineTo(W,H*0.5);g.lineTo(W,H);g.fill();g.fillStyle='#8a8a9a';g.fillRect(W*0.72,62,124,130);g.fillStyle='#6a6a7a';for(let i=0;i<5;i++)g.fillRect(W*0.73+i*24,80,14,40);
    for(let i=0;i<3;i++){g.fillStyle=['#f2d0b0','#e8c0a0','#f4dcc0'][i];g.beginPath();g.arc(50+i*46,140,24,0,7);g.fill();g.fillStyle='#6a4a2a';g.fillRect(30+i*46,112,40,10);}
    SH_TXT(g,'幼兒啟蒙 / 發音 / 繪本班',W*0.25,26,20,'#fff');SH_TXT(g,'英國小學班  牛津小院士班',W*0.74,26,20,'#fff');SH_TXT(g,'奧昇英國小學',W*0.5,108,40,'#fff');SH_TXT(g,'OXEN ENGLISH',W*0.5,146,26,'#fff','900','serif');SH_TXT(g,'→ 來自英國牛津 ←',W*0.5,186,18,'#fff');},0.35));
@@ -5399,7 +5399,7 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
   for(const s of[0,1]){const gp=new THREE.Mesh(new THREE.PlaneGeometry(1.0,2.0),GRL);gp.position.set(FE+0.2+0.5,1.15,s?ge-0.05:gz+0.05);S.add(gp);}
   boxR(FE-0.32,FE+0.12,gz,ge,2.1,0.4,M('#1d1d1f'),{});FP((gz+ge)/2,2.3,ge-gz-0.1,0.32,TXE(128,24,(g,W,H)=>{g.fillStyle='#1d1d1f';g.fillRect(0,0,W,H);SH_TXT(g,'歡 迎 參 觀',W/2,H/2+1,18,'#d9b24a');},0.4),0.33);
   FP(zc+0.6,2.65,3.2,0.38,TXE(256,32,(g,W,H)=>{g.fillStyle='#1a0a0a';g.fillRect(0,0,W,H);SH_TXT(g,'歡迎蒞臨參觀・招生中',W/2,H/2+1,22,'#ff3a2a');},0.9),0.12);
-  FP(zc,GH+3.0,w-0.2,5.6,TXE(256,320,(g,W,H)=>{g.fillStyle='#ecebe6';g.fillRect(0,0,W,H);g.strokeStyle='rgba(80,80,80,.35)';g.lineWidth=2;for(let i=0;i<9;i++){const x=30+(i%3)*80,y=40+Math.floor(i/3)*70;g.beginPath();g.arc(x,y,14,0,7);g.stroke();g.beginPath();g.moveTo(x,y+14);g.lineTo(x,y+44);g.moveTo(x-16,y+26);g.lineTo(x+16,y+26);g.stroke();}
+  FP(zc,GH+3.0,w-0.3,5.6,TXE(256,320,(g,W,H)=>{g.fillStyle='#ecebe6';g.fillRect(0,0,W,H);g.strokeStyle='rgba(80,80,80,.35)';g.lineWidth=2;for(let i=0;i<9;i++){const x=30+(i%3)*80,y=40+Math.floor(i/3)*70;g.beginPath();g.arc(x,y,14,0,7);g.stroke();g.beginPath();g.moveTo(x,y+14);g.lineTo(x,y+44);g.moveTo(x-16,y+26);g.lineTo(x+16,y+26);g.stroke();}
    g.fillStyle='rgba(200,60,60,.35)';g.font=`900 20px ${FONT}`;g.textAlign='center';g.fillText('試讀諮詢專線：',W*0.45,262);g.fillText('(02) 2857-2999',W*0.45,292);g.fillStyle='rgba(230,90,110,.55)';g.beginPath();g.arc(W-40,250,26,0,7);g.fill();},0.15),0.04);};
  // WeLEADZ 學習中心：白色弧形建築、圓形洞洞板、圓窗、拱門、木頭招牌
  D64.wl=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1,top=roofY(o);const WT=M('#efeee9');const ga=z2-2.5;
@@ -5407,7 +5407,7 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
   FP((z1+ga)/2,1.75,ga-z1-0.2,3.2,TXE(256,128,(g,W,H)=>{g.fillStyle='#efeee9';g.fillRect(0,0,W,H);g.fillStyle='#2a2e30';g.beginPath();g.arc(W*0.62,H*0.55,42,0,7);g.fill();g.strokeStyle='#4a4e50';g.lineWidth=3;g.beginPath();g.moveTo(W*0.62-42,H*0.55);g.lineTo(W*0.62+42,H*0.55);g.moveTo(W*0.62,H*0.55-42);g.lineTo(W*0.62,H*0.55+42);g.stroke();
    g.fillStyle='#f0e0f0';g.fillRect(W*0.2,H*0.25,28,70);g.fillStyle='#e85a9a';g.fillRect(W*0.2+4,H*0.25+6,20,26);},0.2),0.27);
   FP(ga+1.25,GH-0.25,2.6,0.75,TXE(256,64,(g,W,H)=>{g.fillStyle='#7a5a3a';g.fillRect(0,0,W,H);for(let y=6;y<H;y+=12){g.fillStyle='#6a4a2a';g.fillRect(0,y,W,3);}SH_TXT(g,'WeLEADZ',W/2,26,34,'#f4f0e8','900','serif');SH_TXT(g,'未來領袖・學習力中心',W/2,52,13,'#f4f0e8');},0.35),0.28);
-  FP(zc,GH+3.2,w,6.2,TXE(256,256,(g,W,H)=>{g.fillStyle='#efeee9';g.fillRect(0,0,W,H);for(const[x,y]of[[40,40],[110,40],[180,40],[40,120],[40,200]]){g.fillStyle='#dcdad4';g.beginPath();g.arc(x,y,26,0,7);g.fill();g.fillStyle='#bdbab2';for(let a=0;a<36;a++){const r=6+(a%3)*7,t=a*0.9;g.fillRect(x+Math.cos(t)*r-1,y+Math.sin(t)*r-1,2,2);}}
+  FP(zc,GH+3.2,w-0.3,6.2,TXE(256,256,(g,W,H)=>{g.fillStyle='#efeee9';g.fillRect(0,0,W,H);for(const[x,y]of[[40,40],[110,40],[180,40],[40,120],[40,200]]){g.fillStyle='#dcdad4';g.beginPath();g.arc(x,y,26,0,7);g.fill();g.fillStyle='#bdbab2';for(let a=0;a<36;a++){const r=6+(a%3)*7,t=a*0.9;g.fillRect(x+Math.cos(t)*r-1,y+Math.sin(t)*r-1,2,2);}}
    g.fillStyle='#dcdad4';g.fillRect(100,90,30,110);for(const[x,y]of[[200,150],[200,215]]){g.fillStyle='#2a2e30';g.beginPath();g.arc(x,y,22,0,7);g.fill();}},0.15),0.3);
   {const c=new THREE.Mesh(new THREE.CylinderGeometry(w*0.35,w*0.35,0.4,20,1,false,0,Math.PI),WT);c.rotation.z=Math.PI/2;c.rotation.y=-Math.PI/2;c.position.set(FE-0.05,top+0.5,zc-w*0.12);c.scale.set(1,1,0.5);S.add(c);}};
  // ===== V68：五華街 惠文(149)～碧華街口 照 Google 街景（151/143/158/133）=====
@@ -5420,40 +5420,40 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
  // 傑升通信（碧華街口轉角）：藍色弧形大招牌＋黃色條、藍色直立招牌、手機市場最低價立牌
  const JIE=TXE(512,144,(g,W,H)=>{g.fillStyle='#2a7ad8';g.fillRect(0,0,W,H);g.fillStyle='#f2c430';g.fillRect(0,H-38,W,38);g.fillStyle='#1d3a9a';g.beginPath();g.moveTo(70,14);g.lineTo(116,92);g.lineTo(24,92);g.closePath();g.fill();g.strokeStyle='#f0b050';g.lineWidth=5;g.beginPath();g.ellipse(70,58,44,14,-0.2,0,7);g.stroke();
    g.lineWidth=6;g.strokeStyle='#1d3a7a';g.font=`900 66px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.strokeText('傑 升 通 信',320,56);g.fillStyle='#e8eef8';g.fillText('傑 升 通 信',320,56);SH_TXT(g,'空機破盤・手機保險・門號申辦・高價回估・三重五華門市',W/2,H-19,20,'#1d3a7a');},0.45);
- D64.jie=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.65,w-0.1,1.5,JIE);SIDEP(o,true,GH+0.65,6,1.5,JIE);
+ D64.jie=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.65,w-0.3,1.5,JIE);SIDEP(o,true,GH+0.65,6,1.5,JIE);
   VBOX(z1+0.5,GH+3.0,4.4,TXE(96,400,(g,W,H)=>{g.fillStyle='#2a7ad8';g.fillRect(0,0,W,H);g.strokeStyle='#fff';g.lineWidth=4;g.strokeRect(4,4,W-8,H-8);for(let i=0;i<4;i++)SH_TXT(g,'傑升通信'[i],W/2,60+i*88,64,'#fff');},0.45),'#2a7ad8');
   for(const zz of[z1+0.7,z2-0.7])FP(zz,1.3,0.75,2.2,TXE(64,192,(g,W,H)=>{g.fillStyle='#1f5fa8';g.fillRect(0,0,W,H);g.fillStyle='#f2c430';for(let i=0;i<4;i++)SH_TXT(g,'挑戰最低'[i],W/2,26+i*36,26,'#f2c430');SH_TXT(g,'手機市場',W/2,170,12,'#fff');},0.35),-2.45);
   FP(zc,1.35,1.5,0.5,TXE(128,40,(g,W,H)=>{g.fillStyle='#1d1d1f';g.fillRect(0,0,W,H);SH_TXT(g,'手機・平板',W/2,H/2+1,20,'#fff');},0.4),-2.45);};
  // 上憶鑰匙刻印行：白色招牌＋黑色鑰匙、「碧華街404號 →」
- D64.key=o=>{const zc=(o.z1+o.z2)/2,w=o.z2-o.z1;FP(zc,GH+1.5,w-0.2,1.7,TXE(256,160,(g,W,H)=>{g.fillStyle='#fbfaf4';g.fillRect(0,0,W,H);g.fillStyle='#f2c430';g.beginPath();g.moveTo(30,8);g.lineTo(120,8);g.lineTo(140,60);g.lineTo(120,112);g.lineTo(30,112);g.lineTo(10,60);g.closePath();g.fill();
+ D64.key=o=>{const zc=(o.z1+o.z2)/2,w=o.z2-o.z1;FP(zc,GH+1.5,w-0.3,1.7,TXE(256,160,(g,W,H)=>{g.fillStyle='#fbfaf4';g.fillRect(0,0,W,H);g.fillStyle='#f2c430';g.beginPath();g.moveTo(30,8);g.lineTo(120,8);g.lineTo(140,60);g.lineTo(120,112);g.lineTo(30,112);g.lineTo(10,60);g.closePath();g.fill();
    g.fillStyle='#1d1d1f';g.fillRect(50,40,50,36);g.fillRect(70,24,12,20);SH_TXT(g,'配鎖',40,24,18,'#1f5fa8');SH_TXT(g,'印刻',60,100,18,'#1f5fa8');SH_TXT(g,'上憶鑰匙刻印行',196,40,18,'#c8302a');SH_TXT(g,'碧華街404號 ➜',W/2+20,136,28,'#c8302a');},0.4),0.1);};
  // 池上飯包：黃色招牌兩層＋直立招牌、紅色「便當65元起」布條
  const CHI=(t1,t2)=>TXE(512,128,(g,W,H)=>{g.fillStyle='#f6d21e';g.fillRect(0,0,W,H);g.fillStyle='#c8302a';g.beginPath();g.arc(52,62,34,0,7);g.fill();g.fillStyle='#fbe0c0';g.beginPath();g.arc(52,70,22,0,7);g.fill();g.fillStyle='#1d1d1f';g.fillRect(30,40,44,14);
    SH_TXT(g,t1,240,64,64,'#d42a2a');SH_TXT(g,t2,430,64,30,'#d42a2a');},0.45);
- D64.chi=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.55,w-0.2,1.0,CHI('池上飯包','2857-8299'));FP(zc+0.4,GH+1.85,w-1.2,1.3,CHI('池上飯包','外送電話'),0.08);
+ D64.chi=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.55,w-0.3,1.0,CHI('池上飯包','2857-8299'));FP(zc+0.4,GH+1.85,w-1.2,1.3,CHI('池上飯包','外送電話'),0.08);
   VBOX(z1+0.45,GH+1.2,4.6,TXE(96,400,(g,W,H)=>{g.fillStyle='#f6d21e';g.fillRect(0,0,W,H);for(let i=0;i<4;i++)SH_TXT(g,'池上飯包'[i],W/2,62+i*88,70,'#d42a2a');},0.45),'#f6d21e');
   FP(zc,2.65,w-1.6,0.6,TXE(256,48,(g,W,H)=>{g.fillStyle='#e8507a';g.fillRect(0,0,W,H);SH_TXT(g,'便當 65元起',W/2,20,26,'#fff');SH_TXT(g,'任選4樣配菜＋1主菜',W/2,40,13,'#fff');},0.4),-2.5);};
  // 北海道炙烤拉麵：米色書法招牌、紅色布條
- D64.hok=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.55,w-0.2,1.05,TXE(512,96,(g,W,H)=>{g.fillStyle='#ece4d0';g.fillRect(0,0,W,H);g.strokeStyle='#5a4a3a';g.lineWidth=4;g.strokeRect(4,4,W-8,H-8);
+ D64.hok=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.55,w-0.3,1.05,TXE(512,96,(g,W,H)=>{g.fillStyle='#ece4d0';g.fillRect(0,0,W,H);g.strokeStyle='#5a4a3a';g.lineWidth=4;g.strokeRect(4,4,W-8,H-8);
    g.font=`900 54px serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#1d1d1f';g.fillText('北 海 道',140,46);g.fillStyle='#c8302a';g.fillText('炙烤',300,46);g.fillStyle='#1d1d1f';g.fillText('拉 麵',420,46);SH_TXT(g,'北海道の手作りラーメン専門店',W/2,82,14,'#5a4a3a');},0.4));
   FP(zc,2.6,w-1.4,0.6,TXE(256,48,(g,W,H)=>{g.fillStyle='#e02a2a';g.fillRect(0,0,W,H);SH_TXT(g,'4/11～5/11 週年慶',W/2,16,16,'#f6e04a');SH_TXT(g,'無限暢飲 滿$200送$50',W/2,36,16,'#fff');},0.4),-2.5);
   VBOX(z2-0.4,GH+1.4,3.6,TXE(96,320,(g,W,H)=>{g.fillStyle='#f4f2ee';g.fillRect(0,0,W,H);for(let i=0;i<4;i++)SH_TXT(g,'北海道'[i]||'',W/2,46+i*70,54,'#1d1d1f');SH_TXT(g,'拉麵',W/2,280,40,'#c8302a');},0.4),'#f4f2ee');};
  // 莎威馬の店（141巷口轉角）：橘綠大招牌、綠色雨遮、白色「中東莎威馬」布條、紅色直立招牌
  const SAW=TXE(512,128,(g,W,H)=>{const gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#f2a050');gr.addColorStop(1,'#f8d8a0');g.fillStyle=gr;g.fillRect(0,0,W,H);g.fillStyle='#2f9a4a';g.fillRect(0,H-22,W,22);
    SH_TXT(g,'莎威馬',110,58,54,'#e8502a');SH_TXT(g,'の店',230,64,40,'#e8502a');SH_TXT(g,'漢堡／三明治',400,40,28,'#fff');SH_TXT(g,'研磨咖啡／奶茶',400,78,28,'#fff');SH_TXT(g,'訂購專線：(02)8287-7295',380,H-11,14,'#fff');},0.45);
- D64.saw=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.75,w-0.1,1.3,SAW);SIDEP(o,false,GH+0.75,6,1.3,SAW);
+ D64.saw=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.75,w-0.3,1.3,SAW);SIDEP(o,false,GH+0.75,6,1.3,SAW);
   const aw=new THREE.Mesh(new THREE.BoxGeometry(1.2,0.08,w-0.2),M('#2f8a4a'));aw.position.set(FE-0.4,GH-0.2,zc);aw.rotation.z=0.3;S.add(aw);
   FP(zc+0.5,2.55,w-2.2,0.75,TXE(256,64,(g,W,H)=>{g.fillStyle='#f4eef4';g.fillRect(0,0,W,H);g.fillStyle='#c8302a';g.fillRect(16,16,26,32);g.fillStyle='#2f8a4a';g.fillRect(42,16,10,32);SH_TXT(g,'中東',78,32,18,'#c8302a');SH_TXT(g,'莎威馬',170,32,40,'#1f5fa8');},0.4),-2.5);
   VBOX(z1+0.4,0.4,2.6,TXE(64,224,(g,W,H)=>{g.fillStyle='#d42a2a';g.fillRect(0,0,W,H);for(let i=0;i<4;i++)SH_TXT(g,'莎威馬の'[i],W/2,30+i*48,36,'#fff');SH_TXT(g,'店',W/2,212,30,'#fff');},0.4),'#d42a2a',FE-0.6,FE);};
  // 喜芝莓名品（141巷口另一邊轉角）：粉紅大招牌、BEAUTY BLOSSOMING、磚柱、櫥窗模特兒、IVMEEO 突出招牌
  const XZM=TXE(512,112,(g,W,H)=>{g.fillStyle='#d83a8a';g.fillRect(0,0,W,H);SH_TXT(g,'喜 芝 莓 名 品',W/2,46,58,'#fff');SH_TXT(g,'BEAUTY  BLOSSOMING',W/2,92,20,'#fbe0ee','800','sans-serif');},0.45);
- D64.xzm=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.65,w-0.1,1.35,XZM);SIDEP(o,true,GH+0.65,6,1.35,XZM);
+ D64.xzm=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.65,w-0.3,1.35,XZM);SIDEP(o,true,GH+0.65,6,1.35,XZM);
   for(const zz of[z1+0.35,zc,z2-0.35])boxR(FE-0.1,FE+0.5,zz-0.3,zz+0.3,0.15,GH-0.15,M('#9a5a44'),{col:1});
   for(let i=0;i<4;i++)MANN(FE+3.4,z1+1.0+i*(w-2)/3,pick(['#d83a5a','#2a3a5a','#e8e0d0','#3a6a8a']));
   const t=TXE(160,96,(g,W,H)=>{g.fillStyle='#c8307a';g.fillRect(0,0,W,H);g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(4,4,W-8,H-8);SH_TXT(g,'IVMEEO',W/2,30,22,'#fff','800','sans-serif');SH_TXT(g,'喜芝莓',W/2,66,32,'#fff');},0.45);
   boxR(FE-1.6,FE,z1+0.4,z1+0.56,GH+2.3,0.95,[M('#c8307a'),M('#c8307a'),M('#c8307a'),M('#c8307a'),t,t],{cast:false});};
  // 維新診所：藍色招牌（H 標誌）、高高的藍色直立招牌、「感冒・腸胃炎」「高血壓・糖尿病」小直立牌
- D64.wx=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.55,w-0.2,1.0,TXE(512,96,(g,W,H)=>{g.fillStyle='#f4f4f0';g.fillRect(0,0,W,H);g.fillStyle='#2a4ab0';g.fillRect(0,0,W,H-20);g.fillStyle='#fff';g.beginPath();g.arc(48,38,28,0,7);g.fill();SH_TXT(g,'H',48,40,34,'#2a9a4a','900','sans-serif');
+ D64.wx=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.55,w-0.3,1.0,TXE(512,96,(g,W,H)=>{g.fillStyle='#f4f4f0';g.fillRect(0,0,W,H);g.fillStyle='#2a4ab0';g.fillRect(0,0,W,H-20);g.fillStyle='#fff';g.beginPath();g.arc(48,38,28,0,7);g.fill();SH_TXT(g,'H',48,40,34,'#2a9a4a','900','sans-serif');
    SH_TXT(g,'維新家庭醫學科診所',290,38,44,'#fff');SH_TXT(g,'(02)2857-2559',W-80,H-10,14,'#2a4ab0','800','sans-serif');},0.45));
   VBOX(z1+0.45,GH+1.4,6.2,TXE(112,560,(g,W,H)=>{g.fillStyle='#2a4ab0';g.fillRect(0,0,W,H);g.strokeStyle='#fff';g.lineWidth=4;g.strokeRect(4,4,W-8,H-8);for(let i=0;i<4;i++)SH_TXT(g,'維新診所'[i],W/2+12,70+i*110,82,'#fff');
    g.save();g.translate(22,280);g.rotate(Math.PI/2);SH_TXT(g,'WELLSUN FAMILY CLINIC',0,0,18,'#fff','800','sans-serif');g.restore();SH_TXT(g,'(02)2857-2559',W/2,H-20,13,'#fff','800','sans-serif');},0.45),'#2a4ab0');
@@ -5461,7 +5461,7 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
   const hm=TXE(64,64,(g,W,H)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#2a9a4a';g.beginPath();g.arc(W/2,H/2,26,0,7);g.fill();SH_TXT(g,'H',W/2,H/2+2,34,'#fff','900','sans-serif');},0.5);
   const hc=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.2,20),[M('#ddd'),hm,hm]);hc.rotation.x=Math.PI/2;hc.position.set(FE-0.43,GH-0.5,z2-0.3);S.add(hc);};
  // 甜不辣牛肉麵：白色書法招牌（Since 2011）、圓形橘色「甜不辣」燈箱、紅色直立招牌、紅布條
- D64.tbl=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.55,w-0.2,1.0,TXE(512,96,(g,W,H)=>{g.fillStyle='#f6f4ee';g.fillRect(0,0,W,H);g.fillStyle='#e8782a';g.fillRect(0,H-16,W,16);g.font=`900 52px serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#1d1d1f';g.fillText('牛 肉 麵 ・ 甜 不 辣',W/2,40);SH_TXT(g,'Since 2011',W-60,H-8,11,'#fff','800','sans-serif');},0.4));
+ D64.tbl=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.55,w-0.3,1.0,TXE(512,96,(g,W,H)=>{g.fillStyle='#f6f4ee';g.fillRect(0,0,W,H);g.fillStyle='#e8782a';g.fillRect(0,H-16,W,16);g.font=`900 52px serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#1d1d1f';g.fillText('牛 肉 麵 ・ 甜 不 辣',W/2,40);SH_TXT(g,'Since 2011',W-60,H-8,11,'#fff','800','sans-serif');},0.4));
   const tm=TXE(128,128,(g,W,H)=>{g.fillStyle='#f6f4ee';g.fillRect(0,0,W,H);g.fillStyle='#e8642a';g.beginPath();g.arc(W/2,H/2,58,0,7);g.fill();for(let i=0;i<3;i++)SH_TXT(g,'甜不辣'[i],W/2,26+i*38,34,'#fff');},0.5);
   const tc=new THREE.Mesh(new THREE.CylinderGeometry(0.85,0.85,0.3,24),[M('#f6f4ee'),tm,tm]);tc.rotation.x=Math.PI/2;tc.position.set(FE-0.86,GH+1.5,z2-0.5);S.add(tc);addLight(FE-1.6,GH+1.5,z2-0.5,'#ffd9a0',3,'sign');
   VBOX(z2-0.35,0.9,2.3,TXE(64,224,(g,W,H)=>{g.fillStyle='#d42a2a';g.fillRect(0,0,W,H);SH_TXT(g,'宋',W/2,30,40,'#fff');for(let i=0;i<3;i++)SH_TXT(g,'牛肉麵'[i],W/2,90+i*44,34,'#fff');},0.4),'#d42a2a',FE-0.55,FE);
@@ -5470,72 +5470,72 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
  D64.lif=o=>{const{z1,z2}=o,zc=(z1+z2)/2;boxR(FE-0.6,FE,z1+0.3,z2-1.8,0.15,1.3,M('#c9c4b8'),{col:1});FP(zc-0.6,0.9,1.4,0.6,TXE(128,56,(g,W,H)=>{g.fillStyle='#4a4e4c';g.fillRect(0,0,W,H);SH_TXT(g,'立 方',W/2,H/2+2,30,'#c9c4b8','900','serif');},0.2),0.62);
   for(let i=0;i<4;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(0.45,8,6),M(pick(['#3f7a3a','#4f8a3a'])));p.position.set(FE-0.3,1.6,z1+0.8+i*0.9);S.add(p);}};
  // ---- 碧華街～富福街（照 154/129/150 五華街）----
- D64.bao=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.55,w-0.1,1.05,TXE(512,96,(g,W,H)=>{g.fillStyle='#14204a';g.fillRect(0,0,W,H);g.fillStyle='#d42a2a';g.fillRect(24,18,60,60);g.fillStyle='#fff';g.beginPath();g.arc(54,48,18,0,7);g.fill();g.fillStyle='#d42a2a';g.beginPath();g.arc(54,48,9,0,7);g.fill();SH_TXT(g,'寶 到 眼 鏡',270,50,56,'#f2d21e');g.fillStyle='#fff';g.fillRect(380,78,120,3);},0.45));
-  FP(zc+0.3,GH+3.3,w+0.4,1.6,TXE(512,160,(g,W,H)=>{g.fillStyle='#fbfaf6';g.fillRect(0,0,W,H);g.fillStyle='#4aaa4a';g.fillRect(W*0.6,0,W*0.4,H);g.strokeStyle='#4a5a6a';g.lineWidth=5;g.beginPath();g.arc(60,70,30,0.3,Math.PI*1.7);g.stroke();SH_TXT(g,'學悟處',190,56,46,'#4a5a6a');SH_TXT(g,'一對一補習班',190,104,22,'#4a5a6a');SH_TXT(g,'高中・國中・國小・私校',160,140,18,'#4a5a6a');
+ D64.bao=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.55,w-0.3,1.05,TXE(512,96,(g,W,H)=>{g.fillStyle='#14204a';g.fillRect(0,0,W,H);g.fillStyle='#d42a2a';g.fillRect(24,18,60,60);g.fillStyle='#fff';g.beginPath();g.arc(54,48,18,0,7);g.fill();g.fillStyle='#d42a2a';g.beginPath();g.arc(54,48,9,0,7);g.fill();SH_TXT(g,'寶 到 眼 鏡',270,50,56,'#f2d21e');g.fillStyle='#fff';g.fillRect(380,78,120,3);},0.45));
+  FP(zc+0.3,GH+3.3,w-0.3,1.6,TXE(512,160,(g,W,H)=>{g.fillStyle='#fbfaf6';g.fillRect(0,0,W,H);g.fillStyle='#4aaa4a';g.fillRect(W*0.6,0,W*0.4,H);g.strokeStyle='#4a5a6a';g.lineWidth=5;g.beginPath();g.arc(60,70,30,0.3,Math.PI*1.7);g.stroke();SH_TXT(g,'學悟處',190,56,46,'#4a5a6a');SH_TXT(g,'一對一補習班',190,104,22,'#4a5a6a');SH_TXT(g,'高中・國中・國小・私校',160,140,18,'#4a5a6a');
    SH_TXT(g,'私中考試  英語檢定',W*0.8,34,18,'#fff');SH_TXT(g,'數理資優  越級超修',W*0.8,66,18,'#fff');SH_TXT(g,'2985-6101',W*0.8,118,36,'#fff','900','sans-serif');},0.35),0.06);
   for(const zz of[z1+0.3,z2-0.3])FP(zz,1.5,0.5,1.8,TXE(48,176,(g,W,H)=>{g.fillStyle='#f4eef4';g.fillRect(0,0,W,H);g.fillStyle='#e8a0b8';g.beginPath();g.arc(W/2,50,16,0,7);g.fill();g.fillStyle='#3a5aa0';g.fillRect(6,90,W-12,60);},0.3),0.0);};
  D64.hall=o=>{const zc=(o.z1+o.z2)/2;boxR(FE-0.7,FE-0.1,zc-0.5,zc+0.5,0.15,1.4,M('#b9c2b0'),{col:1});};
- D64.twm=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.6,w-0.1,1.3,TXE(512,128,(g,W,H)=>{g.fillStyle='#f06a2a';g.fillRect(0,0,W,H);const cs=['#e63946','#f4a261','#e9c46a','#2a9d8f','#3a86ff','#9b5de5'];cs.forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.moveTo(70,62);g.arc(70,62,38,i*Math.PI/3,(i+1)*Math.PI/3);g.fill();});
+ D64.twm=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.6,w-0.3,1.3,TXE(512,128,(g,W,H)=>{g.fillStyle='#f06a2a';g.fillRect(0,0,W,H);const cs=['#e63946','#f4a261','#e9c46a','#2a9d8f','#3a86ff','#9b5de5'];cs.forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.moveTo(70,62);g.arc(70,62,38,i*Math.PI/3,(i+1)*Math.PI/3);g.fill();});
    SH_TXT(g,'台灣大哥哥',300,50,54,'#fff');SH_TXT(g,'myphone 三重五華直營門市',300,100,22,'#5a2a8a','800','sans-serif');},0.45));
   FP(zc,2.65,w-1.2,0.55,TXE(256,48,(g,W,H)=>{g.fillStyle='#1d1d1f';g.fillRect(0,0,W,H);g.fillStyle='#f4a0a0';g.fillRect(8,6,60,36);SH_TXT(g,'新機上市  人像 要你好看',W*0.62,H/2+1,16,'#fff');},0.4),-2.5);};
- D64.dk=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.9,w+0.2,1.7,TXE(256,160,(g,W,H)=>{g.fillStyle='#f8f8f4';g.fillRect(0,0,W,H);g.strokeStyle='#5a2a2a';g.lineWidth=3;g.beginPath();g.arc(48,52,30,0.4,Math.PI*1.8);g.stroke();SH_TXT(g,'多肴',50,56,26,'#5a2a2a','900','serif');SH_TXT(g,'歡迎來電',50,104,13,'#1d1d1f');SH_TXT(g,'訂餐＆外送',50,122,13,'#1d1d1f');SH_TXT(g,'0913626705',50,142,12,'#1d1d1f','800','sans-serif');
+ D64.dk=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.9,w-0.3,1.7,TXE(256,160,(g,W,H)=>{g.fillStyle='#f8f8f4';g.fillRect(0,0,W,H);g.strokeStyle='#5a2a2a';g.lineWidth=3;g.beginPath();g.arc(48,52,30,0.4,Math.PI*1.8);g.stroke();SH_TXT(g,'多肴',50,56,26,'#5a2a2a','900','serif');SH_TXT(g,'歡迎來電',50,104,13,'#1d1d1f');SH_TXT(g,'訂餐＆外送',50,122,13,'#1d1d1f');SH_TXT(g,'0913626705',50,142,12,'#1d1d1f','800','sans-serif');
    ['鍋燒','炒飯','湯品','炒蓋飯','咖哩','炒烏龍'].forEach((s,i)=>{const x=136+(i%2)*64,y=34+Math.floor(i/2)*46;g.fillStyle='#2a2a2a';g.beginPath();g.ellipse(x,y,30,17,0,0,7);g.fill();SH_TXT(g,s,x,y+1,s.length>2?14:18,'#fff');});},0.4),0.05);};
- D64.shan=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH-0.35,w,0.75,TXE(256,64,(g,W,H)=>{g.fillStyle='#f6d21e';g.fillRect(0,0,W,H);SH_TXT(g,'台南鱔魚麵',W/2,H/2+2,46,'#d42a2a');},0.45),-0.4);
-  FP(zc,GH+0.85,w,1.4,TXE(256,112,(g,W,H)=>{g.fillStyle='#f6d8c8';g.fillRect(0,0,W,H);SH_TXT(g,'懷 念 台 南 鱔 魚 麵',W/2,16,18,'#d42a2a');const it=['鱔魚','花枝','蝦仁','招牌','牛肉','羊肉'];it.forEach((s,i)=>{for(let k=0;k<2;k++)SH_TXT(g,s[k],20+i*42,44+k*22,18,'#d42a2a');SH_TXT(g,'燴飯',20+i*42,96,12,'#d42a2a');});},0.4));
+ D64.shan=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH-0.35,w-0.3,0.75,TXE(256,64,(g,W,H)=>{g.fillStyle='#f6d21e';g.fillRect(0,0,W,H);SH_TXT(g,'台南鱔魚麵',W/2,H/2+2,46,'#d42a2a');},0.45),-0.4);
+  FP(zc,GH+0.85,w-0.3,1.4,TXE(256,112,(g,W,H)=>{g.fillStyle='#f6d8c8';g.fillRect(0,0,W,H);SH_TXT(g,'懷 念 台 南 鱔 魚 麵',W/2,16,18,'#d42a2a');const it=['鱔魚','花枝','蝦仁','招牌','牛肉','羊肉'];it.forEach((s,i)=>{for(let k=0;k<2;k++)SH_TXT(g,s[k],20+i*42,44+k*22,18,'#d42a2a');SH_TXT(g,'燴飯',20+i*42,96,12,'#d42a2a');});},0.4));
   VBOX(z2-0.3,GH+0.5,4.2,TXE(64,320,(g,W,H)=>{g.fillStyle='#f4f2ee';g.fillRect(0,0,W,H);for(let i=0;i<6;i++)SH_TXT(g,'懷念鱔魚麵'[i]||'',W/2,30+i*52,40,'#d42a2a');},0.4),'#f4f2ee');};
- D64.mk2=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.6,w+0.2,1.2,TXE(512,112,(g,W,H)=>{g.fillStyle='#f2dc4a';g.fillRect(0,0,W,H);SH_TXT(g,'明逵書局',140,58,62,'#d42a2a');[['文','具','#2a8a4a'],['漫','畫','#e8502a'],['禮','品','#1f3a9a'],['玩','具','#d42a2a']].forEach(([a,b,c],i)=>{SH_TXT(g,a,316+i*50,34,40,c);SH_TXT(g,b,316+i*50,84,40,c);});},0.45));
-  FP(zc+0.2,GH+3.4,w+0.6,1.9,TXE(512,128,(g,W,H)=>{g.fillStyle='#7ac8d8';g.fillRect(0,0,W,H);g.fillStyle='#e8a0b8';g.fillRect(0,H-12,W,12);SH_TXT(g,'明逵圖書文化廣場',W/2,60,62,'#1d2a6a');},0.4),0.06);
+ D64.mk2=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.6,w-0.3,1.2,TXE(512,112,(g,W,H)=>{g.fillStyle='#f2dc4a';g.fillRect(0,0,W,H);SH_TXT(g,'明逵書局',140,58,62,'#d42a2a');[['文','具','#2a8a4a'],['漫','畫','#e8502a'],['禮','品','#1f3a9a'],['玩','具','#d42a2a']].forEach(([a,b,c],i)=>{SH_TXT(g,a,316+i*50,34,40,c);SH_TXT(g,b,316+i*50,84,40,c);});},0.45));
+  FP(zc+0.2,GH+3.4,w-0.3,1.9,TXE(512,128,(g,W,H)=>{g.fillStyle='#7ac8d8';g.fillRect(0,0,W,H);g.fillStyle='#e8a0b8';g.fillRect(0,H-12,W,12);SH_TXT(g,'明逵圖書文化廣場',W/2,60,62,'#1d2a6a');},0.4),0.06);
   for(const[zz,t]of[[z1+1.2,'學生運動服'],[z2-1.2,'麻將大特價']])FP(zz,2.65,2.0,0.55,TXE(192,48,(g,W,H)=>{g.fillStyle='#e8302a';g.fillRect(0,0,W,H);SH_TXT(g,t,W/2,H/2+1,28,'#fff');},0.4),-0.4);};
  const HAO=TXE(512,144,(g,W,H)=>{g.fillStyle='#1d1d1f';g.fillRect(0,0,W,H);g.strokeStyle='#f2d21e';g.lineWidth=4;g.beginPath();g.arc(56,52,34,0,7);g.stroke();SH_TXT(g,'JScience',56,54,15,'#7ad0f0','800','sans-serif');SH_TXT(g,'皓葳文教',230,54,60,'#fff');SH_TXT(g,'三重五華旗艦校',430,34,18,'#fff');SH_TXT(g,'(02)2857-5252',430,70,20,'#fff','800','sans-serif');
    g.fillStyle='#f2d21e';g.fillRect(0,96,W,3);SH_TXT(g,'國中黑馬讀書班・高中菁英讀書會',W/2,120,30,'#fff');},0.4);
  D64.bak=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;boxR(FE-0.2,FE+0.6,z1,z2,GH-0.75,0.75,M('#5a2a2a'),{});
   const CK=new THREE.MeshLambertMaterial({map:tex(64,64,(g,W,H)=>{for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.fillStyle=(x+y)%2?'#2a2422':'#e8e2d6';g.fillRect(x*8,y*8,8,8);}},true)});CK.map.repeat.set(1,4);
-  for(const zz of[z1+0.35,z2-0.35])boxR(FE-0.15,FE+0.5,zz-0.3,zz+0.3,0.15,GH-0.9,CK,{col:1});FP(zc,GH+3.0,w+0.6,2.1,HAO,0.06);SIDEP(o,false,GH+3.0,6,2.1,HAO);
+  for(const zz of[z1+0.35,z2-0.35])boxR(FE-0.15,FE+0.5,zz-0.3,zz+0.3,0.15,GH-0.9,CK,{col:1});FP(zc,GH+3.0,w-0.3,2.1,HAO,0.06);SIDEP(o,false,GH+3.0,6,2.1,HAO);
   const c=new THREE.Mesh(new THREE.ConeGeometry(0.2,0.6,10),M('#f06a2a'));c.position.set(FE+1.2,0.45,zc);S.add(c);};
  // ---- 富福街～富華街（照 43 富福街／142／109 五華街）----
  D64.cx=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;const CXS=TXE(512,128,(g,W,H)=>{g.fillStyle='#f0602a';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.beginPath();g.arc(64,64,46,0,7);g.fill();g.fillStyle='#2a6ab0';g.beginPath();g.arc(64,64,40,0,7);g.fill();SH_TXT(g,'H',64,66,46,'#2a9a4a','900','sans-serif');
    SH_TXT(g,'晨興藥局',300,48,62,'#3aa04a');SH_TXT(g,'各國名藥・醫療用品・美妝保養・保健食品・生活百貨',300,104,15,'#fff');},0.45);
-  FP(zc,GH+0.6,w-0.1,1.3,CXS);SIDEP(o,false,GH+0.6,6,1.3,CXS);
+  FP(zc,GH+0.6,w-0.3,1.3,CXS);SIDEP(o,false,GH+0.6,6,1.3,CXS);
   VBOX(z1+0.4,GH+3.0,4.4,TXE(96,400,(g,W,H)=>{g.fillStyle='#f0602a';g.fillRect(0,0,W,H);for(let i=0;i<4;i++)SH_TXT(g,'晨興藥局'[i],W/2,60+i*90,70,'#3aa04a');},0.45),'#f0602a');
   FP(z1+0.5,1.5,0.55,2.0,TXE(48,176,(g,W,H)=>{g.fillStyle='#d42a2a';g.fillRect(0,0,W,H);g.fillStyle='#3aa04a';g.fillRect(4,4,W-8,40);SH_TXT(g,'藥',W/2,24,30,'#fff');for(let i=0;i<4;i++)SH_TXT(g,'快速領藥'[i],W/2,64+i*28,20,'#fff');},0.35),0.0);
   for(const dz of[-1.2,1.2]){const p=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.9,8),M('#f2a030'));p.position.set(FE-1.4,0.6,zc+dz);S.add(p);}};
- D64.yhd=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.75,w-0.1,1.6,TXE(512,144,(g,W,H)=>{g.fillStyle='#6a1e3a';g.fillRect(0,0,W,H);g.strokeStyle='rgba(232,80,120,.6)';g.lineWidth=2;for(let i=0;i<6;i++){g.beginPath();g.arc(W-40,H-20,20+i*14,Math.PI,Math.PI*1.5);g.stroke();}
+ D64.yhd=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.75,w-0.3,1.6,TXE(512,144,(g,W,H)=>{g.fillStyle='#6a1e3a';g.fillRect(0,0,W,H);g.strokeStyle='rgba(232,80,120,.6)';g.lineWidth=2;for(let i=0;i<6;i++){g.beginPath();g.arc(W-40,H-20,20+i*14,Math.PI,Math.PI*1.5);g.stroke();}
    SH_TXT(g,'耀華牙醫診所',W/2-10,56,66,'#f4f0f2');SH_TXT(g,'SPARKLING DENTAL CLINIC  預約專線：02-2988-6582',W/2,118,18,'#f4f0f2','800','serif');},0.45));
   VBOX(z2-0.35,GH+1.8,4.6,TXE(96,400,(g,W,H)=>{g.fillStyle='#6a1e3a';g.fillRect(0,0,W,H);g.fillStyle='#e8c050';g.beginPath();g.arc(W/2,40,24,0,7);g.fill();for(let i=0;i<4;i++)SH_TXT(g,'耀華牙醫'[i],W/2,104+i*70,54,'#fff');},0.45),'#6a1e3a');
   FP(z1+0.8,2.6,1.4,0.35,TXE(128,32,(g,W,H)=>{g.fillStyle='#1a0a1a';g.fillRect(0,0,W,H);SH_TXT(g,'美白・植牙',W/2,H/2+1,18,'#e070ff');},0.9),-2.5);};
- D64.mm=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.55,w+0.2,1.05,TXE(256,96,(g,W,H)=>{g.fillStyle='#6aaee8';g.fillRect(0,0,W,H);g.fillStyle='rgba(255,255,255,.3)';for(let i=0;i<14;i++){g.beginPath();g.arc(rnd()*W,rnd()*H,6,0,7);g.fill();}SH_TXT(g,'美滿檳榔',W/2,H/2+2,54,'#d42a2a');},0.45));
-  FP(zc+0.3,2.65,w+0.6,0.6,TXE(256,48,(g,W,H)=>{g.fillStyle='#e02a2a';g.fillRect(0,0,W,H);SH_TXT(g,'假好康 藏詐騙 165幫你追',W/2,H/2+1,24,'#fff');},0.4),-0.4);
+ D64.mm=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.55,w-0.3,1.05,TXE(256,96,(g,W,H)=>{g.fillStyle='#6aaee8';g.fillRect(0,0,W,H);g.fillStyle='rgba(255,255,255,.3)';for(let i=0;i<14;i++){g.beginPath();g.arc(rnd()*W,rnd()*H,6,0,7);g.fill();}SH_TXT(g,'美滿檳榔',W/2,H/2+2,54,'#d42a2a');},0.45));
+  FP(zc+0.3,2.65,w-0.3,0.6,TXE(256,48,(g,W,H)=>{g.fillStyle='#e02a2a';g.fillRect(0,0,W,H);SH_TXT(g,'假好康 藏詐騙 165幫你追',W/2,H/2+1,24,'#fff');},0.4),-0.4);
   boxR(FE+0.6,FE+1.5,zc-0.6,zc+0.6,0.15,0.95,M('#2a4ab0'),{col:1});FP(zc,0.7,1.2,0.6,TXE(96,48,(g,W,H)=>{g.fillStyle='#2a4ab0';g.fillRect(0,0,W,H);SH_TXT(g,'檳榔',W/2,H/2+2,30,'#f6d21e');},0.3),-0.55);
   VBOX(z2-0.3,GH+2.4,4.4,TXE(112,400,(g,W,H)=>{g.fillStyle='#f6d21e';g.fillRect(0,0,W,H);g.fillStyle='#3a6ad8';g.fillRect(0,0,10,H);g.fillRect(W-10,0,10,H);g.fillStyle='#e85a5a';g.fillRect(20,6,W-40,60);for(let i=0;i<5;i++)SH_TXT(g,'富華里服務處'[i]||'',W*0.3,100+i*58,34,'#1f3aa0');SH_TXT(g,'里長',W*0.72,100,24,'#d42a2a');for(let i=0;i<3;i++)SH_TXT(g,'宋美瀾'[i],W*0.72,150+i*64,44,'#d42a2a');},0.4),'#f6d21e');};
- D64.lot=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.65,w+0.3,1.4,TXE(512,128,(g,W,H)=>{g.fillStyle='#f2cc4a';g.fillRect(0,0,W,H);g.fillStyle='#1f8a8a';g.beginPath();g.moveTo(W*0.55,0);g.lineTo(W,0);g.lineTo(W,H);g.lineTo(W*0.38,H);g.closePath();g.fill();
+ D64.lot=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.65,w-0.3,1.4,TXE(512,128,(g,W,H)=>{g.fillStyle='#f2cc4a';g.fillRect(0,0,W,H);g.fillStyle='#1f8a8a';g.beginPath();g.moveTo(W*0.55,0);g.lineTo(W,0);g.lineTo(W,H);g.lineTo(W*0.38,H);g.closePath();g.fill();
    g.fillStyle='#e02a3a';g.beginPath();g.arc(70,62,30,0,7);g.fill();SH_TXT(g,'公益彩券',180,64,38,'#d42a2a');g.fillStyle='#d42a2a';g.beginPath();g.arc(330,62,30,0,7);g.fill();SH_TXT(g,'We',330,62,16,'#fff','800','sans-serif');SH_TXT(g,'台彎彩券',430,64,38,'#fff');},0.45));
   FP(zc,2.62,w-0.6,0.6,TXE(256,48,(g,W,H)=>{g.fillStyle='#f6a02a';g.fillRect(0,0,W,H);SH_TXT(g,'買運彩 看比賽 滿千即可兌換商品卡',W/2,H/2+1,17,'#c8202a');},0.4),-0.4);
   const rt=TXE(128,128,(g,W,H)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#d42a2a';g.beginPath();g.arc(W/2,H/2,60,0,7);g.fill();SH_TXT(g,'台彎',W/2,44,34,'#fff');SH_TXT(g,'運彩',W/2,86,34,'#fff');},0.5);
   const rc=new THREE.Mesh(new THREE.CylinderGeometry(0.9,0.9,0.25,24),[M('#fff'),rt,rt]);rc.rotation.x=Math.PI/2;rc.position.set(FE-0.92,GH+3.6,z2-0.4);S.add(rc);};
- D64.yho=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.6,w+0.2,1.2,TXE(512,112,(g,W,H)=>{g.fillStyle='#d8302a';g.fillRect(0,0,W,H);SH_TXT(g,'永 禾 豆 漿',W/2,42,58,'#fff');SH_TXT(g,'早點．宵夜／營業24小時',W/2,92,30,'#fff');},0.45));
+ D64.yho=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.6,w-0.3,1.2,TXE(512,112,(g,W,H)=>{g.fillStyle='#d8302a';g.fillRect(0,0,W,H);SH_TXT(g,'永 禾 豆 漿',W/2,42,58,'#fff');SH_TXT(g,'早點．宵夜／營業24小時',W/2,92,30,'#fff');},0.45));
   boxR(FE+0.7,FE+1.6,z1+0.6,z1+2.4,0.15,1.0,M('#b9bec2'),{col:1});cyl(FE+1.15,1.15,z1+1.0,0.3,0.28,0.4,M('#c9ccd0'),12);};
  // ---- V68 西側（門朝東）：富華街～碧華街（照 109/142/146/150/129/154/139）----
  const FPW=(z,y,w,h,mat,dx=0)=>vplane(FW+0.06+dx,y,z,w,h,mat,Math.PI/2);
  const VBOXW=(z,y0,len,vt,col,xa=FW,xb=FW+0.95)=>{const c=M(col);boxR(xa,xb,z-0.1,z+0.1,y0,len,[c,c,c,c,vt,vt],{cast:false});addLight((xa+xb)/2+0.6,y0+len/2,z,'#fff4dd',4,'sign');};
  const SIDEW=(o,south,y,w,h,mat)=>vplane(FW-w/2-0.2,y,south?o.z2+0.06:o.z1-0.06,w,h,mat,south?0:Math.PI);
  D64.mkx=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;const t=TXE(512,128,(g,W,H)=>{g.fillStyle='#2f6a3a';g.fillRect(0,0,W,H);for(let i=0;i<500;i++){g.fillStyle=pick(['#3f7a3a','#25582e','#4a8a44']);g.fillRect(rnd()*W,rnd()*H,4,3);}SH_TXT(g,'迷客廈',150,44,46,'#f4f4ee');SH_TXT(g,'Milk Shap',150,96,34,'#f4f4ee','900','sans-serif');SH_TXT(g,'牧場主題飲品',380,96,30,'#f4f4ee');},0.4);
-  FPW(zc,GH+0.7,w+0.2,1.35,t);SIDEW(o,true,GH+0.7,6,1.35,t);FPW(zc,2.6,w-0.4,0.6,TXE(256,48,(g,W,H)=>{g.fillStyle='#4a90d8';g.fillRect(0,0,W,H);SH_TXT(g,'3.5～5.6 週年慶  週週抽 日本雙人來回機票',W/2,H/2+1,15,'#fff');},0.4),2.5);};
- D64.bls=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.8,w+0.4,1.5,TXE(512,144,(g,W,H)=>{g.fillStyle='#24418a';g.fillRect(0,0,W,H);g.strokeStyle='#e8e0c8';g.lineWidth=3;g.strokeRect(8,8,W-16,H-16);SH_TXT(g,"BLISS' PESTO",W/2,34,24,'#e8e0c8','900','serif');SH_TXT(g,'布莉斯義大利麵',W/2,78,50,'#f4f0e6');SH_TXT(g,'SPAGHETTI・RISOTTO・GRATIN・FRIES FOOD',W/2,120,15,'#e8e0c8','800','serif');},0.45));
+  FPW(zc,GH+0.7,w-0.3,1.35,t);SIDEW(o,true,GH+0.7,6,1.35,t);FPW(zc,2.6,w-0.4,0.6,TXE(256,48,(g,W,H)=>{g.fillStyle='#4a90d8';g.fillRect(0,0,W,H);SH_TXT(g,'3.5～5.6 週年慶  週週抽 日本雙人來回機票',W/2,H/2+1,15,'#fff');},0.4),2.5);};
+ D64.bls=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.8,w-0.3,1.5,TXE(512,144,(g,W,H)=>{g.fillStyle='#24418a';g.fillRect(0,0,W,H);g.strokeStyle='#e8e0c8';g.lineWidth=3;g.strokeRect(8,8,W-16,H-16);SH_TXT(g,"BLISS' PESTO",W/2,34,24,'#e8e0c8','900','serif');SH_TXT(g,'布莉斯義大利麵',W/2,78,50,'#f4f0e6');SH_TXT(g,'SPAGHETTI・RISOTTO・GRATIN・FRIES FOOD',W/2,120,15,'#e8e0c8','800','serif');},0.45));
   FPW(zc,2.65,w-0.6,0.45,TXE(256,32,(g,W,H)=>{g.fillStyle='#24418a';g.fillRect(0,0,W,H);SH_TXT(g,'布莉斯義大利麵',W/2,H/2+1,20,'#fff');},0.5),2.45);
   boxR(FW,FW+1.2,z2-0.55,z2-0.4,GH+1.8,1.3,[M('#1d2a4a'),M('#1d2a4a'),M('#1d2a4a'),M('#1d2a4a'),TXE(96,96,(g,W,H)=>{g.fillStyle='#24418a';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.beginPath();g.arc(W/2,44,22,0,7);g.fill();SH_TXT(g,'Pesto',W/2,46,14,'#24418a','900','serif');SH_TXT(g,'布莉斯',W/2,80,16,'#fff');},0.4),TXE(96,96,(g,W,H)=>{g.fillStyle='#24418a';g.fillRect(0,0,W,H);SH_TXT(g,'BLISS',W/2,48,22,'#fff','900','serif');},0.4)],{cast:false});};
- D64.cht=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.65,w+0.2,1.25,TXE(512,112,(g,W,H)=>{g.fillStyle='#f4f4f2';g.fillRect(0,0,W*0.62,H);['#f2a030','#f2d21e','#4aaa4a','#2a7ad8'].forEach((c,i)=>{g.fillStyle=c;g.fillRect(0,26+i*14,70,12);});g.fillStyle='#1f5fa8';g.beginPath();g.arc(110,56,26,0.5,Math.PI*1.8);g.lineWidth=8;g.strokeStyle='#1f5fa8';g.stroke();
+ D64.cht=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.65,w-0.3,1.25,TXE(512,112,(g,W,H)=>{g.fillStyle='#f4f4f2';g.fillRect(0,0,W*0.62,H);['#f2a030','#f2d21e','#4aaa4a','#2a7ad8'].forEach((c,i)=>{g.fillStyle=c;g.fillRect(0,26+i*14,70,12);});g.fillStyle='#1f5fa8';g.beginPath();g.arc(110,56,26,0.5,Math.PI*1.8);g.lineWidth=8;g.strokeStyle='#1f5fa8';g.stroke();
    SH_TXT(g,'中華電訊',210,52,42,'#1f5fa8');SH_TXT(g,'Chunghwa Telecon',210,88,14,'#1f5fa8','800','sans-serif');g.fillStyle='#1f5fa8';g.fillRect(W*0.62,0,W*0.38,H);SH_TXT(g,'神瑙生活',W*0.81,56,38,'#fff');},0.45));
   VBOXW(z1+0.5,GH+1.8,5.4,TXE(112,480,(g,W,H)=>{g.fillStyle='#1f5fa8';g.fillRect(0,0,W,H);g.fillStyle='#f4f4f2';g.fillRect(0,0,W,140);for(let i=0;i<3;i++)SH_TXT(g,'華電信'[i],W/2,30+i*40,34,'#1f5fa8');SH_TXT(g,'senao',W/2,180,26,'#fff','900','sans-serif');for(let i=0;i<4;i++)SH_TXT(g,'神瑙數位'[i],W/2,230+i*56,46,'#fff');},0.45),'#1f5fa8');
   boxR(FW+1.6,FW+2.0,z1+1.2,z1+2.4,GH+1.0,1.3,M('#1d1d1f'),{});FPW(z1+1.8,GH+1.65,1.1,1.1,TXE(64,64,(g,W,H)=>{g.fillStyle='#0a0a0a';g.fillRect(0,0,W,H);SH_TXT(g,'特價',W/2,20,16,'#3aff6a');SH_TXT(g,'PDA',W/2,44,16,'#ff5aff');},0.9),2.02);};
- D64.dhw=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.75,w+0.2,1.5,TXE(512,144,(g,W,H)=>{const gr=g.createRadialGradient(W/2,H/2,10,W/2,H/2,W/2);gr.addColorStop(0,'#3a5ad8');gr.addColorStop(1,'#1a2a8a');g.fillStyle=gr;g.fillRect(0,0,W,H);g.strokeStyle='#f2d21e';g.lineWidth=6;g.beginPath();g.moveTo(0,H-30);g.quadraticCurveTo(W*0.6,H-60,W,40);g.stroke();
+ D64.dhw=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.75,w-0.3,1.5,TXE(512,144,(g,W,H)=>{const gr=g.createRadialGradient(W/2,H/2,10,W/2,H/2,W/2);gr.addColorStop(0,'#3a5ad8');gr.addColorStop(1,'#1a2a8a');g.fillStyle=gr;g.fillRect(0,0,W,H);g.strokeStyle='#f2d21e';g.lineWidth=6;g.beginPath();g.moveTo(0,H-30);g.quadraticCurveTo(W*0.6,H-60,W,40);g.stroke();
    SH_TXT(g,'東樺文理補習班',W/2,56,58,'#fff');SH_TXT(g,'華東連鎖班系  SINCE 1992',W/2,112,24,'#fff');},0.45));
   FPW(zc,GH+2.6,w-0.8,1.4,TXE(256,96,(g,W,H)=>{g.fillStyle='#f4f2ee';g.fillRect(0,0,W,H);SH_TXT(g,'Miss Chang（張老師）',W/2,22,16,'#c8302a','700','serif');SH_TXT(g,'全方位英文教育中心',W/2,48,18,'#c8302a');SH_TXT(g,'ABC',W*0.3,78,30,'#e85a9a','900','sans-serif');},0.3),0.03);
   for(const[zz,c,t1]of[[z1+1.0,'#f4f2ee','高中英文聽力寫作'],[z2-0.8,'#e8302a','高中國文閱讀寫作']])FPW(zz,1.3,0.75,2.0,TXE(64,176,(g,W,H)=>{g.fillStyle=c;g.fillRect(0,0,W,H);for(let i=0;i<t1.length;i++)SH_TXT(g,t1[i],W/2,14+i*20,16,c==='#e8302a'?'#fff':'#2a8a4a');},0.3),2.45);};
- D64.wtg=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.6,w+0.2,1.3,TXE(512,128,(g,W,H)=>{g.fillStyle='#f06a2a';g.fillRect(0,0,W,H);g.fillStyle='#ecebe8';g.fillRect(10,8,W-20,H-36);SH_TXT(g,'五同號',130,52,56,'#5a5a5a','900','serif');SH_TXT(g,'WOOTEE',350,40,40,'#5a5a5a','900','serif');SH_TXT(g,'World Of Outstanding Tea',350,74,15,'#5a5a5a','700','serif');},0.45));
+ D64.wtg=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.6,w-0.3,1.3,TXE(512,128,(g,W,H)=>{g.fillStyle='#f06a2a';g.fillRect(0,0,W,H);g.fillStyle='#ecebe8';g.fillRect(10,8,W-20,H-36);SH_TXT(g,'五同號',130,52,56,'#5a5a5a','900','serif');SH_TXT(g,'WOOTEE',350,40,40,'#5a5a5a','900','serif');SH_TXT(g,'World Of Outstanding Tea',350,74,15,'#5a5a5a','700','serif');},0.45));
   boxR(FW-3.6,FW-2.6,zc-1.2,zc+1.2,0.15,1.0,M('#d8602a'),{col:1});FPW(zc+1.2,1.2,0.5,1.4,TXE(48,128,(g,W,H)=>{g.fillStyle='#f4f2ee';g.fillRect(0,0,W,H);g.fillStyle='#f0a050';g.fillRect(6,30,W-12,70);},0.3),2.45);};
  const DLU=TXE(512,128,(g,W,H)=>{g.fillStyle='#1f6a4a';g.fillRect(0,0,W,H);g.strokeStyle='#fff';g.lineWidth=10;g.beginPath();g.arc(56,60,30,0.5,Math.PI*1.7);g.stroke();g.strokeStyle='#e8302a';g.lineWidth=5;g.beginPath();g.moveTo(36,40);g.lineTo(76,80);g.moveTo(76,40);g.lineTo(36,80);g.stroke();
    SH_TXT(g,'大睦眼鏡',220,58,60,'#fff');SH_TXT(g,'三重驗光所',420,56,34,'#fff');SH_TXT(g,'HOYO 特約代理店',260,108,20,'#fff','800','sans-serif');},0.45);
- D64.dlu=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.65,w+0.2,1.3,DLU);SIDEW(o,false,GH+0.65,6,1.3,DLU);
+ D64.dlu=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.65,w-0.3,1.3,DLU);SIDEW(o,false,GH+0.65,6,1.3,DLU);
   FPW(zc,2.65,w-0.8,0.65,TXE(256,64,(g,W,H)=>{g.fillStyle='#3a9a6a';g.fillRect(0,0,W,H);SH_TXT(g,'整付配到好',60,18,16,'#fff');SH_TXT(g,'只要1680元起  第二副半價',W/2+10,44,22,'#f6e04a');},0.4),2.45);
   for(const zz of[z1+0.3,z2-0.3])boxR(FW-0.5,FW+0.1,zz-0.3,zz+0.3,0.15,GH-0.15,M('#1d1d1f'),{col:1});
   const p=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.9,8),M('#f2a030'));p.position.set(FW+1.3,0.6,z1+0.2);S.add(p);};
@@ -5544,14 +5544,14 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
   boxR(FW,FW+1.3,z2-0.5,z2-0.35,GH+3.6,1.0,[M('#8a1e4a'),M('#8a1e4a'),M('#8a1e4a'),M('#8a1e4a'),TXE(160,96,(g,W,H)=>{g.fillStyle='#8a1e4a';g.fillRect(0,0,W,H);SH_TXT(g,'伊人坊',W/2,38,34,'#fff');SH_TXT(g,'髮型沙龍',W/2,74,22,'#fff');},0.4),TXE(160,96,(g,W,H)=>{g.fillStyle='#8a1e4a';g.fillRect(0,0,W,H);SH_TXT(g,'伊人坊',W/2,48,34,'#fff');},0.4)],{cast:false});
   VBOXW(z2-0.6,GH+4.8,3.6,TXE(96,320,(g,W,H)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#2a9a5a';g.fillRect(4,4,W-8,H-8);SH_TXT(g,'心',W/2,70,70,'#fff');SH_TXT(g,'算',W/2,170,70,'#fff');SH_TXT(g,'教育部立案',W/2,250,14,'#fff');},0.4),'#2a9a5a');
   FPW(z2-1.8,GH+3.3,2.4,1.3,TXE(192,112,(g,W,H)=>{g.fillStyle='#f2d21e';g.fillRect(0,0,W,H);SH_TXT(g,'蔬食環保',W/2,24,26,'#c8302a');SH_TXT(g,'救地球',W/2,56,26,'#c8302a');SH_TXT(g,'浩瀚國術館',W/2,88,20,'#c8302a');},0.3),0.03);};
- D64.mmn=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.6,w+0.2,1.25,TXE(256,96,(g,W,H)=>{g.fillStyle='#eeedea';g.fillRect(0,0,W,H);g.font=`900 50px serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#8a8a90';g.fillText('滿滿牛肉麵',W/2,50);},0.4));
-  FPW(zc,2.65,w-0.2,0.6,TXE(256,48,(g,W,H)=>{g.fillStyle='#e02a2a';g.fillRect(0,0,W,H);SH_TXT(g,'限內用',30,12,11,'#fff');SH_TXT(g,'鮮豆漿・麥香紅茶免費暢飲',W/2+12,30,19,'#fff');},0.4),2.45);};
- D64.cby=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.75,w+0.3,1.55,TXE(512,144,(g,W,H)=>{g.fillStyle='#b8183a';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.fillRect(40,32,68,68);['#e63946','#f4a261','#2a9d8f','#3a86ff'].forEach((c,i)=>{g.fillStyle=c;g.fillRect(56+i*10,48+i*6,14,30);});
+ D64.mmn=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.6,w-0.3,1.25,TXE(256,96,(g,W,H)=>{g.fillStyle='#eeedea';g.fillRect(0,0,W,H);g.font=`900 50px serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#8a8a90';g.fillText('滿滿牛肉麵',W/2,50);},0.4));
+  FPW(zc,2.65,w-0.3,0.6,TXE(256,48,(g,W,H)=>{g.fillStyle='#e02a2a';g.fillRect(0,0,W,H);SH_TXT(g,'限內用',30,12,11,'#fff');SH_TXT(g,'鮮豆漿・麥香紅茶免費暢飲',W/2+12,30,19,'#fff');},0.4),2.45);};
+ D64.cby=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.75,w-0.3,1.55,TXE(512,144,(g,W,H)=>{g.fillStyle='#b8183a';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.fillRect(40,32,68,68);['#e63946','#f4a261','#2a9d8f','#3a86ff'].forEach((c,i)=>{g.fillStyle=c;g.fillRect(56+i*10,48+i*6,14,30);});
    SH_TXT(g,'COMEBAY',290,66,74,'#fff','900','sans-serif');SH_TXT(g,"無可取代的單杯現萃   The world's tea shop",W/2+30,122,17,'#fff','800','sans-serif');},0.45));
   FPW(zc+0.3,2.6,w-1.6,0.7,TXE(256,64,(g,W,H)=>{g.fillStyle='#e8a060';g.fillRect(0,0,W,H);SH_TXT(g,'大麥紅茶',W*0.38,18,22,'#5a2a1a','900','serif');SH_TXT(g,'大麥奶茶',W*0.38,46,22,'#5a2a1a','900','serif');g.fillStyle='#d8503a';g.fillRect(W*0.72,8,24,48);},0.4),2.45);};
  D64.chf=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;const t=TXE(512,128,(g,W,H)=>{g.fillStyle='#5a2a2a';g.fillRect(0,0,W,H);g.fillStyle='#f2df8a';g.fillRect(6,6,W-12,H-34);g.fillStyle='#f4f0e0';g.fillRect(150,26,70,44);g.fillStyle='#c8302a';g.beginPath();g.arc(200,36,14,0,7);g.fill();g.fillStyle='#6a9a3a';g.fillRect(160,36,20,18);
    g.font=`900 64px serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#5a2a2a';g.fillText('陳家飯檀',360,50);SH_TXT(g,'DELICIOUS CAFETERIA',W*0.68,H-14,18,'#f2df8a','800','sans-serif');},0.45);
-  FPW(zc,GH+0.7,w+0.2,1.4,t);SIDEW(o,false,GH+0.7,6,1.4,t);
+  FPW(zc,GH+0.7,w-0.3,1.4,t);SIDEW(o,false,GH+0.7,6,1.4,t);
   const GRD=TXA(128,128,(g,W,H)=>{g.clearRect(0,0,W,H);g.strokeStyle='#f4f4f0';g.lineWidth=4;for(let i=0;i<=W;i+=21){g.beginPath();g.moveTo(i,0);g.lineTo(i,H);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(W,i);g.stroke();}});
   FPW(z1+w*0.3,1.6,w*0.4,2.2,GRD,2.5);VBOXW(z2-0.3,GH+1.6,3.6,TXE(64,320,(g,W,H)=>{g.fillStyle='#f6d21e';g.fillRect(0,0,W,H);for(let i=0;i<4;i++)SH_TXT(g,'脆皮雞排'[i],W/2,50+i*70,48,'#d42a2a');},0.4),'#f6d21e');
   for(const dz of[1.5,2.6]){const c=new THREE.Mesh(new THREE.ConeGeometry(0.2,0.65,10),M('#f06a2a'));c.position.set(FW+2.2,0.48,z1+dz);S.add(c);}};
@@ -5571,21 +5571,21 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
  // ---- V69：富華街～93巷～87巷 東側（照 101/97/93/128/91/126/122 五華街）----
  const ARM=(x0,x1,y,z)=>boxR(Math.min(x0,x1),Math.max(x0,x1),z-0.04,z+0.04,y-0.04,0.08,M('#6a6e72'),{cast:false});
  const NZS=TXE(512,112,(g,W,H)=>{g.fillStyle='#d8202a';g.fillRect(0,0,W,H);SH_TXT(g,'nzs',90,56,62,'#fff','900','sans-serif');SH_TXT(g,'新姿生',260,54,66,'#fff');g.fillStyle='#fff';g.beginPath();g.arc(450,48,34,0,7);g.fill();g.fillStyle='#2a8ad8';g.beginPath();g.arc(450,48,29,0,7);g.fill();SH_TXT(g,'H',450,50,32,'#2a9a4a','900','sans-serif');SH_TXT(g,'新姿生五華大藥局',430,98,16,'#fff');},0.45);
- D64.nzs=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.65,w-0.1,1.4,NZS);SIDEP(o,true,GH+0.65,7,1.4,NZS);
+ D64.nzs=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.65,w-0.3,1.4,NZS);SIDEP(o,true,GH+0.65,7,1.4,NZS);
   SIDEP(o,true,GH+2.4,3.2,1.4,TXE(256,112,(g,W,H)=>{g.fillStyle='#e8302a';g.fillRect(0,0,W,H);SH_TXT(g,'EZ FITNES',W/2,34,36,'#fff','900','sans-serif');SH_TXT(g,'24H 健身房  TEL:2988-8368',W/2,80,16,'#fff');},0.4));
   FP(zc,2.7,w-1.6,0.6,TXE(256,48,(g,W,H)=>{const gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#e85a9a');gr.addColorStop(1,'#f6a02a');g.fillStyle=gr;g.fillRect(0,0,W,H);SH_TXT(g,'限時 超級快閃購',W/2,H/2+1,28,'#c8202a');},0.4),-2.5);
   const cs=['#e63946','#f4a261','#f6d21e','#2a9d8f','#3a86ff','#9b5de5'];for(let i=0;i<18;i++){const a=i/17*Math.PI;const b=new THREE.Mesh(new THREE.SphereGeometry(0.13,8,6),M(cs[i%6]));b.position.set(FE+2.2,0.2+Math.sin(a)*2.3,zc+Math.cos(a)*1.2);S.add(b);}
   boxR(FE-0.9,FE,z2-0.35,z2-0.2,GH+3.2,2.2,[M('#d8202a'),M('#d8202a'),M('#d8202a'),M('#d8202a'),TXE(96,224,(g,W,H)=>{g.fillStyle='#d8202a';g.fillRect(0,0,W,H);g.strokeStyle='#fff';g.lineWidth=5;g.strokeRect(6,6,W-12,H-12);SH_TXT(g,'藥',W/2,H/2,80,'#fff');},0.45),TXE(96,224,(g,W,H)=>{g.fillStyle='#d8202a';g.fillRect(0,0,W,H);SH_TXT(g,'藥',W/2,H/2,80,'#fff');},0.45)],{cast:false});};
- D64.tw=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.65,w-0.1,1.3,TXE(512,128,(g,W,H)=>{g.fillStyle='#d8b030';g.fillRect(0,0,W,H);g.fillStyle='#f8f8f6';g.fillRect(8,8,W-16,H-16);SH_TXT(g,'TRUE W',150,56,52,'#1d1d1f','900','sans-serif');g.strokeStyle='#d8b030';g.lineWidth=5;g.beginPath();g.arc(275,56,24,0,7);g.stroke();SH_TXT(g,'ON',340,56,52,'#1d1d1f','900','sans-serif');SH_TXT(g,'初韻',420,56,30,'#1d1d1f');SH_TXT(g,'幸韻・每一天  Your Luctea Day',W/2-20,100,18,'#3a3a3a','800','sans-serif');},0.45));
+ D64.tw=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.65,w-0.3,1.3,TXE(512,128,(g,W,H)=>{g.fillStyle='#d8b030';g.fillRect(0,0,W,H);g.fillStyle='#f8f8f6';g.fillRect(8,8,W-16,H-16);SH_TXT(g,'TRUE W',150,56,52,'#1d1d1f','900','sans-serif');g.strokeStyle='#d8b030';g.lineWidth=5;g.beginPath();g.arc(275,56,24,0,7);g.stroke();SH_TXT(g,'ON',340,56,52,'#1d1d1f','900','sans-serif');SH_TXT(g,'初韻',420,56,30,'#1d1d1f');SH_TXT(g,'幸韻・每一天  Your Luctea Day',W/2-20,100,18,'#3a3a3a','800','sans-serif');},0.45));
   FP(zc,2.7,w-0.8,0.55,TXE(256,48,(g,W,H)=>{g.fillStyle='#c8402a';g.fillRect(0,0,W,H);SH_TXT(g,'致：冬天的你',W/2,H/2+1,26,'#fff');},0.4),-2.5);
   const gd=TXE(128,128,(g,W,H)=>{g.fillStyle='#d8a828';g.beginPath();g.arc(64,64,62,0,7);g.fill();g.strokeStyle='#fff6d0';g.lineWidth=4;g.beginPath();g.arc(64,64,50,0,7);g.stroke();SH_TXT(g,'W',64,66,56,'#fff6d0','900','serif');},0.5);
   const dc=new THREE.Mesh(new THREE.CylinderGeometry(0.75,0.75,0.18,24),[M('#d8a828'),gd,gd]);dc.rotation.x=Math.PI/2;dc.position.set(FE-0.8,GH+3.3,z1+0.6);S.add(dc);ARM(FE,FE-0.1,GH+3.3,z1+0.6);
   const YF=M('#e8c030');for(const zz of[z1+0.9,z2-0.6])boxR(FE+2.4,FE+2.7,zz-0.06,zz+0.06,0.15,2.7,YF,{});};
- D64.xs=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.5,w+0.2,1.0,TXE(256,64,(g,W,H)=>{g.fillStyle='#f2eee4';g.fillRect(0,0,W,H);g.font=`900 44px serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#1d1d1f';g.fillText('小說漫畫',W/2,34);},0.3));
+ D64.xs=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.5,w-0.3,1.0,TXE(256,64,(g,W,H)=>{g.fillStyle='#f2eee4';g.fillRect(0,0,W,H);g.font=`900 44px serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#1d1d1f';g.fillText('小說漫畫',W/2,34);},0.3));
   for(let i=0;i<16;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(R(0.2,0.35),6,5),M(pick(['#4f8a3a','#3f7a3a','#6a9a4a'])));b.position.set(FE-0.15,GH-0.1-R(0,0.6),z1+0.2+i*(w-0.4)/15);S.add(b);}
   FP(zc,1.55,w-1,2.8,TXE(128,128,(g,W,H)=>{g.fillStyle='#8a8478';g.fillRect(0,0,W,H);g.fillStyle='#6a665e';for(let y=0;y<H;y+=6)g.fillRect(0,y,W,2);},0.1),-2.45);};
  D64.dyz=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;const LG=(g,x,y,s)=>{g.fillStyle='#f4f4f0';g.fillRect(x-s,y-s*0.3,s*2,s*1.3);g.fillStyle='#2a2a2a';g.beginPath();g.moveTo(x-s*1.15,y-s*0.2);g.lineTo(x,y-s*1.1);g.lineTo(x+s*1.15,y-s*0.2);g.lineTo(x+s*0.85,y-s*0.2);g.lineTo(x,y-s*0.8);g.lineTo(x-s*0.85,y-s*0.2);g.fill();g.fillStyle='#2a9a3a';g.beginPath();g.ellipse(x,y+s*0.3,s*0.35,s*0.2,-0.6,0,7);g.fill();};
-  FP(zc,GH+0.75,w-0.1,1.5,TXE(512,144,(g,W,H)=>{g.fillStyle='#3ab03a';g.fillRect(0,0,W,H);LG(g,110,84,46);SH_TXT(g,'大苑仔',320,78,78,'#fff');},0.45));
+  FP(zc,GH+0.75,w-0.3,1.5,TXE(512,144,(g,W,H)=>{g.fillStyle='#3ab03a';g.fillRect(0,0,W,H);LG(g,110,84,46);SH_TXT(g,'大苑仔',320,78,78,'#fff');},0.45));
   FP(zc+0.3,2.65,w-1.2,0.65,TXE(256,56,(g,W,H)=>{g.fillStyle='#e83a3a';g.fillRect(0,0,W,H);for(let i=0;i<10;i++){g.fillStyle='#c81e1e';g.beginPath();g.arc(rnd()*W,rnd()*H,7,0,7);g.fill();}SH_TXT(g,'嚐嚐 天然甜',W*0.38,28,24,'#fff');SH_TXT(g,'STRAWBERRY',W*0.78,26,14,'#fff','900','serif');},0.4),-2.5);
   const sq=TXE(128,160,(g,W,H)=>{g.fillStyle='#3ab03a';g.fillRect(0,0,W,H);LG(g,W/2,64,34);SH_TXT(g,'大苑仔',W/2,124,30,'#fff');SH_TXT(g,'SINCE 2001',W/2,148,11,'#fff','800','sans-serif');},0.45);
   boxR(FE-1.4,FE,z2-0.42,z2-0.25,GH+2.6,1.8,[M('#3ab03a'),M('#3ab03a'),M('#3ab03a'),M('#3ab03a'),sq,sq],{cast:false});
@@ -5599,14 +5599,14 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
  D64.zl=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;const DR=TXE(512,192,(g,W,H)=>{g.fillStyle='#1a1a1c';g.fillRect(0,0,W,H);for(let y=0;y<H;y+=8){g.fillStyle='#232326';g.fillRect(0,y,W,3);}
    for(const s of[-1,1]){const cx=W/2+s*190;g.strokeStyle='#c9a040';g.lineWidth=14;g.beginPath();g.moveTo(cx,20);g.bezierCurveTo(cx+s*40,60,cx-s*40,100,cx,140);g.bezierCurveTo(cx+s*30,170,cx-s*10,180,cx-s*20,186);g.stroke();g.fillStyle='#e8c050';g.beginPath();g.arc(cx,22,16,0,7);g.fill();}
    g.fillStyle='#c9a040';g.fillRect(W/2-140,40,280,110);g.fillStyle='#d8202a';g.fillRect(W/2-132,48,264,94);SH_TXT(g,'藏老滷',W/2,96,72,'#f6e04a');},0.4);
-  FP(zc,GH+1.3,w-0.1,2.6,DR);SIDEP(o,false,GH+1.3,6,2.6,DR);FP(zc,1.6,w-0.6,2.9,TXE(128,128,(g,W,H)=>{g.fillStyle='#b8b0a0';g.fillRect(0,0,W,H);g.fillStyle='#9a9284';for(let y=0;y<H;y+=6)g.fillRect(0,y,W,2);},0.1),-2.45);};
+  FP(zc,GH+1.3,w-0.3,2.6,DR);SIDEP(o,false,GH+1.3,6,2.6,DR);FP(zc,1.6,w-0.6,2.9,TXE(128,128,(g,W,H)=>{g.fillStyle='#b8b0a0';g.fillRect(0,0,W,H);g.fillStyle='#9a9284';for(let y=0;y<H;y+=6)g.fillRect(0,y,W,2);},0.1),-2.45);};
  D64.claw=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;for(let i=0;i<Math.floor((w-0.4)/0.9);i++){const z=z1+0.65+i*0.9;boxR(FE+0.6,FE+1.4,z-0.4,z+0.4,0.15,1.85,[M('#e85aa0'),M('#c8f0ff'),M('#f6a0d0'),M('#333'),M('#e85aa0'),M('#e85aa0')],{col:1,cast:false});}
   addLight(FE+0.5,1.6,zc,'#e070ff',4,'sign');
-  FP(zc,GH+1.0,w+1.2,1.8,TXE(256,128,(g,W,H)=>{g.fillStyle='#14143a';g.fillRect(0,0,W,H);g.fillStyle='#e8602a';for(let i=0;i<12;i++){g.beginPath();g.arc(rnd()*W,rnd()*H*0.4,6,0,7);g.fill();}SH_TXT(g,'開放!',W*0.38,58,52,'#fff');SH_TXT(g,'五華店',W*0.82,24,16,'#fff');SH_TXT(g,'うようよ居酒屋',W*0.4,108,18,'#e83a3a');g.fillStyle='#ddd';g.beginPath();g.arc(W*0.82,74,26,0,7);g.fill();},0.4),0.05);};
- D64.op=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.85,w-0.1,1.7,TXE(512,160,(g,W,H)=>{g.fillStyle='#3a9a5a';g.fillRect(0,0,W,H);SH_TXT(g,'OPPA',W/2,72,110,'#f4f4f0','700','sans-serif');SH_TXT(g,'全正通訊',W-80,140,22,'#fff');},0.45));
+  FP(zc,GH+1.0,w-0.3,1.8,TXE(256,128,(g,W,H)=>{g.fillStyle='#14143a';g.fillRect(0,0,W,H);g.fillStyle='#e8602a';for(let i=0;i<12;i++){g.beginPath();g.arc(rnd()*W,rnd()*H*0.4,6,0,7);g.fill();}SH_TXT(g,'開放!',W*0.38,58,52,'#fff');SH_TXT(g,'五華店',W*0.82,24,16,'#fff');SH_TXT(g,'うようよ居酒屋',W*0.4,108,18,'#e83a3a');g.fillStyle='#ddd';g.beginPath();g.arc(W*0.82,74,26,0,7);g.fill();},0.4),0.05);};
+ D64.op=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.85,w-0.3,1.7,TXE(512,160,(g,W,H)=>{g.fillStyle='#3a9a5a';g.fillRect(0,0,W,H);SH_TXT(g,'OPPA',W/2,72,110,'#f4f4f0','700','sans-serif');SH_TXT(g,'全正通訊',W-80,140,22,'#fff');},0.45));
   FP(zc,2.5,w-1,0.75,TXE(256,64,(g,W,H)=>{g.fillStyle='#1d2a4a';g.fillRect(0,0,W,H);g.fillStyle='#eee';g.fillRect(10,8,110,48);SH_TXT(g,'新機上市',W*0.72,32,24,'#fff');},0.4),-2.5);
   VBOX(z1+0.35,0.6,2.0,TXE(64,192,(g,W,H)=>{g.fillStyle='#d8302a';g.fillRect(0,0,W,H);for(let i=0;i<4;i++)SH_TXT(g,'專業包膜'[i],W/2,26+i*44,36,'#fff');},0.35),'#d8302a',FE-0.5,FE);};
- D64.sh=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.85,w+0.4,1.6,TXE(384,160,(g,W,H)=>{g.fillStyle='#e8b8d0';g.fillRect(0,0,W,H);g.fillStyle='#c890b0';g.fillRect(0,0,52,H);for(let i=0;i<5;i++)SH_TXT(g,'三重五華店'[i],26,18+i*30,22,'#6a2a4a');
+ D64.sh=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.85,w-0.3,1.6,TXE(384,160,(g,W,H)=>{g.fillStyle='#e8b8d0';g.fillRect(0,0,W,H);g.fillStyle='#c890b0';g.fillRect(0,0,52,H);for(let i=0;i<5;i++)SH_TXT(g,'三重五華店'[i],26,18+i*30,22,'#6a2a4a');
    g.font=`900 72px serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#3a1a2a';g.fillText('上虹',200,86);SH_TXT(g,'小火鍋',326,40,30,'#6a2a4a');SH_TXT(g,'外帶專線',326,130,14,'#6a2a4a');},0.45));};
  D64.mcd=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;const DK=M('#2c2c30'),WT=M('#f2f2ee');
   boxR(FE-0.35,FE+0.05,z1,z2,GH-0.6,0.6,WT,{});boxR(FE-0.35,FE+0.05,z1,z1+0.35,0.15,GH+3.6,WT,{col:1});boxR(FE-0.35,FE+0.05,z2-0.35,z2,0.15,GH+3.6,WT,{col:1});boxR(FE-0.36,FE+0.05,z1,z2,GH+3.4,0.4,WT,{});
@@ -5614,12 +5614,166 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
   boxR(FE-0.1,FE+2.6,z1+0.35,z2-0.35,GH-0.62,0.02,DK,{});const rd=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.4,2.2),M('#d8202a'));rd.position.set(FE+0.2,GH-0.4,zc);S.add(rd);
   boxR(FE+0.9,FE+2.6,z1+0.35,z2-0.35,0.15,0.08,M('#b8603a'),{cast:false});};
  const RZ=TXE(512,112,(g,W,H)=>{g.fillStyle='#e5202e';g.fillRect(0,0,W,H);g.strokeStyle='#fff';g.lineWidth=4;g.strokeRect(24,22,64,64);SH_TXT(g,'日藥',56,42,20,'#fff');SH_TXT(g,'本鋪',56,68,20,'#fff');SH_TXT(g,'日藥本鋪',260,50,66,'#fff');SH_TXT(g,'JAPAN MEDICAL',260,96,16,'#fff','800','sans-serif');},0.45);
- D64.rz=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.65,w-0.1,1.35,RZ);SIDEP(o,true,GH+0.65,7,1.35,RZ);
+ D64.rz=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.65,w-0.3,1.35,RZ);SIDEP(o,true,GH+0.65,7,1.35,RZ);
   FP(zc-0.4,2.65,w-1.6,0.6,TXE(256,48,(g,W,H)=>{g.fillStyle='#8a3ab0';g.fillRect(0,0,W,H);SH_TXT(g,'ECONECO 滿$588 送購物袋',W/2,H/2+1,18,'#f6e04a');},0.4),-2.5);
   FP(zc+0.8,GH+3.9,3.0,0.7,RZ,0.02);
   const DZ=TXE(192,224,(g,W,H)=>{g.fillStyle='#f6d21e';g.fillRect(0,0,W,H);g.strokeStyle='#fff';g.lineWidth=6;g.strokeRect(6,6,W-12,H-12);SH_TXT(g,'大家鍋',W/2,50,48,'#1f3aa0');SH_TXT(g,'100',W/2,140,96,'#e8302a','900','sans-serif');SH_TXT(g,'平價小火鍋',W/2,200,20,'#e8302a');},0.45);
   boxR(FE-1.8,FE,z2-0.45,z2-0.3,GH+4.8,2.4,[M('#f6d21e'),M('#f6d21e'),M('#f6d21e'),M('#f6d21e'),DZ,DZ],{cast:false});
   VBOX(z2-0.35,0.5,1.8,TXE(64,176,(g,W,H)=>{g.fillStyle='#e5202e';g.fillRect(0,0,W,H);SH_TXT(g,'藥',W/2,40,44,'#fff');SH_TXT(g,'88',W/2,120,40,'#f6e04a','900','sans-serif');},0.4),'#e5202e',FE-0.5,FE);};
+ // ---- V70：五華街 87巷以南～盡頭 東側（照 85/116/112/110/73/71/67/92 五華街）----
+ const FMS=TXE(512,96,(g,W,H)=>{g.fillStyle='#fbfbf8';g.fillRect(0,0,W,H);g.fillStyle='#2a9a4a';g.fillRect(0,0,W,16);g.fillStyle='#1f6ad0';g.fillRect(0,H-12,W,12);g.fillStyle='#2a9a4a';g.fillRect(120,34,34,12);g.fillStyle='#1f6ad0';g.fillRect(120,48,34,12);SH_TXT(g,'全佳',196,48,32,'#1f6ad0');SH_TXT(g,'FamilyMark',330,48,38,'#1f6ad0','900','sans-serif');},0.6);
+ D64.fm=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.45,w-0.3,0.95,FMS);SIDEP(o,false,GH+0.45,7,0.95,FMS);
+  for(const zz of[z1+w*0.34,z1+w*0.67])boxR(FE-0.25,FE+0.35,zz-0.3,zz+0.3,0.15,GH-0.15,M('#e8e6e0'),{col:1});
+  const t=TXE(96,192,(g,W,H)=>{g.fillStyle='#fbfbf8';g.fillRect(0,0,W,H);g.fillStyle='#2a9a4a';g.fillRect(0,0,22,H);g.fillStyle='#1f6ad0';g.fillRect(W-14,0,14,H);g.save();g.translate(W/2+4,H/2);g.rotate(-Math.PI/2);SH_TXT(g,'FamilyMark',0,0,26,'#1f6ad0','900','sans-serif');g.restore();},0.6);
+  boxR(FE-0.95,FE,z1+0.5,z1+0.7,GH+2.2,2.2,[M('#eee'),M('#eee'),M('#eee'),M('#eee'),t,t],{cast:false});
+  for(let i=0;i<3;i++)boxR(FE+0.6,FE+1.0,z1+1+i*1.2,z1+1.9+i*1.2,0.15,0.9,M('#7ad04a'),{col:1});};
+ D64.bf=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.75,w-0.3,1.5,TXE(512,144,(g,W,H)=>{g.fillStyle='#e8302a';g.fillRect(0,0,W,H);g.fillStyle='#f6d21e';g.fillRect(8,8,W-16,H-40);g.font=`900 64px serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#3a2a1a';g.fillText('八方雲聚',W/2,58);SH_TXT(g,'鍋貼水餃專賣店',W/2,124,22,'#fff');},0.45));
+  FP(zc-0.4,2.6,w-1.6,0.6,TXE(256,48,(g,W,H)=>{g.fillStyle='#e02a2a';g.fillRect(0,0,W,H);SH_TXT(g,'梁社漢 排骨麵 上市',W/2,H/2+1,24,'#fff');},0.4),-2.5);
+  VBOX(z2-0.35,GH+0.6,5.2,TXE(96,400,(g,W,H)=>{g.fillStyle='#f6d21e';g.fillRect(0,0,W,H);g.fillStyle='#e8302a';g.fillRect(0,H-70,W,70);for(let i=0;i<4;i++)SH_TXT(g,'八方雲聚'[i],W/2,50+i*72,58,'#3a2a1a');},0.45),'#f6d21e');};
+ D64.gc=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.6,w-0.3,1.3,TXE(384,112,(g,W,H)=>{g.fillStyle='#1f6a4a';g.fillRect(0,0,W,H);g.strokeStyle='#d8b050';g.lineWidth=4;g.strokeRect(6,6,W-12,H-12);SH_TXT(g,'國　晶',W/2,58,64,'#e8c060');},0.4));
+  FP(zc+0.6,GH+2.5,w-1.4,1.1,TXE(384,96,(g,W,H)=>{g.fillStyle='#1f6a4a';g.fillRect(0,0,W,H);g.strokeStyle='#d8b050';g.lineWidth=4;g.strokeRect(6,6,W-12,H-12);SH_TXT(g,'國晶眼鏡',W/2,50,58,'#e8c060');},0.4),0.06);
+  for(const zz of[z1+0.35,z2-0.35])FP(zz,1.5,0.5,2.0,TXE(48,192,(g,W,H)=>{g.fillStyle='#1f6a4a';g.fillRect(0,0,W,H);for(let i=0;i<4;i++)SH_TXT(g,'國晶眼鏡'[i],W/2,26+i*46,34,'#e8c060');},0.35),-0.3);
+  VBOX(z1+0.4,GH+3.6,4.4,TXE(96,400,(g,W,H)=>{g.fillStyle='#1f6a4a';g.fillRect(0,0,W,H);for(let i=0;i<4;i++)SH_TXT(g,'國晶眼鏡'[i],W/2,58+i*90,70,'#e8c060');},0.4),'#1f6a4a');};
+ const F50=TXE(512,112,(g,W,H)=>{g.fillStyle='#f6dc2a';g.fillRect(0,0,W,H);g.fillStyle='#1f4fb0';g.beginPath();g.ellipse(W/2,H/2,90,40,0,0,7);g.fill();SH_TXT(g,'50崗',W/2,H/2+2,50,'#fff');},0.5);
+ D64.f50=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.7,w-0.3,1.4,F50);SIDEP(o,true,GH+0.7,7,1.4,F50);
+  const XW=TXE(512,112,(g,W,H)=>{g.fillStyle='#f4f4f0';g.fillRect(0,0,W*0.68,H);g.fillStyle='#4aaa4a';g.fillRect(W*0.68,0,W*0.32,H);SH_TXT(g,'學悟處',140,46,48,'#3a6a8a');SH_TXT(g,'一對一 文理補習班',330,40,22,'#3a6a8a');SH_TXT(g,'8985-7101',W*0.84,44,30,'#fff','900','sans-serif');SH_TXT(g,'由75巷進入 ➜',W*0.84,86,18,'#f2a030');},0.4);
+  FP(zc,GH+6.6,w-0.3,1.4,XW,0.03);SIDEP(o,true,GH+6.6,7,1.4,XW);
+  boxR(FE-0.9,FE,z1+0.4,z1+0.56,GH+1.8,1.4,[M('#f6dc2a'),M('#f6dc2a'),M('#f6dc2a'),M('#f6dc2a'),F50,F50],{cast:false});
+  // 轉角的麻辣臭豆腐攤
+  boxR(FE+0.5,FE+2.2,z2-2.4,z2-0.6,0.15,0.95,M('#c9ccd0'),{col:1});boxR(FE+0.5,FE+2.2,z2-2.4,z2-0.6,0.95,0.08,M('#8a8e92'),{});
+  VBOX(z2-0.4,0.3,2.4,TXE(64,224,(g,W,H)=>{g.fillStyle='#1f7a4a';g.fillRect(0,0,W,H);for(let i=0;i<5;i++)SH_TXT(g,'麻辣臭豆腐'[i],W/2,24+i*42,34,'#fff');},0.35),'#1f7a4a',FE-0.5,FE);
+  for(let i=0;i<3;i++)cyl(FE+1.2+i*0.5,0.15,z2-3.1,0.16,0.16,0.42,M('#2a5ab0'),8);};
+ D64.hs=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;const HS=TXE(512,112,(g,W,H)=>{g.fillStyle='#e8502a';g.fillRect(0,0,W,H);g.fillStyle='#6a3a8a';g.fillRect(0,H-26,W,26);g.fillStyle='#fff';g.beginPath();g.arc(48,46,30,0,7);g.fill();SH_TXT(g,'宏昇',48,48,20,'#c8302a');
+   SH_TXT(g,'小籠包',150,30,30,'#fff');SH_TXT(g,'豆漿店',150,66,30,'#fff');SH_TXT(g,'早餐．消夜．點心',360,48,40,'#fff');SH_TXT(g,'營業時間：下午4:00～中午11:00',W/2,H-13,16,'#fff');},0.45);
+  FP(zc,GH+0.65,w-0.3,1.3,HS);SIDEP(o,false,GH+0.65,7,1.3,HS);const aw=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.06,w-0.4),M('#2a7ad0'));aw.position.set(FE-0.55,GH-0.2,zc);aw.rotation.z=0.3;S.add(aw);
+  FP(zc,1.6,w-0.6,2.9,TXE(128,128,(g,W,H)=>{g.fillStyle='#2a3a4a';g.fillRect(0,0,W,H);g.fillStyle='#3a4a5a';for(let y=0;y<H;y+=6)g.fillRect(0,y,W,2);},0.1),-2.45);
+  for(const s of['鼎藏豐碩','雙捷運地王']){}cyl(FE-1.3,0.15,z2-0.4,0.06,0.06,4.6,M('#9a9ea2'),8);
+  for(const[dz,t]of[[0.35,'鼎藏豐碩'],[-0.35,'雙捷運地王']])vplane(FE-1.3,3.6,z2-0.4+dz,0.6,1.9,TXE(48,176,(g,W,H)=>{g.fillStyle='#f4f2ee';g.fillRect(0,0,W,H);g.fillStyle='#f2c030';g.fillRect(0,H-30,W,30);for(let i=0;i<t.length;i++)SH_TXT(g,t[i],W/2,20+i*(130/t.length),20,'#5a4a2a');},0.3),Math.PI/2);};
+ D64.rh=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.7,w-0.3,1.5,TXE(512,128,(g,W,H)=>{g.fillStyle='#1f4a7a';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.beginPath();g.arc(60,56,36,0,7);g.fill();SH_TXT(g,'H',60,58,40,'#2a9a4a','900','sans-serif');SH_TXT(g,'仁華藥局',290,52,70,'#f4f0e0');SH_TXT(g,'健保特約藥局・處方箋調劑領藥',290,108,18,'#cde');},0.45));
+  VBOX(z2-0.3,0.5,2.6,TXE(64,256,(g,W,H)=>{g.fillStyle='#1f4a9a';g.fillRect(0,0,W,H);for(let i=0;i<3;i++)SH_TXT(g,'超低價'[i],W/2,40+i*60,40,'#fff');},0.35),'#1f4a9a',FE-0.5,FE);};
+ const SPR=TXE(512,144,(g,W,H)=>{g.fillStyle='#1f3a8a';g.fillRect(0,0,W,H);g.fillStyle='#3aa0a0';g.fillRect(0,H-24,W,24);g.fillStyle='#f26a8a';g.beginPath();g.ellipse(50,56,20,34,-0.5,0,7);g.fill();g.fillStyle='#4ab0e0';g.beginPath();g.ellipse(70,56,20,34,0.5,0,7);g.fill();
+   SH_TXT(g,'春夫藥局',190,48,52,'#fff');SH_TXT(g,'SPRING PHARMACY',190,92,18,'#fff','800','sans-serif');g.fillStyle='#3aa08a';g.fillRect(320,22,64,64);SH_TXT(g,'藥',352,56,44,'#fff');SH_TXT(g,'慢性處方',450,40,26,'#fff');SH_TXT(g,'免費領藥',450,78,26,'#fff');SH_TXT(g,'各國名藥・奶粉尿布・醫學美容・保健食品',W/2,H-12,15,'#fff');},0.45);
+ D64.spr=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.8,w-0.3,1.7,SPR);SIDEP(o,true,GH+0.8,7,1.7,SPR);
+  FP(zc,GH+3.0,w-0.3,2.0,TXE(384,160,(g,W,H)=>{g.fillStyle='#cfe4f4';g.fillRect(0,0,W,H);SH_TXT(g,'安索 7天增強體力',W/2,40,34,'#1f3a8a');SH_TXT(g,'幫助肌肉生長',W/2,90,30,'#1f3a8a');for(let i=0;i<3;i++){g.fillStyle='#e8e8ee';g.fillRect(90+i*80,112,52,42);}},0.3),0.03);
+  for(const zz of[z1+0.5,z2-0.5])boxR(FE-0.1,FE+0.6,zz-0.4,zz+0.4,0.15,GH-0.15,M('#1f3a8a'),{col:1});
+  VBOX(z1+0.3,GH+2.6,3.2,TXE(96,320,(g,W,H)=>{g.fillStyle='#e8602a';g.fillRect(0,0,W,H);SH_TXT(g,'奶粉',W/2,90,56,'#fff');SH_TXT(g,'尿布',W/2,210,56,'#fff');},0.4),'#e8602a');};
+ const LOT2=TXE(512,128,(g,W,H)=>{g.fillStyle='#f2cc4a';g.fillRect(0,0,W,H);g.fillStyle='#1f8a8a';g.beginPath();g.moveTo(W*0.6,0);g.lineTo(W,0);g.lineTo(W,H);g.lineTo(W*0.45,H);g.closePath();g.fill();g.fillStyle='#e02a3a';g.beginPath();g.arc(70,62,30,0,7);g.fill();SH_TXT(g,'公益彩券',200,64,46,'#d42a2a');g.fillStyle='#d42a2a';g.beginPath();g.arc(370,62,34,0,7);g.fill();SH_TXT(g,'We',370,62,18,'#fff','800','sans-serif');SH_TXT(g,'台彎',460,64,34,'#fff');},0.45);
+ D64.lt2=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.8,w-0.3,1.7,LOT2);SIDEP(o,false,GH+0.8,7,1.7,LOT2);
+  for(const zz of[z1+0.6,z2-0.6])FP(zz,1.5,0.7,2.4,TXE(64,224,(g,W,H)=>{g.fillStyle='#fbfaf6';g.fillRect(0,0,W,H);g.fillStyle='#e02a2a';g.beginPath();g.arc(W/2,28,20,0,7);g.fill();for(let i=0;i<4;i++)SH_TXT(g,'運動彩券'[i],W/2,72+i*38,30,'#e02a2a');},0.35),-0.3);
+  VBOX(z2-0.4,0.4,2.4,TXE(64,224,(g,W,H)=>{g.fillStyle='#f6d21e';g.fillRect(0,0,W,H);SH_TXT(g,'超',W/2,40,40,'#d42a2a');SH_TXT(g,'低',W/2,130,60,'#d42a2a');},0.4),'#f6d21e',FE-0.5,FE);
+  FP(zc,GH+3.6,w-1,1.0,TXE(384,72,(g,W,H)=>{g.fillStyle='#2a8ab0';g.fillRect(0,0,W,H);SH_TXT(g,'堅持做最好  免費法律諮詢 ☎8983-0466',W/2,H/2+1,22,'#fff');},0.3),0.03);};
+ D64.kdm=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.7,w-0.3,1.5,TXE(512,128,(g,W,H)=>{g.fillStyle='#f6dc3a';g.fillRect(0,0,W,H);SH_TXT(g,'卡',60,62,66,'#e8302a');SH_TXT(g,'多',130,62,66,'#3aa04a');SH_TXT(g,'磨',200,62,66,'#1f5ad0');g.fillStyle='#9a3aa0';g.beginPath();g.ellipse(380,62,120,44,0,0,7);g.fill();SH_TXT(g,'嬰童館',380,64,52,'#f6dc3a');},0.45));
+  for(const zz of[z1+0.4,z2-0.4])VBOX(zz,0.4,2.4,TXE(64,224,(g,W,H)=>{g.fillStyle='#e8302a';g.fillRect(0,0,W,H/2);g.fillStyle='#f6d21e';g.fillRect(0,H/2,W,H/2);SH_TXT(g,'奶粉',W/2,40,26,'#fff');SH_TXT(g,'尿布',W/2,80,26,'#fff');SH_TXT(g,'低',W/2,170,48,'#e8302a');},0.4),'#f6d21e',FE-0.5,FE);};
+ D64.hx=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.7,w-0.3,1.4,TXE(512,128,(g,W,H)=>{g.fillStyle='#fbf8f4';g.fillRect(0,0,W,H);g.fillStyle='#e85a8a';g.fillRect(0,H*0.45,W,H*0.55);SH_TXT(g,'HONG HISHY MAKE UP HARTRODUCTS WHOLESALE',W*0.62,22,14,'#1f3aa0','800','sans-serif');SH_TXT(g,'鴻詳',96,72,64,'#1f3aa0');SH_TXT(g,'專業美容髮品批發',340,86,40,'#1f3aa0');},0.45));};
+ D64.dk2=o=>{const zc=(o.z1+o.z2)/2,w=o.z2-o.z1;FP(zc,GH+0.6,w-0.3,1.4,M('#2a3430'));FP(zc,1.6,w-0.6,2.9,TXE(128,128,(g,W,H)=>{g.fillStyle='#8a8e90';g.fillRect(0,0,W,H);g.fillStyle='#6a6e70';for(let y=0;y<H;y+=6)g.fillRect(0,y,W,2);},0.1),-2.45);};
+ const WTS=TXE(512,112,(g,W,H)=>{g.fillStyle='#14a0b0';g.fillRect(0,0,W,H);g.strokeStyle='#fff';g.lineWidth=4;g.strokeRect(30,28,44,52);SH_TXT(g,'wotsons',230,56,62,'#fff','700','sans-serif');SH_TXT(g,'health',410,56,50,'#a8e04a','700','sans-serif');},0.5);
+ D64.wts=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.6,w-0.3,1.25,WTS);SIDEP(o,true,GH+0.6,7,1.25,WTS);
+  FP(zc,GH+2.6,w-0.3,2.2,TXE(256,96,(g,W,H)=>{g.fillStyle='#4ac8d8';g.fillRect(0,0,W,H);g.fillStyle='#2a9ab0';for(let x=0;x<W;x+=40)g.fillRect(x,0,4,H);g.fillStyle='#a8d8e8';for(let x=10;x<W;x+=40)g.fillRect(x,14,26,64);},0.2),0.04);
+  for(const zz of[z1+0.4,z2-0.4])boxR(FE-0.1,FE+0.5,zz-0.3,zz+0.3,0.15,GH-0.15,M('#a8d84a'),{col:1});
+  FP(zc+0.6,2.65,w-3,0.55,TXE(256,48,(g,W,H)=>{g.fillStyle='#e02a3a';g.fillRect(0,0,W,H);SH_TXT(g,'一日最晴天 85折',W/2,H/2+1,24,'#fff');},0.4),-2.5);
+  VBOX(z1+0.3,GH+1.4,3.4,TXE(96,320,(g,W,H)=>{g.fillStyle='#14a0b0';g.fillRect(0,0,W,H);for(let i=0;i<3;i++)SH_TXT(g,'屈臣式'[i],W/2,60+i*80,60,'#fff');g.fillStyle='#e02a3a';g.fillRect(W/2-14,285,28,20);},0.45),'#14a0b0');};
+ // 晴空大地 服務中心：灰色現代建築、斜屋頂、紅色「熱銷破千戶」圍籬、後面大樹
+ D64.qk=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;const GR=M('#7a7e84');boxR(FE+0.6,FE+12,z1+0.5,z2-0.5,0.15,5.4,[GR,GR,M('#5a5e64'),GR,GR,GR],{col:1,block:1});
+  {const r=new THREE.Mesh(new THREE.BoxGeometry(12.6,0.4,w-0.6),M('#6a6e74'));r.position.set(FE+6.3,5.6,zc);r.rotation.z=0.12;S.add(r);}
+  vplane(FE+0.58,2.0,zc+2,w*0.42,3.6,TXE(256,192,(g,W,H)=>{g.fillStyle='#141416';g.fillRect(0,0,W,H);g.fillStyle='#ffe2b0';g.globalAlpha=0.35;g.fillRect(20,20,W-40,H-40);},0.5),-Math.PI/2);
+  vplane(FE+0.58,4.4,zc-w*0.25,5.4,0.9,TXE(256,48,(g,W,H)=>{g.fillStyle='#7a7e84';g.fillRect(0,0,W,H);SH_TXT(g,'晴空大池',W/2,H/2+1,30,'#e8e8ea');},0.3),-Math.PI/2);
+  vplane(FE+0.56,1.8,zc-w*0.28,5.6,2.8,TXE(256,128,(g,W,H)=>{g.fillStyle='#d8202a';g.fillRect(0,0,W,H);SH_TXT(g,'熱銷破千戶',W/2,52,40,'#f6e04a');SH_TXT(g,'雙捷運・3分鐘',W/2,96,20,'#fff');},0.4),-Math.PI/2);
+  for(let i=0;i<4;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(0.35,8,6),M('#3f7a3a'));p.position.set(FE+0.2,0.55,z1+1+i*(w-2)/3);S.add(p);}
+  for(let i=0;i<5;i++)tree(FE+R(13,15),z1+i*(w/4),1.6,'big');};
+ // ---- V71：五華街西側 富華街～盡頭（照 101/97/91/126/122/85/116/110/73/71/92/57 五華街，由北往南）----
+ const PILW=(z,c)=>boxR(FW-0.5,FW+0.1,z-0.3,z+0.3,0.15,GH-0.15,M(c),{col:1});
+ const RND=(z,y,r,t,dx=0.6)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,0.2,24),[M('#eee'),t,t]);c.rotation.x=Math.PI/2;c.rotation.z=-Math.PI/2;c.position.set(FW+dx,y,z);S.add(c);};
+ const W2=(o,fn,h=1.4,k=0.45)=>{const{z1,z2}=o;const t=TXE(512,Math.round(512*h/(z2-z1-0.3)/4)*4||128,fn,k);FPW((z1+z2)/2,GH+0.15+h/2,z2-z1-0.3,h,t);return t;};
+ D64.wa=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;const t=TXE(512,128,(g,W,H)=>{g.fillStyle='#1f7a6a';g.fillRect(0,0,W,H);g.strokeStyle='#e8f4ee';g.lineWidth=4;g.strokeRect(6,6,W-12,H-12);SH_TXT(g,'唯安連鎖藥局',W/2,52,60,'#f4f0e4','900','serif');SH_TXT(g,'處方調劑・保健食品・醫療用品',W/2,104,20,'#e8f4ee');},0.45);
+  FPW(zc,GH+0.75,w-0.3,1.5,t);SIDEW(o,true,GH+0.75,7,1.5,t);
+  VBOXW(z1+0.4,GH+1.8,5.4,TXE(96,480,(g,W,H)=>{g.fillStyle='#1f7a6a';g.fillRect(0,0,W,H);for(let i=0;i<4;i++)SH_TXT(g,'連鎖藥局'[i],W/2,64+i*104,76,'#f4f0e4','900','serif');},0.45),'#1f7a6a');PILW(z1+0.3,'#d8d4c8');PILW(z2-0.3,'#d8d4c8');};
+ D64.lly=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.8,w-0.3,1.6,TXE(512,144,(g,W,H)=>{g.fillStyle='#2a8a4a';g.fillRect(0,0,W,H*0.66);g.fillStyle='#f2c430';g.fillRect(0,H*0.66,W,H*0.34);g.font=`900 64px serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#f4f0e4';g.fillText('李烈禾診所',W/2,50);SH_TXT(g,'小兒成人感冒／氣管炎／高血壓／糖尿病',W/2,120,24,'#c8302a');},0.45));
+  FPW(z2-0.4,1.5,0.5,1.8,TXE(48,176,(g,W,H)=>{g.fillStyle='#2a8a4a';g.fillRect(0,0,W,H);for(let i=0;i<5;i++)SH_TXT(g,'烈禾藥局'[i]||'',W/2,26+i*36,28,'#fff');},0.35),0.02);};
+ D64.xl=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.8,w-0.3,1.4,TXE(512,128,(g,W,H)=>{g.fillStyle='#3aaa3a';g.fillRect(0,0,W,H);SH_TXT(g,'小　林',170,64,66,'#f4f4ee');g.font=`italic 700 46px serif`;g.textAlign='center';g.fillStyle='#f4f4ee';g.fillText('Hair Studio',380,70);},0.45));
+  FPW(zc,1.4,1.4,1.0,TXE(128,96,(g,W,H)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);['洗剪 $299','剪髮 $450','燙髮 $699','染髮 $777'].forEach((s,i)=>SH_TXT(g,s,W/2,14+i*22,15,'#1f3a8a'));},0.3),2.45);};
+ D64.coco=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.8,w-0.3,1.6,TXE(512,160,(g,W,H)=>{g.fillStyle='#f06a2a';g.fillRect(0,0,W,H);SH_TXT(g,'CoCo',150,82,96,'#f4f4f0','900','sans-serif');g.fillStyle='#5a5a5a';g.beginPath();g.ellipse(330,80,44,56,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(316,74,10,0,7);g.arc(344,74,10,0,7);g.fill();SH_TXT(g,'都可',440,86,46,'#fff');},0.5));
+  FPW(zc,2.62,w-0.6,0.6,TXE(256,48,(g,W,H)=>{g.fillStyle='#7ac8f0';g.fillRect(0,0,W,H);SH_TXT(g,'2杯99',W*0.4,H/2+1,30,'#f6e04a','900','sans-serif');},0.4),2.45);
+  boxR(FW-2.8,FW-1.6,zc-1.2,zc+1.2,0.15,1.05,M('#f4f2ee'),{col:1});};
+ D64.qx=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.8,w-0.3,1.6,TXE(512,160,(g,W,H)=>{g.fillStyle='#1f5a3a';g.fillRect(0,0,W,H);SH_TXT(g,'清心福全',W/2-30,80,92,'#f4f4f0');g.fillStyle='#e83a5a';g.beginPath();g.arc(W-70,40,18,0,7);g.fill();SH_TXT(g,'五華店',W-70,130,22,'#fff');},0.5));
+  FPW(zc,2.62,w-0.6,0.5,TXE(256,40,(g,W,H)=>{g.fillStyle='#1d1d1f';g.fillRect(0,0,W,H);SH_TXT(g,'Since 1987',W/2,H/2+1,20,'#fff','700','serif');},0.4),2.45);
+  boxR(FW-2.6,FW-1.4,zc-1.3,zc+1.3,0.15,1.05,M('#b86a3a'),{col:1});};
+ D64.dx=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.9,w-0.3,1.8,TXE(512,176,(g,W,H)=>{g.fillStyle='#ece4cc';g.fillRect(0,0,W,H);g.font=`900 82px serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#5a4a2a';g.fillText('大小廣東粥',W/2,70);SH_TXT(g,'皮蛋瘦肉・海鮮粥・廣東炒麵',W/2,140,26,'#8a2a1a');},0.4));
+  FPW(zc,1.6,w-0.6,2.9,TXE(128,128,(g,W,H)=>{g.fillStyle='#6a2a24';g.fillRect(0,0,W,H);g.fillStyle='#5a221e';for(let y=0;y<H;y+=6)g.fillRect(0,y,W,2);},0.1),2.45);};
+ D64.flk=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;const t=TXE(512,144,(g,W,H)=>{g.fillStyle='#2aa89a';g.fillRect(0,0,W,H);g.strokeStyle='#fff';g.lineWidth=4;g.strokeRect(6,6,W-12,H-12);g.fillStyle='#fff';g.beginPath();g.arc(66,72,42,0,7);g.fill();SH_TXT(g,'H',66,74,46,'#2a9a4a','900','sans-serif');
+   SH_TXT(g,'膚麗康診所',300,48,52,'#fff');SH_TXT(g,'皮膚病．醫學美容',300,104,44,'#fff');},0.45);FPW(zc,GH+0.85,w-0.3,1.7,t);SIDEW(o,false,GH+0.85,7,1.7,t);
+  {const r=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.1,w),M('#3a3e44'));r.position.set(FW+0.4,GH-0.05,zc);r.rotation.z=-0.45;S.add(r);}
+  FPW(zc,2.65,w-1,0.5,TXE(256,32,(g,W,H)=>{g.fillStyle='#14141a';g.fillRect(0,0,W,H);SH_TXT(g,'淨膚雷射／彩衝光／4D皮秒',W/2,H/2+1,18,'#e8e8ea');},0.8),2.45);
+  VBOXW(z1+0.4,GH+2.6,4.6,TXE(96,400,(g,W,H)=>{g.fillStyle='#2aa89a';g.fillRect(0,0,W,H);for(let i=0;i<5;i++)SH_TXT(g,'膚麗康診所'[i],W/2,50+i*76,60,'#fff');},0.45),'#2aa89a');};
+ D64.xy=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.6,w-0.3,1.3,TXE(256,128,(g,W,H)=>{g.fillStyle='#f0b0b0';g.fillRect(0,0,W,H);g.font=`900 56px serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#3a1a1a';g.fillText('小楊臘腸',W/2,64);},0.4));
+  const gt=TXE(128,128,(g,W,H)=>{g.fillStyle='#1f7a3a';g.beginPath();g.arc(64,64,62,0,7);g.fill();g.strokeStyle='#e8d070';g.lineWidth=4;g.beginPath();g.arc(64,64,54,0,7);g.stroke();SH_TXT(g,'檳',64,40,40,'#f6e04a');SH_TXT(g,'榔',64,90,40,'#f6e04a');},0.5);
+  RND(zc,GH+2.6,0.85,gt,0.95);boxR(FW,FW+0.1,zc-0.03,zc+0.03,GH+2.6,0.06,M('#888'),{});FPW(zc,1.4,1.4,1.6,TXE(128,128,(g,W,H)=>{g.fillStyle='#d42a2a';g.fillRect(0,0,W,H);SH_TXT(g,'檳榔郎城',W/2,30,24,'#fff');SH_TXT(g,'香菸',W/2,80,30,'#f6e04a');},0.35),2.45);};
+ const KSM=TXE(512,144,(g,W,H)=>{g.fillStyle='#e8502a';g.fillRect(0,0,W,H);SH_TXT(g,'康適美',190,70,80,'#fff');const cs=['#e8302a','#f2a030','#3aa04a','#2a7ad8','#9a3aa0'];g.fillStyle='#fff';g.fillRect(330,24,30,96);g.fillRect(297,57,96,30);for(let i=0;i<14;i++){g.fillStyle=cs[i%5];g.beginPath();g.arc(305+(i%7)*13,40+Math.floor(i/7)*60+((i%7)>2&&(i%7)<5?18:0),4,0,7);g.fill();}
+   g.fillStyle='#2a6ad0';g.beginPath();g.moveTo(410,0);g.lineTo(W,0);g.lineTo(W,H);g.lineTo(380,H);g.closePath();g.fill();SH_TXT(g,'康適美',460,50,24,'#fff');SH_TXT(g,'五華藥局',460,90,24,'#fff');},0.5);
+ D64.ksm=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.8,w-0.3,1.6,KSM);
+  FPW(zc,GH+3.6,w-0.3,1.6,TXE(512,96,(g,W,H)=>{g.fillStyle='#e8502a';g.fillRect(0,0,W,H);g.font=`700 76px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText('COSMET',W/2,52);},0.4),0.03);
+  FPW(zc-0.4,2.6,w-2.4,0.7,TXE(256,64,(g,W,H)=>{g.fillStyle='#5a3ab0';g.fillRect(0,0,W,H);SH_TXT(g,'專業醫美節  85折',W/2,H/2+1,26,'#fff');},0.4),2.45);
+  VBOXW(z2-0.4,GH+2.4,5.2,TXE(96,480,(g,W,H)=>{g.fillStyle='#e8502a';g.fillRect(0,0,W,H*0.62);g.fillStyle='#2a6ad0';g.fillRect(0,H*0.62,W,H*0.38);for(let i=0;i<3;i++)SH_TXT(g,'康適美'[i],W/2,60+i*90,70,'#fff');},0.45),'#e8502a');};
+ const HT=TXE(512,144,(g,W,H)=>{g.fillStyle='#d8202a';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.beginPath();g.arc(56,72,40,0,7);g.fill();SH_TXT(g,'H',56,74,44,'#d8202a','900','serif');SH_TXT(g,'華秦銀行',220,56,62,'#fff');SH_TXT(g,'HWACHIN BANK',220,108,24,'#fff','800','sans-serif');SH_TXT(g,'三重分行',420,82,30,'#fff');},0.5);
+ D64.ht=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.75,w-0.3,1.5,HT);SIDEW(o,true,GH+0.75,8,1.5,HT);
+  FPW(zc,2.6,w-1.6,0.6,TXE(256,48,(g,W,H)=>{g.fillStyle='#e02a2a';g.fillRect(0,0,W,H);SH_TXT(g,'優利定存 1.78% 優惠專案',W/2,H/2+1,20,'#fff');},0.4),2.45);
+  for(let i=0;i<3;i++)PILW(z1+0.4+i*(w-0.8)/2,'#a8503a');
+  boxR(FW+2.0,FW+2.6,z2-2.6,z2-0.4,0.15,0.03,M('#2a6ad0'),{cast:false});cyl(FW+2.3,0.15,z2-0.6,0.05,0.05,2.6,M('#8a8e92'),8);vplane(FW+2.36,2.4,z2-0.6,0.6,0.7,TXE(64,72,(g,W,H)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#2a4ab0';g.fillRect(4,4,W-8,36);SH_TXT(g,'♿',W/2,22,26,'#fff');SH_TXT(g,'專用停車位',W/2,56,12,'#2a4ab0');},0.2),Math.PI/2);};
+ const LY=TXE(512,128,(g,W,H)=>{g.fillStyle='#d8302a';g.fillRect(0,0,W,H);g.strokeStyle='#fff';g.lineWidth=6;g.strokeRect(24,22,110,84);SH_TXT(g,'eye',79,64,50,'#fff','700','sans-serif');SH_TXT(g,'龍　億　眼　鏡',330,66,62,'#fff');},0.5);
+ D64.ly=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.75,w-0.3,1.5,LY);SIDEW(o,false,GH+0.75,8,1.5,LY);PILW(z1+0.4,'#8ac8b8');PILW(zc,'#e8a0b0');
+  VBOXW(z2-0.4,GH+1.8,4.6,TXE(96,400,(g,W,H)=>{g.fillStyle='#d8302a';g.fillRect(0,0,W,H);for(let i=0;i<4;i++)SH_TXT(g,'龍億眼鏡'[i],W/2,54+i*92,70,'#fff');},0.45),'#d8302a');
+  boxR(FW,FW+1.6,z2-0.6,z2-0.45,GH+0.2,1.0,[M('#d8302a'),M('#d8302a'),M('#d8302a'),M('#d8302a'),TXE(160,96,(g,W,H)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);SH_TXT(g,'昌億驗光所',W/2,H/2,26,'#d8302a');},0.4),TXE(160,96,(g,W,H)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);SH_TXT(g,'昌億驗光所',W/2,H/2,26,'#d8302a');},0.4)],{cast:false});};
+ D64.bjh=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.45,w-0.3,1.0,TXE(512,96,(g,W,H)=>{g.fillStyle='#1d2a4a';g.fillRect(0,0,W,H);SH_TXT(g,'白金翰美語',W/2,40,50,'#f4f4f0');SH_TXT(g,'INTERNATIONAL LANGUAGE SCHOOL',W/2,80,18,'#f4f4f0','700','serif');},0.45));
+  for(const zz of[z1+0.35,z2-0.35]){boxR(FW-0.1,FW+0.6,zz-0.35,zz+0.35,0.15,GH-0.15,M('#2a4ab0'),{col:1});vplane(FW+0.62,1.4,zz,0.6,1.8,TXE(48,144,(g,W,H)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);SH_TXT(g,'BU',W/2,90,18,'#2a4ab0','900','serif');SH_TXT(g,'KING',W/2,110,12,'#2a4ab0','900','serif');SH_TXT(g,'HAM',W/2,126,14,'#2a4ab0','900','serif');},0.3),Math.PI/2);}
+  FPW(zc,GH+3.6,w-0.3,1.6,TXE(512,128,(g,W,H)=>{g.fillStyle='#2a3a6a';g.fillRect(0,0,W,H);SH_TXT(g,'ENGLISH IMMERSION PROGRAM',W/2,36,26,'#e8e8f0','700','serif');SH_TXT(g,'美國小學旗艦班',W/2,88,46,'#e8e8f0');},0.35),0.03);};
+ D64.cj=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.85,w-0.3,1.7,TXE(512,176,(g,W,H)=>{g.fillStyle='#f6f2f2';g.fillRect(0,0,W,H);g.strokeStyle='#c8708a';g.lineWidth=4;g.beginPath();g.ellipse(110,58,90,34,0,0,7);g.stroke();SH_TXT(g,'陳季炸雞',110,60,40,'#3a2a2a');SH_TXT(g,'現炸香雞翅',110,124,26,'#3a2a2a');
+   ['小雞塊','魷魚腳','雞腿排','香雞排','雞翅','雞腿','薯條','杏鮑菇'].forEach((s,i)=>{const x=W-28-i*36;for(let k=0;k<s.length;k++)SH_TXT(g,s[k],x,30+k*30,24,'#3a2a2a');SH_TXT(g,['70','80','45','55','110','25','40','40'][i],x,158,18,'#d42a2a','900','sans-serif');});},0.4));};
+ const CF=TXE(512,112,(g,W,H)=>{g.fillStyle='#f06a2a';g.fillRect(0,0,W*0.6,H);g.fillStyle='#f4f2ee';g.beginPath();g.moveTo(W*0.6,0);g.lineTo(W,0);g.lineTo(W,H);g.lineTo(W*0.55,H);g.closePath();g.fill();SH_TXT(g,'家樂褔',W*0.33,58,56,'#fff');SH_TXT(g,'Carrefour market',W*0.12,90,14,'#fff','700','sans-serif');SH_TXT(g,'24h 營業',W*0.8,58,52,'#f06a2a','900','sans-serif');},0.6);
+ D64.cf=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.6,w-0.3,1.2,CF);for(let i=0;i<4;i++)PILW(z1+0.3+i*(w-0.6)/3,'#e8e6e0');
+  FPW(zc,GH+3.6,w*0.5,1.0,TXE(256,64,(g,W,H)=>{g.fillStyle='#1f6a3a';g.fillRect(0,0,W,H);SH_TXT(g,'頂好文理補習班',W/2,H/2+1,30,'#fff');},0.35),0.03);
+  VBOXW(z2-0.6,GH+2.6,4.6,TXE(96,400,(g,W,H)=>{g.fillStyle='#1f6a3a';g.fillRect(0,0,W,H);for(let i=0;i<5;i++)SH_TXT(g,'頂好補習班'[i],W/2,48+i*76,58,'#fff');},0.4),'#1f6a3a');
+  boxR(FW,FW+0.9,z1+0.3,z1+0.5,1.0,1.8,[M('#1d2a4a'),M('#1d2a4a'),M('#1d2a4a'),M('#1d2a4a'),TXE(64,128,(g,W,H)=>{g.fillStyle='#1d2a4a';g.fillRect(0,0,W,H);SH_TXT(g,'剪髮',W/2,40,24,'#fff');SH_TXT(g,'100',W/2,90,30,'#fff','900','sans-serif');},0.4),TXE(64,128,(g,W,H)=>{g.fillStyle='#1d2a4a';g.fillRect(0,0,W,H);SH_TXT(g,'請星',W/2,64,24,'#fff');},0.4)],{cast:false});
+  cyl(FW+2.5,0.15,zc,0.05,0.05,2.6,M('#c890d0'),8);vplane(FW+2.56,2.3,zc,0.7,0.6,TXE(64,48,(g,W,H)=>{g.fillStyle='#14141a';g.fillRect(0,0,W,H);SH_TXT(g,'公車',W/2,H/2,20,'#3aff6a');},0.8),Math.PI/2);};
+ const SH3=TXE(512,128,(g,W,H)=>{g.fillStyle='#1f3a8a';g.fillRect(0,0,W,H);g.fillStyle='#f06a2a';g.fillRect(0,H-20,W,20);g.fillStyle='#fff';g.fillRect(24,20,70,70);SH_TXT(g,'SF',59,56,36,'#1f3a8a','900','sans-serif');SH_TXT(g,'三花生活館',290,56,62,'#fff');SH_TXT(g,'暢貨中心',W-70,H-10,14,'#fff');},0.5);
+ D64.sh3=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.6,w-0.3,1.3,SH3);
+  FPW(zc,GH+2.3,w-0.3,1.3,TXE(512,112,(g,W,H)=>{g.fillStyle='#f4f4f0';g.fillRect(0,0,W,H);SH_TXT(g,'朗德利',90,40,30,'#d82a2a');SH_TXT(g,'自助洗衣',330,56,74,'#1f3a8a');SH_TXT(g,'自動加洗劑',90,84,20,'#d82a2a');},0.45),0.03);
+  VBOXW(z1+0.5,0.6,2.4,TXE(64,224,(g,W,H)=>{g.fillStyle='#1f3a8a';g.fillRect(0,0,W,H);for(let i=0;i<4;i++)SH_TXT(g,'暢貨中心'[i],W/2,30+i*52,40,'#fff');},0.35),'#1f3a8a',FW,FW+0.5);
+  for(let i=0;i<4;i++){boxR(FW-1.6,FW-0.4,z1+0.8+i*(w-1.6)/4,z1+1.6+i*(w-1.6)/4,0.15,1.3,M(pick(['#3a3a4a','#e8e2d6','#8a2a2a','#2a4a8a'])),{});}
+  boxR(FW+0.1,FW+1.2,z1+0.6,z2-0.6,0.15,0.3,M('#b88a5a'),{col:1});};
+ D64.lai=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;boxR(FW-0.2,FW+0.3,z1,z2,GH-0.1,0.9,M('#c8a888'),{});FPW(zc,GH+0.95,w-0.4,1.3,TXE(512,128,(g,W,H)=>{g.fillStyle='#1a1a1c';g.fillRect(0,0,W,H);g.strokeStyle='#c9a560';g.lineWidth=4;g.strokeRect(12,12,W-24,H-24);g.strokeStyle='#c9a560';g.lineWidth=5;g.beginPath();g.arc(120,64,34,0,7);g.stroke();SH_TXT(g,'老瀨茶棧',290,54,48,'#e8d8a8');SH_TXT(g,'LIKE TEA SHOP  SINCE 1980',290,94,16,'#c9a560','700','serif');},0.45),0.32);
+  FPW(zc,1.6,w-0.6,2.9,TXE(128,128,(g,W,H)=>{g.fillStyle='#c9c4ba';g.fillRect(0,0,W,H);g.fillStyle='#5a3a2a';g.fillRect(20,20,88,60);g.fillStyle='#ffe2b0';g.fillRect(24,24,80,52);},0.3),2.45);
+  VBOXW(z1+0.4,GH+3.4,4.2,TXE(96,400,(g,W,H)=>{g.fillStyle='#f4f2ee';g.fillRect(0,0,W,H);for(let i=0;i<4;i++)SH_TXT(g,'老瀨茶棧'[i],W/2,54+i*86,62,'#3a3a3a','900','serif');},0.4),'#f4f2ee');};
+ D64.qe=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.55,w-0.3,1.0,TXE(512,96,(g,W,H)=>{g.fillStyle='#1d2a4a';g.fillRect(0,0,W*0.3,H);g.fillStyle='#1f5ad0';g.fillRect(W*0.3,0,W*0.7,H);SH_TXT(g,'仟恩菸酒',W*0.15,H/2,32,'#e8d8a8');SH_TXT(g,'仕高利達 蘇格蘭威士忌',W*0.65,H/2,30,'#fff');},0.45));
+  FPW(zc,1.6,w-0.6,2.9,TXE(128,128,(g,W,H)=>{g.fillStyle='#9a9ea2';g.fillRect(0,0,W,H);g.fillStyle='#7a7e82';for(let y=0;y<H;y+=6)g.fillRect(0,y,W,2);},0.1),2.45);
+  FPW(z1+0.4,1.6,0.6,1.6,TXE(64,160,(g,W,H)=>{g.fillStyle='#e8a060';g.fillRect(0,0,W,H);SH_TXT(g,"Dewar's",W/2,20,12,'#3a1a0a','700','serif');g.fillStyle='#c86a2a';g.fillRect(22,40,20,90);},0.35),2.5);};
+ const KB=TXE(512,112,(g,W,H)=>{g.fillStyle='#1d4a5a';g.fillRect(0,0,W,H);g.strokeStyle='#c9a560';g.lineWidth=4;g.strokeRect(10,10,W*0.68,H-20);g.strokeRect(W*0.7,10,W*0.28,H-20);SH_TXT(g,'KEBOKE',W*0.35,58,62,'#e8d8a8','700','serif');SH_TXT(g,'可不可',W*0.84,58,40,'#e8d8a8','700','serif');},0.45);
+ D64.kb=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.6,w-0.3,1.3,KB);SIDEW(o,true,GH+0.6,7,1.3,KB);
+  const rt=TXE(128,128,(g,W,H)=>{g.fillStyle='#e8e4dc';g.beginPath();g.arc(64,64,62,0,7);g.fill();g.strokeStyle='#5a4a3a';g.lineWidth=3;g.beginPath();g.arc(64,64,54,0,7);g.stroke();SH_TXT(g,'可不可',64,52,28,'#3a2a2a','700','serif');SH_TXT(g,'熟成紅茶',64,86,18,'#3a2a2a');},0.45);RND(z2-0.6,GH+2.5,0.8,rt,0.9);
+  FPW(zc,2.62,w-1,0.5,TXE(256,40,(g,W,H)=>{const gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#f4e0e8');gr.addColorStop(1,'#e8a8c8');g.fillStyle=gr;g.fillRect(0,0,W,H);SH_TXT(g,'KEBOKE CLUB',W*0.25,H/2+1,16,'#c8302a','900','sans-serif');},0.4),2.45);
+  boxR(FW-2.4,FW-1.3,z1+0.6,z2-0.6,0.15,1.05,M('#b88a5a'),{col:1});};
+ D64.bt=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.7,w-0.3,1.4,TXE(512,128,(g,W,H)=>{g.fillStyle='#f6f4f4';g.fillRect(0,0,W,H);g.fillStyle='#d82a2a';g.fillRect(14,10,54,30);SH_TXT(g,'燕窩',41,25,16,'#fff');g.font=`900 54px serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#1d1d1f';g.fillText('北投',140,74);g.fillStyle='#d82a2a';g.fillText('紅茶',250,74);SH_TXT(g,'紅茶・綠茶・快樂茶',400,44,24,'#d82a2a');SH_TXT(g,'中杯$20  大杯$25',400,92,20,'#d82a2a');},0.5));
+  for(let i=0;i<5;i++){const l=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.42,10),new THREE.MeshLambertMaterial({color:'#f4f0ea',emissive:'#d02a2a',emissiveIntensity:0.25}));l.position.set(FW+0.5,2.35,z1+0.5+i*(w-1)/4);S.add(l);}
+  VBOXW(z1+0.4,GH+2.0,4.8,TXE(96,400,(g,W,H)=>{g.fillStyle='#f6f4f4';g.fillRect(0,0,W,H);g.fillStyle='#d82a2a';g.fillRect(0,0,W,40);for(let i=0;i<4;i++)SH_TXT(g,'北投紅茶'[i],W/2,84+i*82,62,i<2?'#1d1d1f':'#d82a2a','900','serif');},0.45),'#f6f4f4');
+  boxR(FW-2.2,FW-1.2,z1+0.6,z2-0.6,0.15,1.05,M('#f4f2ee'),{col:1});};
+ D64.fet=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.6,w-0.3,1.2,TXE(384,112,(g,W,H)=>{g.fillStyle='#f4f4f4';g.fillRect(0,0,W*0.62,H);g.fillStyle='#d82a2a';g.beginPath();g.moveTo(W*0.62,0);g.lineTo(W,0);g.lineTo(W,H);g.lineTo(W*0.5,H);g.closePath();g.fill();g.strokeStyle='#d82a2a';g.lineWidth=6;g.beginPath();g.moveTo(30,36);g.lineTo(170,36);g.lineTo(150,24);g.stroke();SH_TXT(g,'遠轉FET',110,74,40,'#3a3a3a','900','sans-serif');SH_TXT(g,'三重店',W*0.82,H/2,22,'#fff');},0.5));
+  boxR(FW,FW+1.2,zc-0.08,zc+0.08,GH+2.2,1.2,[M('#d82a2a'),M('#d82a2a'),M('#d82a2a'),M('#d82a2a'),TXE(128,128,(g,W,H)=>{g.fillStyle='#f4f4f4';g.fillRect(0,0,W,H);SH_TXT(g,'FET',W/2,H/2,40,'#d82a2a','900','sans-serif');},0.4),TXE(128,128,(g,W,H)=>{g.fillStyle='#f4f4f4';g.fillRect(0,0,W,H);SH_TXT(g,'FET',W/2,H/2,40,'#d82a2a','900','sans-serif');},0.4)],{cast:false});};
+ D64.bl=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.6,w-0.3,1.2,TXE(384,112,(g,W,H)=>{g.fillStyle='#1d1d1f';g.fillRect(0,0,W,H);g.fillStyle='#e8c040';g.beginPath();g.arc(42,56,22,0,7);g.fill();SH_TXT(g,'寶來眼鏡',W/2+30,56,52,'#f4f4f0');},0.45));
+  const gl=TXE(256,96,(g,W,H)=>{g.fillStyle='#1d1d1f';g.fillRect(0,0,W,H);g.strokeStyle='#f4f4f0';g.lineWidth=9;g.beginPath();g.arc(78,50,32,0,7);g.stroke();g.beginPath();g.arc(178,50,32,0,7);g.stroke();g.beginPath();g.moveTo(110,46);g.lineTo(146,46);g.stroke();SH_TXT(g,'P',78,52,40,'#f6d21e','900','sans-serif');},0.45);
+  boxR(FW,FW+2.0,z2-0.5,z2-0.36,GH+2.0,0.8,[M('#1d1d1f'),M('#1d1d1f'),M('#1d1d1f'),M('#1d1d1f'),gl,gl],{cast:false});
+  VBOXW(z1+0.4,GH+3.0,4.2,TXE(96,400,(g,W,H)=>{g.fillStyle='#1d1d1f';g.fillRect(0,0,W,H);for(let i=0;i<4;i++)SH_TXT(g,'寶來眼鏡'[i],W/2,54+i*86,64,'#f4f4f0');},0.45),'#1d1d1f');};
+ D64.lh=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.6,w-0.3,1.2,TXE(384,112,(g,W,H)=>{g.fillStyle='#2a8a5a';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.beginPath();g.arc(48,56,30,0,7);g.fill();SH_TXT(g,'H',48,58,32,'#2a8a5a','900','sans-serif');SH_TXT(g,'龍華診所',W/2+30,56,54,'#fff');},0.45));};
+ D64.jf=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.6,w-0.3,1.2,TXE(384,112,(g,W,H)=>{g.fillStyle='#f4f0ea';g.fillRect(0,0,W,H);g.fillStyle='#d82a2a';g.fillRect(0,0,W,16);SH_TXT(g,'家　福',W/2,62,64,'#d82a2a');},0.45));
+  FPW(zc,1.6,w-0.6,2.9,TXE(128,128,(g,W,H)=>{g.fillStyle='#f2e8d4';g.fillRect(0,0,W,H);for(let r=0;r<4;r++)for(let c=0;c<5;c++){g.fillStyle=pick(['#e8302a','#f2a030','#3aa04a','#2a7ad8']);g.fillRect(8+c*24,10+r*28,18,20);}},0.3),2.45);};
+ D64.jc=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.75,w-0.3,1.5,TXE(512,144,(g,W,H)=>{g.fillStyle='#eef0f4';g.fillRect(0,0,W,H);SH_TXT(g,'京辰耳鼻喉科',W/2,56,66,'#2a3a6a');SH_TXT(g,'JING CHEN EAR NOSE  附設小兒耳鼻喉門診  ☎2987-6226',W/2,116,18,'#2a3a6a');},0.45));
+  FPW(zc,2.65,w-0.6,0.5,TXE(256,32,(g,W,H)=>{g.fillStyle='#0a0a14';g.fillRect(0,0,W,H);SH_TXT(g,'主治項目：成人、小兒感冒、發燒',W/2,H/2+1,16,'#5aff9a');},0.9),2.45);
+  boxR(FW+0.8,FW+1.4,zc-0.8,zc+0.8,0.15,0.45,M('#8a6a4a'),{col:1});};
+ const WD=TXE(512,144,(g,W,H)=>{g.fillStyle='#2aa8c0';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.beginPath();g.arc(56,60,38,0,7);g.fill();SH_TXT(g,'H',56,62,40,'#2a9a4a','900','sans-serif');SH_TXT(g,'人工植牙／快速矯正／全瓷美白／微笑貼片',260,40,24,'#fff');SH_TXT(g,'全方位整合牙科治療',260,84,30,'#fff');SH_TXT(g,'WUHUA Dental Clinic',W-90,124,16,'#fff','800','sans-serif');SH_TXT(g,'五華',W-40,60,40,'#fff');},0.5);
+ D64.wd=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.85,w-0.3,1.7,WD);SIDEW(o,false,GH+0.85,8,1.7,WD);
+  FPW(zc,2.65,w-0.6,0.55,TXE(512,48,(g,W,H)=>{g.fillStyle='#d82a2a';g.fillRect(0,0,W,H);SH_TXT(g,'採用「飛沫吸引機」杜絕診間病毒細菌．醫院級感染控制',W/2,H/2+1,20,'#fff');},0.4),2.45);
+  boxR(FW,FW+1.6,z2-0.5,z2-0.35,GH+3.2,1.4,[M('#1d1d1f'),M('#1d1d1f'),M('#1d1d1f'),M('#1d1d1f'),TXE(128,96,(g,W,H)=>{g.fillStyle='#e85a7a';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.fillRect(30,40,68,16);},0.7),TXE(128,96,(g,W,H)=>{g.fillStyle='#e85a7a';g.fillRect(0,0,W,H);},0.7)],{cast:false});};
+ const BS=TXE(512,128,(g,W,H)=>{g.fillStyle='#f6d21e';g.fillRect(0,0,W,H);g.fillStyle='#f4e8c8';g.beginPath();g.arc(56,72,36,0,7);g.fill();SH_TXT(g,'寶伸',170,64,56,'#2a3ab0');SH_TXT(g,'日式 涮涮鍋',360,60,52,'#2a3ab0');SH_TXT(g,'訂位專線：2987-1326',W/2+60,110,18,'#2a3ab0');},0.5);
+ D64.bs=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FPW(zc,GH+0.75,w-0.3,1.5,BS);SIDEW(o,true,GH+0.75,8,1.5,BS);
+  FPW(zc,2.62,w-0.6,0.55,TXE(256,40,(g,W,H)=>{g.fillStyle='#c83a1a';g.fillRect(0,0,W,H);for(let i=0;i<8;i++){g.fillStyle='#3a1a0a';g.beginPath();g.arc(16+i*32,H/2,12,0,7);g.fill();}},0.4),2.45);
+  PILW(z2-0.4,'#f2a030');PILW(z1+0.4,'#f2a030');};
  // 163 巷「御花苑」社區大門＋紅綠燈＋巷內機車
  function V64_after(){V68_corner();
   {const zc=-250,x0=FE+0.4,TT=M('#d8c8a0');for(const dz of[-2.7,2.7]){boxR(x0-0.4,x0+0.4,zc+dz-0.4,zc+dz+0.4,0.15,3.7,TT,{col:1});}
@@ -5646,12 +5800,16 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
  // ---------- 店家清單（由南往北）：[寬度, 店名, 種類, 招牌底色, 字色, 小字, 其他] ----------
  // 東側（單號，門朝西）
  const E=[
-  [89,42.5,[[8.5,'早點小籠包豆漿店','food','#c8302a','#fff','早餐・消夜・點心',{fl:5,fv:PINK2,band:'#1f5fa8',up:['勝學補習班','#2a8a4a','#fff']}],[6.5,'國晶眼鏡','optical','#1f6a3a','#f2d070','',{fl:6,fv:PINK,v:['國晶眼鏡','#1f6a3a','#f2d070']}],
-   [5.5,'八方雲聚鍋貼','food','#f2c12e','#c8302a','鍋貼・水餃',{v:['八方雲聚','#f2c12e','#c8302a'],kit:1}],[5,'好寶手工饅頭','food','#f2e04a','#1f5fa8','',{}],[5.5,'上海排骨麵','food','#c8302a','#fff','排骨・牛肉麵',{}],
-   [3.6,'公寓','door'],[9.5,'全佳 FamilyMark','conv','#ffffff','#0a74c9','',{fl:7,fv:PINK2,band:'#16a34a',band2:'#0a74c9',big:'五華大街'}]]],
+  // V70：五華街盡頭～71巷～75巷～87巷（照 92/67/71/73/110/112/116/85 五華街，由南往北）
+  [172.5,156,[[16,'晴空大池 服務中心','office','#7a7e84','#fff','',{fl:1,fv:WHITE,nosign:1,d64:'qk'}]]],
+  [150,119.5,[[9,'屈臣式 watsons','pharm','#14a0b0','#fff','health',{fl:5,fv:BEIGE,nosign:1,d64:'wts'}],[4.5,'鐵捲門','door',0,0,'',{fl:5,fv:BEIGE,d64:'dk2'}],[6,'鴻詳美容髮品批發','pharm','#fbf8f4','#1f3aa0','',{fl:5,fv:BEIGE,nosign:1,d64:'hx'}],
+   [6,'卡多磨嬰童館','clothes','#f6dc3a','#e8302a','奶粉・尿布',{fl:5,fv:BEIGE,nosign:1,d64:'kdm'}],[6.5,'公益彩券・台彎彩券','lottery','#f2cc4a','#d42a2a','運動彩券',{fl:5,fv:PINK,nosign:1,d64:'lt2'}]]],
+  [114.5,95,[[7,'春夫藥局','pharm','#1f3a8a','#fff','SPRING PHARMACY',{fl:5,fv:PINK,nosign:1,d64:'spr'}],[6.5,'仁華藥局','pharm','#1f4a7a','#fff','健保特約',{fl:4,fv:BEIGE,nosign:1,d64:'rh'}],[6,'宏昇小籠包豆漿店','food','#e8502a','#fff','早餐・消夜・點心',{fl:4,fv:BEIGE,nosign:1,d64:'hs'}]]],
+  [89,42.5,[[8,'50崗','tea','#f6dc2a','#1f4fb0','',{fl:5,fv:BEIGE,nosign:1,d64:'f50'}],[3.5,'公寓','door',0,0,'',{fl:5,fv:BEIGE}],[7,'國晶眼鏡','optical','#1f6a4a','#e8c060','',{fl:5,fv:BEIGE,nosign:1,d64:'gc'}],
+   [7,'八方雲聚','food','#f6d21e','#3a2a1a','鍋貼水餃專賣店',{fl:5,fv:BEIGE,nosign:1,d64:'bf'}],[4,'公寓','door',0,0,'',{fl:5,fv:BEIGE}],[3.5,'公寓','door',0,0,'',{fl:6,fv:BROWN}],[13,'FamilyMark 全佳','conv','#fbfbf8','#1f6ad0','五華店',{fl:6,fv:BROWN,nosign:1,d64:'fm'}]]],
   // V69：87巷～93巷（照 126/91/128 五華街）
-  [37.5,9.5,[[6.5,'日藥本鋪','pharm','#e5202e','#fff','藥妝・日本藥品',{fl:5,facm:CAGE,nosign:1,d64:'rz'}],[8.5,'麥當樂','fast','#2c2c30','#f2c12e','24 小時營業',{fl:5,fv:BROWN,dark:1,nosign:1,d64:'mcd'}],[4.2,'上虹小火鍋','food','#e8b8d0','#3a1a2a','',{fl:4,fv:BEIGE,nosign:1,d64:'sh'}],
-   [5.5,'OPPA 全正通訊','phone','#3a9a5a','#fff','門號申辦・續約',{fl:4,fv:BEIGE,nosign:1,d64:'op'}],[3.2,'夾娃娃機','door',0,0,'',{fl:4,fv:BEIGE,d64:'claw'}],[5,'藏老滷','deli','#1a1a1c','#f6e04a','',{fl:4,fv:BEIGE,nosign:1,d64:'zl'}]]],
+  [37.5,9.5,[[6,'日藥本鋪','pharm','#e5202e','#fff','藥妝・日本藥品',{fl:5,facm:CAGE,nosign:1,d64:'rz'}],[7,'麥當樂','fast','#2c2c30','#f2c12e','24 小時營業',{fl:5,fv:BROWN,dark:1,nosign:1,d64:'mcd'}],[4.2,'上虹小火鍋','food','#e8b8d0','#3a1a2a','',{fl:4,fv:BEIGE,nosign:1,d64:'sh'}],
+   [5.5,'OPPA 全正通訊','phone','#3a9a5a','#fff','門號申辦・續約',{fl:4,fv:BEIGE,nosign:1,d64:'op'}],[2.6,'夾娃娃機','door',0,0,'',{fl:4,fv:BEIGE,d64:'claw'}],[5,'藏老滷','deli','#1a1a1c','#f6e04a','',{fl:4,fv:BEIGE,nosign:1,d64:'zl'}]]],
   // V69：93巷～富華街（照 93/97/101 五華街）
   [1.5,-37.5,[[7,'新姿生藥局','pharm','#d8202a','#fff','NZS',{fl:5,facm:CAGE,nosign:1,d64:'nzs'}],[5,'TRUE WON 初韻','tea','#f8f8f6','#1d1d1f','手搖飲',{fl:4,facm:SPECK,nosign:1,d64:'tw'}],[5,'小說漫畫','books','#f2eee4','#1d1d1f','租書・漫畫',{fl:4,facm:SPECK,nosign:1,d64:'xs'}],
    [2.6,'公寓','door',0,0,'',{fl:4,facm:SPECK}],[7,'大苑仔','tea','#3ab03a','#fff','水果茶',{fl:4,facm:SPECK,nosign:1,d64:'dyz'}],[7,'六堆小吃','food','#f6d23a','#c8302a','燒餅・油條',{fl:4,facm:SPECK,nosign:1,d64:'ld'}]]],
@@ -5676,12 +5834,16 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
    [16,'慧文兒童領袖托兒所','kinder','#7a2232','#fff','',{fl:2,fv:WHITE,nosign:1,d64:'lead'}],[5,'公寓','door',0,0,'',{fl:6,fv:BEIGE}],[8,'丁實寵物沙龍精品店','pet','#f2c12e','#c8302a','美容・旅館',{fl:5}],[6,'KW 寵物美容','pet','#c8302a','#fff','',{fl:4}],[6,'公寓','door',0,0,'',{fl:5}]]]];
 // 西側（雙號，門朝東）
  const W=[
-  [89,26.5,[[6,'老瀨茶棧','tea','#1d1d1f','#e0c070','LIKE TEA SHOP',{fl:4,fv:TAN,gold:1}],[6,'三華生活坊','clothes','#1f3a8a','#fff','襪子・內衣',{fl:4,fv:TAN,up:['朗德利自助洗衣','#1f5fa8','#fff']}],[4,'朗德利自助洗衣','laundry','#1f5fa8','#fff','',{}],
-   [12,'家樂褔超市','market','#f06a2a','#fff','24h營業',{fl:5,fv:PINK,v:['頂好補習班','#2a8a4a','#fff']}],[6.5,'龍憶眼鏡','optical','#c8302a','#fff','驗光所',{v:['龍憶眼鏡','#c8302a','#fff']}],[5,'阿珠早餐','food','#f2c12e','#c8302a','',{}],[3.6,'公寓','door']]],
-  [21.5,7.5,[[5.5,'華秦銀行','bank','#e5202e','#fff','HWATAI BANK',{fl:5,fv:BRICK}],[4.5,'康適美藥局','pharm','#e5202e','#fff','',{v:['康適美','#e5202e','#fff']}],
-   [5,'美麗康皮膚科診所','clinic','#2a9a8a','#fff','皮膚病・醫學美容',{fl:5,fv:WHITE}]]],
-  [2.5,-37.5,[[7,'維安連鎖藥局','pharm','#1f6a5a','#fff','',{fl:5,fv:PINK,band:'#c8302a',v:['維安連鎖藥局','#1f6a5a','#fff']}],[5,'子烈診所','clinic','#2a8a4a','#fff','家醫科',{}],[5,'森 Hair Studio','salon','#3ab04a','#fff','',{}],[4.6,'CoGo 都可','tea','#e8541e','#fff','',{}],
-   [4,'小楊檳榔','betel','#e85a9a','#fff','',{}],[3.6,'公寓','door'],[6,'阿嬤的店','food','#f2c12e','#c8302a','米粉湯・黑白切',{}]]],
+  // V71：西側 照 Google 街景（由南往北；每段第一間是南邊那間）
+  [172.5,156,[[8,'寶伸日式涮涮鍋','food','#f6d21e','#2a3ab0','',{fl:5,fv:BEIGE,nosign:1,d64:'bs'}],[8,'五華牙醫診所','clinic','#2aa8c0','#fff','WUHUA Dental',{fl:5,fv:BEIGE,nosign:1,dental:1,d64:'wd'}]]],
+  [150,136.5,[[7,'京辰耳鼻喉科','clinic','#eef0f4','#2a3a6a','',{fl:5,fv:BEIGE,nosign:1,d64:'jc'}],[6,'公寓','door',0,0,'',{fl:5,fv:BEIGE}]]],
+  [131.5,119.5,[[6,'家福','market','#f4f0ea','#d82a2a','',{fl:5,fv:BEIGE,nosign:1,d64:'jf'}],[6,'龍華診所','clinic','#2a8a5a','#fff','',{fl:5,fv:BEIGE,nosign:1,d64:'lh'}]]],
+  [114.5,95,[[5,'寶來眼鏡','optical','#1d1d1f','#f4f4f0','',{fl:5,fv:BEIGE,nosign:1,d64:'bl'}],[4,'遠轉FET','phone','#f4f4f4','#d82a2a','',{fl:5,fv:BEIGE,nosign:1,d64:'fet'}],[5.5,'北投紅茶','tea','#f6f4f4','#d82a2a','紅茶・綠茶・快樂茶',{fl:5,fv:BEIGE,nosign:1,d64:'bt'}],[5.5,'KEBOKE 可不可','tea','#1d4a5a','#e8d8a8','熟成紅茶',{fl:5,fv:BEIGE,nosign:1,d64:'kb'}]]],
+  [89,36.5,[[5,'仟恩菸酒','door',0,0,'',{fl:5,fv:BEIGE,d64:'qe'}],[6,'老瀨茶棧','tea','#1a1a1c','#e8d8a8','LIKE TEA SHOP',{fl:2,fv:WHITE,nosign:1,d64:'lai'}],[9,'三花生活館','clothes','#1f3a8a','#fff','暢貨中心',{fl:5,fv:BEIGE,nosign:1,d64:'sh3'}],
+   [13,'家樂褔 Carrefour market','market','#f06a2a','#fff','24h營業',{fl:5,fv:BEIGE,nosign:1,d64:'cf'}],[6,'陳季炸雞','food','#f6f2f2','#3a2a2a','現炸香雞翅',{fl:5,fv:BEIGE,nosign:1,d64:'cj'}],[6,'白金翰美語','school','#1d2a4a','#fff','',{fl:5,fv:BEIGE,nosign:1,d64:'bjh'}],[7,'龍億眼鏡','optical','#d8302a','#fff','昌億驗光所',{fl:5,fv:BEIGE,nosign:1,d64:'ly'}]]],
+  [31.5,7.5,[[8,'華秦銀行','bank','#d8202a','#fff','HWACHIN BANK',{fl:5,fv:BRICK,nosign:1,d64:'ht'}],[8,'康適美 五華藥局','pharm','#e8502a','#fff','',{fl:5,fv:BEIGE,nosign:1,d64:'ksm'}],[3.6,'小楊臘腸','betel','#f0b0b0','#3a1a1a','檳榔・香菸',{fl:5,fv:BEIGE,nosign:1,d64:'xy'}],[6,'膚麗康診所','clinic','#2aa89a','#fff','皮膚病・醫學美容',{fl:5,fv:BEIGE,nosign:1,d64:'flk'}]]],
+  [2.5,-37.5,[[7,'唯安連鎖藥局','pharm','#1f7a6a','#fff','',{fl:5,fv:BEIGE,nosign:1,d64:'wa'}],[6,'李烈禾診所','clinic','#2a8a4a','#fff','',{fl:5,fv:BEIGE,nosign:1,d64:'lly'}],[5.5,'小林 Hair Studio','salon','#3aaa3a','#fff','',{fl:5,fv:BEIGE,nosign:1,d64:'xl'}],[5.5,'CoCo 都可','tea','#f06a2a','#fff','',{fl:5,fv:BEIGE,nosign:1,d64:'coco'}],
+   [5.5,'清心福全','tea','#1f5a3a','#fff','五華店',{fl:5,fv:BEIGE,nosign:1,d64:'qx'}],[6.5,'大小廣東粥','food','#ece4cc','#5a4a2a','',{fl:5,fv:BEIGE,nosign:1,d64:'dx'}],[4,'公寓','door',0,0,'',{fl:5,fv:BEIGE}]]],
   // V68：西側 富華街～富福街（照 109/142/146）
   [-50.5,-81.5,[[4.5,'迷客廈 Milk Shap','tea','#2f6a3a','#fff','牧場主題飲品',{fl:4,facm:SPECK,nosign:1,d64:'mkx'}],[5,'布莉斯義大利麵','food','#24418a','#fff',"BLISS' PESTO",{fl:4,facm:SPECK,nosign:1,d64:'bls'}],[6,'中華電訊・神瑙數位','phone','#1f5fa8','#fff','senao',{fl:4,fv:BEIGE,nosign:1,d64:'cht'}],
    [6.5,'東樺文理補習班','school','#1a2a8a','#fff','華東連鎖班系',{fl:4,fv:BEIGE,nosign:1,d64:'dhw'}],[4,'五同號 WOOTEE','tea','#f06a2a','#5a5a5a','',{fl:4,fv:BEIGE,nosign:1,d64:'wtg'}],[5.5,'大睦眼鏡','optical','#1f6a4a','#fff','三重驗光所',{fl:4,facm:SPECK,nosign:1,d64:'dlu'}]]],
@@ -5770,11 +5932,11 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
    const ck=tex(128,128,(g,W,H)=>{g.fillStyle='#fff';g.beginPath();g.arc(64,64,60,0,7);g.fill();g.strokeStyle='#222';g.lineWidth=4;g.stroke();for(let i=0;i<12;i++){const a=i/12*Math.PI*2;g.fillRect(64+Math.sin(a)*50-2,64-Math.cos(a)*50-2,4,4);}g.lineWidth=5;g.beginPath();g.moveTo(64,64);g.lineTo(64,28);g.moveTo(64,64);g.lineTo(90,70);g.stroke();},false);
    vplane(FW-8.9,5.2,zc-6,1.6,1.6,new THREE.MeshLambertMaterial({map:ck,transparent:true}),Math.PI/2);vplane(FW-4.32,3.2,zc+7.5,3.4,0.6,signMat('新北市三重區碧華國民小學','#2a2a2a','#e8e2d6',false,0.2),Math.PI/2);}
   // 南端（425巷以南）住宅
-  for(const[side,xa,xb]of[[1,FE,FE+BD],[-1,FW-BD,FW]])for(let z=95;z<ZMAX-6;z+=rr(8,13)){const z2=Math.min(ZMAX-6,z+rr(7,12));if(Math.abs(z-134)<4||Math.abs(z2-134)<4||(z<134&&z2>134))continue;const f=FACS[RI(0,APT_FAC.length-1)];const ms=[SIDEM,SIDEM,ROOFM,MAT_CEIL,SIDEM,SIDEM];ms[side>0?1:0]=f;boxR(xa,xb,z,z2,0,GH+RI(3,5)*3.2,ms,{tu:6,tv:3.2,col:1,block:1,map:MAPC});z=z2;}
+  for(const[side,xa,xb]of[[1,FE,FE+BD],[-1,FW-BD,FW]])for(let z=176;z<ZMAX-6;z+=rr(8,13)){const z2=Math.min(ZMAX-6,z+rr(7,12));if(Math.abs(z-134)<4||Math.abs(z2-134)<4||(z<134&&z2>134))continue;const f=FACS[RI(0,APT_FAC.length-1)];const ms=[SIDEM,SIDEM,ROOFM,MAT_CEIL,SIDEM,SIDEM];ms[side>0?1:0]=f;boxR(xa,xb,z,z2,0,GH+RI(3,5)*3.2,ms,{tu:6,tv:3.2,col:1,block:1,map:MAPC});z=z2;}
  }
  // ---------- 道路：人行道、標線、斑馬線、機車格 ----------
- const CROSS=[[92,3,'仁愛街425巷／五華街75巷'],[37.5+2.5,2.5,'五華街87巷'],[5.5,4,'五華街93巷'],[FH_Z,3.5,'富華街'],[FU_Z,3.5,'富福街'],[BI_Z,4,'碧華街'],[FR_Z,4,'五華街141巷'],[-250,3,'五華街163巷'],[-388,4,'溪尾街']];
- const WCROSS=[[92,3],[24,2.5],[5,2.5],[FH_Z,3.5],[FU_Z,3.5],[BI_Z,4]];
+ const CROSS=[[117,2.5,'五華街71巷'],[153,3,'五華街53巷'],[92,3,'仁愛街425巷／五華街75巷'],[37.5+2.5,2.5,'五華街87巷'],[5.5,4,'五華街93巷'],[FH_Z,3.5,'富華街'],[FU_Z,3.5,'富福街'],[BI_Z,4,'碧華街'],[FR_Z,4,'五華街141巷'],[-250,3,'五華街163巷'],[-388,4,'溪尾街']];
+ const WCROSS=[[117,2.5],[134,2.5],[153,3],[92,3],[34,2.5],[5,2.5],[FH_Z,3.5],[FU_Z,3.5],[BI_Z,4]];
  const gapsE=CROSS.map(c=>[c[0]-c[1]-0.01,c[0]+c[1]+0.01]),gapsW=WCROSS.map(c=>[c[0]-c[1],c[0]+c[1]]);
  const segs=(gaps,a,b)=>{const s=[];let z=a;for(const[g1,g2]of[...gaps].sort((p,q)=>p[0]-q[0])){if(g2<a||g1>b)continue;if(g1>z)s.push([z,g1]);z=Math.max(z,g2);}if(z<b)s.push([z,b]);return s;};
  for(const[a,b]of segs(gapsE,-392,ZMAX))sidewalk(X+7,a,FE,b,'paver');
@@ -5792,7 +5954,7 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
   for(const r of[Math.atan2(2*hw,14),-Math.atan2(2*hw,14)])flat(X,c,Math.hypot(14,2*hw),0.12,Y,0.028,r);}
  // ---------- 五華街與仁義街之間的街廓（簡化公寓） ----------
  // ---------- V62：五華街和仁義街之間照 Google 地圖：巷子垂直接兩條街，兩側整齊的透天厝／公寓（不再亂擺） ----------
- const LW=[[FR_Z,-186,-173],[BI_Z,BI_Z-7,BI_Z+7],[FU_Z,FU_Z-6.5,FU_Z+6.5],[FH_Z,FH_Z-6.5,FH_Z+6.5],[5.5,1.5,9.5],[40,37.5,42.5],[92,89.5,94.5],[134,131.5,136.5],[175,172.5,177.5],[216,213.5,218.5],[-250,-253,-247],[-320,-322.5,-317.5],[-388,-392,-384]];
+ const LW=[[FR_Z,-186,-173],[BI_Z,BI_Z-7,BI_Z+7],[FU_Z,FU_Z-6.5,FU_Z+6.5],[FH_Z,FH_Z-6.5,FH_Z+6.5],[5.5,1.5,9.5],[40,37.5,42.5],[92,89.5,94.5],[117,114.5,119.5],[153,150,156],[175,172.5,177.5],[216,213.5,218.5],[-250,-253,-247],[-320,-322.5,-317.5],[-388,-392,-384]];
  const townRows=(xa,xb,lanes,zmin,zmax,xbOf,skip)=>{const L=lanes.map(l=>[l[1],l[2]]).sort((p,q)=>p[0]-q[0]);let z=zmin;const bands=[];for(const[g1,g2]of L){if(g2<=zmin||g1>=zmax)continue;if(g1-z>6)bands.push([z,g1]);z=Math.max(z,g2);}if(zmax-z>6)bands.push([z,zmax]);
   for(const[za,zb]of bands){const D=zb-za,n=clamp(Math.round(D/17),1,3),dep=(D-0.8*(n-1))/n;const xe=xbOf?xbOf(za,zb):xb;
    for(let k=0;k<n;k++){const z1=za+k*(dep+0.8),z2=z1+dep,f=n===1?'nzpz':k===0?'nz':k===n-1?'pz':'nzpz';let x=xe,first=true;
@@ -5803,7 +5965,7 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
  townRows(FE+BD+0.4,-150.2,LW,-392,ZMAX-1,(za,zb)=>za>=42&&zb<=90?J37[0]-0.2:-150.2,(x1,x2,z1,z2)=>Math.abs(z1-94.5)<0.1&&x2<J37[0]+0.5&&x1>-283);
  townRows(J37[1]+0.2,-150.2,[],37.5,62.5);
  // 五華街西側店家後方
- townRows(-398,FW-BD-0.4,[[FH_Z,FH_Z-6.5,FH_Z+6.5],[FU_Z,FU_Z-6.5,FU_Z+6.5],[BI_Z,BI_Z-7,BI_Z+7],[24,21.5,26.5],[5,2.5,7.5],[92,89,95],[134,131.5,136.5],[175,172.5,177.5]],-135,ZMAX-1);
+ townRows(-398,FW-BD-0.4,[[FH_Z,FH_Z-6.5,FH_Z+6.5],[FU_Z,FU_Z-6.5,FU_Z+6.5],[BI_Z,BI_Z-7,BI_Z+7],[34,31.5,36.5],[5,2.5,7.5],[92,89,95],[117,114.5,119.5],[134,131.5,136.5],[153,150,156],[175,172.5,177.5]],-135,ZMAX-1);
  // ===== V63：五華公園（照 11/27 影片）：仁義街228巷盡頭、87巷南邊、37弄東邊；里民活動中心＋藍色瞭望台、白色涼亭、大榕樹、遊樂場 =====
  {const x1=J37[1],x2=WH_X-4,z1=67.5,z2=94.5,cx=(x1+x2)/2,cz=81;const PH=0.17;
   sidewalk(x1,z1,x2,z2,'paver',PH);mapRects.push([x1+2,z1+2,x2-2,z2-2,'#8fc28a']);
@@ -6118,7 +6280,7 @@ for(const id of['ttStart','ttDesign','ttDay'])document.getElementById(id).disabl
  * Audio starts ONLY after a user click (browser autoplay policy).
  * No licensed tracks or external media files.
  */
-const GAME_META={version:'V69',updated:'2026/11/28',feature:'五華街 87巷～富華街東側照街景（日藥本鋪、麥當樂、上虹、OPPA、藏老滷、新姿生、TRUE WON、小說漫畫、大苑仔、六堆小吃）／招牌貼牆不再飄在空中／路人頭上有對話框會講話'};
+const GAME_META={version:'V71',updated:'2026/11/28',feature:'五華街 87巷以南兩側照街景依序重做（東：全佳、八方雲聚、國晶、50崗｜75巷｜宏昇、仁華、春夫｜71巷｜彩券、卡多磨、鴻詳、屈臣式｜晴空大池；西：大小廣東粥…唯安｜膚麗康、康適美、華秦銀行｜122巷｜龍億、白金翰、陳季炸雞、家樂褔、三花、老瀨、仟恩｜425巷｜可不可、北投紅茶、FET、寶來…寶伸涮涮鍋）／拿掉光暈與底片／右下角手機 App'};
 window.GAME_META=GAME_META;
 document.getElementById('ttBuildVersion').textContent=GAME_META.version;
 document.getElementById('ttBuildDate').textContent='更新日期｜'+GAME_META.updated;
@@ -6264,4 +6426,65 @@ window.__v54={debug:V54_DEBUG,align:v54SnapVehicleToGround,terrain:v54TerrainUnd
 window.__dbg={aim:()=>({startAim,aimStop,get AIM(){return AIM;},DIR,WALLET,SCHED}),battle:()=>({startBattle,get B(){return BATTLE;},PROF,leaveBattle,openSkills}),v6:()=>({HOOPS,BIRDS,BB,peKids,DOGS,IDLE_DOGS,setCarry,get CARRY(){return CARRY;}}),design:()=>({openDesigner,closeDesigner,AV,DOGS,IDLE_DOGS,OSTAFF,SWINGS,zoomBy,get player(){return player;}}),life:()=>({SCHED,WALLET,INTERACT,allKids,classrooms,toggleVehicle,nearestInteract}),top:(x0,z0,x1,z1,W,H)=>{const oc=new THREE.OrthographicCamera(x0,x1,-z0,-z1,1,900);oc.position.set(0,600,0);oc.up.set(0,0,-1);oc.lookAt(0,0,0);oc.position.set(0,600,0);const f=scene.fog;scene.fog=null;sky.visible=false;rain.visible=false;const sc=sun.shadow.camera;const old=[sc.left,sc.right,sc.top,sc.bottom];sc.left=-260;sc.right=260;sc.top=320;sc.bottom=-320;sc.updateProjectionMatrix();sun.position.set(-70+(x0+x1)/2,300,60+(z0+z1)/2);sun.target.position.set((x0+x1)/2,0,(z0+z1)/2);for(const p of peds)p.c.g.visible=true;renderer.setPixelRatio(1);renderer.setSize(W,H);renderer.render(scene,oc);const url=renderer.domElement.toDataURL('image/png');scene.fog=f;sky.visible=true;return url;},free:(a,b)=>{FREECAM=a?[a,b]:null;},teleport,PL,ST,applyPreset,info:()=>renderer.info.render,setCam:(y,p,d)=>{camYaw=y;camPitch=p;camDist=d;},start:()=>{document.getElementById('intro').style.display='none';started=true;if(window.TTL)TTL.on=false;},vehicles,ALLEYS,composer:()=>!!composer,counts:()=>({colliders:colliders.length,lights:LIGHTS.length,blockers:blockers.length,meshes:S.children.length})};
 </script>
 
+<!-- V71：右下角手機（裡面有 App） -->
+<style>
+#phBtn{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;width:52px;height:52px;border-radius:14px;border:2px solid #fff;background:linear-gradient(160deg,#2b2f3a,#11131a);color:#fff;font-size:26px;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
+body.isTouch #phBtn{right:calc(190px + env(safe-area-inset-right,0px));bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+body.titleOn #phBtn,body.titleOn #phone{display:none!important}
+#phone{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:31;width:min(300px,78vw);height:min(560px,74vh);border-radius:34px;background:#0d0f14;border:3px solid #3a3e48;box-shadow:0 18px 50px rgba(0,0,0,.5);padding:12px;display:none;flex-direction:column;font-family:system-ui,'PingFang TC','Noto Sans TC',sans-serif}
+body.isTouch #phone{right:calc(14px + env(safe-area-inset-right,0px))}
+#phone.on{display:flex}
+#phScr{flex:1;border-radius:24px;overflow:hidden;position:relative;background:linear-gradient(170deg,#7fb8e8,#c9a8e0 60%,#f2c6b0);color:#1d1d1f;display:flex;flex-direction:column}
+#phBar{display:flex;justify-content:space-between;padding:8px 16px 4px;font-size:12px;font-weight:700}
+#phHome{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;padding:14px 12px}
+.phApp{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);cursor:pointer;background:none;border:0}
+.phApp i{width:50px;height:50px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:26px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+#phView{position:absolute;inset:0;background:#f4f4f6;display:none;flex-direction:column}
+#phView.on{display:flex}
+#phHead{display:flex;align-items:center;gap:8px;padding:12px;background:#fff;border-bottom:1px solid #ddd;font-weight:800}
+#phHead button{border:0;background:#eee;border-radius:10px;padding:4px 10px;font-size:13px;cursor:pointer}
+#phBody{flex:1;overflow:auto;padding:12px;font-size:14px;line-height:1.5}
+#phBody .row{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;border-radius:12px;border:0;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);font-size:14px;cursor:pointer;color:#1d1d1f}
+#phBody .msg{background:#fff;border-radius:14px;padding:8px 12px;margin:0 0 8px;max-width:85%}
+#phBody .msg b{display:block;font-size:12px;color:#5a5a66}
+#phBody canvas,#phBody img{width:100%;border-radius:12px}
+.phCalc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.phCalc button{padding:14px 0;border-radius:12px;border:0;background:#fff;font-size:18px;font-weight:700}
+#phHomeBar{height:5px;width:110px;border-radius:3px;background:#fff;margin:8px auto 2px;opacity:.8}
+</style>
+<button id="phBtn" aria-label="手機">📱</button>
+<div id="phone"><div id="phScr"><div id="phBar"><span id="phTime">12:00</span><span>📶 🔋</span></div>
+ <div id="phHome"></div>
+ <div id="phView"><div id="phHead"><button id="phBack">‹ 返回</button><span id="phTitle"></span></div><div id="phBody"></div></div>
+</div><div id="phHomeBar"></div></div>
+<script>
+(function(){
+ if(window.isTouch||('ontouchstart' in window)||navigator.maxTouchPoints>0)document.body.classList.add('isTouch');
+ const $=id=>document.getElementById(id),ph=$('phone'),home=$('phHome'),view=$('phView'),body=$('phBody');
+ const TPN=[...document.querySelectorAll('[data-tp]')].map(b=>[+b.dataset.tp,b.textContent]);
+ let mapTimer=null;
+ const open=(t,fn)=>{$('phTitle').textContent=t;body.innerHTML='';view.classList.add('on');fn(body);};
+ const close=()=>{view.classList.remove('on');if(mapTimer){clearInterval(mapTimer);mapTimer=null;}};
+ const btn=(txt,fn)=>{const b=document.createElement('button');b.className='row';b.textContent=txt;b.onclick=fn;body.appendChild(b);return b;};
+ const APPS=[
+  ['地圖','🗺️','#3aa860',()=>open('地圖',()=>{const c=document.createElement('canvas');c.width=320;c.height=320;body.appendChild(c);const m=$('map');const d=()=>{const g=c.getContext('2d');g.clearRect(0,0,320,320);if(m)g.drawImage(m,0,0,320,320);};d();mapTimer=setInterval(d,300);
+    const p=document.createElement('p');p.textContent='目前位置：'+(($('loc')||{}).textContent||'');body.appendChild(p);})],
+  ['傳送','🚕','#f2b01e',()=>open('叫車傳送',()=>{for(const[i,n]of TPN)btn(n,()=>{try{teleport(i);}catch(e){}ph.classList.remove('on');close();});})],
+  ['天氣','⛅','#4a90e2',()=>open('天氣與時間',()=>{for(const[k,n]of[['day','☀️ 白天'],['dusk','🌇 黃昏'],['night','🌙 夜晚']])btn(n,()=>{const b=document.querySelector('[data-tod="'+k+'"]');if(b)b.click();});btn('🌧️ 下雨／放晴',()=>$('bRain')&&$('bRain').click());})],
+  ['相機','📷','#5a5a66',()=>open('相機',()=>{try{const cv=document.querySelector('canvas:not(#map)');if(typeof renderer!=='undefined'){if(typeof composer!=='undefined'&&composer)composer.render();else renderer.render(scene,camera);}
+    const url=(typeof renderer!=='undefined'?renderer.domElement:cv).toDataURL('image/jpeg',0.9);const img=document.createElement('img');img.src=url;body.appendChild(img);const a=document.createElement('a');a.href=url;a.download='三重漫遊.jpg';a.textContent='⬇️ 存到相簿';a.className='row';body.appendChild(a);}catch(e){body.textContent='拍照失敗';}})],
+  ['訊息','💬','#34c759',()=>open('訊息',()=>{for(const[w,t]of[['媽媽','回家順便去全佳買醬油喔'],['阿傑','等等五華街可不可？'],['小美','北投紅茶排好長 😂'],['補習班','今晚 7:00 上課，記得帶作業'],['里長','週六五華公園有活動，歡迎參加']]){const d=document.createElement('div');d.className='msg';d.innerHTML='<b>'+w+'</b>'+t;body.appendChild(d);}})],
+  ['音樂','🎵','#ff375f',()=>open('音樂',()=>{const b=btn('🔊 開／關 街上的聲音',()=>{$('bSound')&&$('bSound').click();});})],
+  ['時鐘','⏰','#1d1d1f',()=>open('時鐘',()=>{const p=document.createElement('div');p.style.cssText='font-size:52px;font-weight:800;text-align:center;margin-top:30px';body.appendChild(p);const t=()=>{p.textContent=new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});};t();mapTimer=setInterval(t,500);})],
+  ['計算機','🧮','#ff9500',()=>open('計算機',()=>{const s=document.createElement('div');s.style.cssText='font-size:30px;text-align:right;padding:8px;background:#fff;border-radius:12px;margin-bottom:8px';s.textContent='0';body.appendChild(s);const g=document.createElement('div');g.className='phCalc';body.appendChild(g);let e='';
+    for(const k of['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','=','+','C']){const b=document.createElement('button');b.textContent=k;g.appendChild(b);b.onclick=()=>{if(k==='C')e='';else if(k==='='){try{e=String(Function('return ('+e.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-')+')')());}catch(_){e='';}}else e+=k;s.textContent=e||'0';};}})],
+  ['外送','🛵','#06c167',()=>open('外送',()=>{for(const n of['八方雲聚 鍋貼','池上飯包','北投紅茶','陳季炸雞','麥當樂'])btn('🍱 '+n+'（送到你所在的位置）',e=>{e.target.textContent='✅ 已下單：'+n+'，外送員出發了！';});})],
+  ['設定','⚙️','#8e8e93',()=>open('設定',()=>{btn('❔ 操作說明',()=>{const h=$('helpBtn');if(h)h.click();ph.classList.remove('on');});})],
+ ];
+ for(const[n,ic,c,fn]of APPS){const b=document.createElement('button');b.className='phApp';b.innerHTML='<i style="background:'+c+'">'+ic+'</i>'+n;b.onclick=fn;home.appendChild(b);}
+ $('phBack').onclick=close;
+ $('phBtn').onclick=e=>{e.stopPropagation();ph.classList.toggle('on');if(!ph.classList.contains('on'))close();};
+ for(const el of[ph,$('phBtn')])for(const ev of['pointerdown','touchstart','mousedown','keydown'])el.addEventListener(ev,e=>e.stopPropagation(),{passive:true});
+ const ck=()=>{$('phTime').textContent=new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false});};ck();setInterval(ck,10000);
+})();
+</script>
 </body></html>
