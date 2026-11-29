@@ -259,6 +259,8 @@ border:1px solid #ffb8d9;color:#fff;background:#1b132eaa;padding:11px 16px;borde
     <button class="btn sec" data-tp="18">五華街 麥當樂</button>
     <button class="btn sec" data-tp="19">五華街 碧華國小</button>
     <button class="btn sec" data-tp="20">仁義街 自強路口</button>
+    <button class="btn sec" data-tp="21">捷運三和國中站</button>
+    <button class="btn sec" data-tp="22">仁愛街 自強路口</button>
   </div>
   <button class="btn" id="helpClose">繼續逛</button>
 </div></div>
@@ -704,7 +706,7 @@ const LAMP_WARM=new THREE.MeshBasicMaterial({color:0xffd9a0}),LAMP_LED=new THREE
 //  仁義街南北向；左側往西依序：碧華街、富福街、富華街，以及五華街93巷、仁義街230/228巷、五華街71巷、仁義街220巷
 //  右側：重劃區大樓、進安街；學校東側斜向的是集賢路
 // =====================================================================
-const XMIN=-400,XOLD=-150,XMAX=200,ZMAX=390,ZMIN=-418;const ZQ=262,ZE=ZQ-13;/*V76：仁義街往南延伸過自強路五段（ZQ），進安街／五華街到自強路為止（ZE）*/
+const XMIN=-400,XOLD=-150,XMAX=200,ZMAX=390,ZMIN=-418;const XWEST=-1180,RA_X=-590,SH_X=-1140;/*V77：往西擴大到三和路（SH_X）*/const ZQ=262,ZE=ZQ-13;/*V76：仁義街往南延伸過自強路五段（ZQ），進安街／五華街到自強路為止（ZE）*/
 const FR_Z=-180,BI_Z=-128,FU_Z=-88,FH_Z=-44,TH_Z=180;
 const WH_X=-72,JA_X=76;
 const JXA={x:74,z:-420},JXB={x:205,z:40};
@@ -2445,7 +2447,7 @@ for(const c of[FR_Z,BI_Z,FU_Z,FH_Z,TH_Z])INTERS.push({x1:-5,z1:c-4,x2:5,z2:c+4,u
 for(const c of[BI_Z,TH_Z])INTERS.push({x1:JA_X-4,z1:c-4,x2:JA_X+4,z2:c+4,users:new Map()});
 for(const c of[FR_Z,BI_Z]){const x=jxC(c);INTERS.push({x1:x-18,z1:c-5,x2:x+18,z2:c+5,users:new Map()});}
 const NB=2.2,SB=-2.2;const EB=c=>c+2.2,WB=c=>c-2.2;const JN_=JA_X+2.2,JS_=JA_X-2.2;
-const PATH_DEFS=[],PATH_W=[];function P(w,...pts){PATH_DEFS.push(pts);PATH_W.push(w);}P(3,[XMIN+5,ZQ+2.2],[XMAX-5,ZQ+2.2]);P(3,[XMAX-5,ZQ-2.2],[XMIN+5,ZQ-2.2]);
+const PATH_DEFS=[],PATH_W=[];function P(w,...pts){PATH_DEFS.push(pts);PATH_W.push(w);}P(3,[XWEST+45,ZQ+2.2],[XMAX-5,ZQ+2.2]);P(3,[XMAX-5,ZQ-2.2],[XWEST+45,ZQ-2.2]);/*V77 三和路、仁愛街、溪尾街*/P(3,[SH_X-3.5,ZMIN+5],[SH_X-3.5,ZMAX-5]);P(3,[SH_X+3.5,ZMAX-5],[SH_X+3.5,ZMIN+5]);P(2,[SH_X-8,ZMIN+5],[SH_X-8,ZMAX-5]);P(2,[SH_X+8,ZMAX-5],[SH_X+8,ZMIN+5]);P(2,[RA_X-2.6,ZMIN+5],[RA_X-2.6,ZMAX-5]);P(2,[RA_X+2.6,ZMAX-5],[RA_X+2.6,ZMIN+5]);P(2,[XMIN-2,-388+3.2],[XWEST+45,-388+3.2]);P(2,[XWEST+45,-388-3.2],[XMIN-2,-388-3.2]);
 const JSo=[-5.4,-8.95,-12.5],JNo=[5.4,8.95,12.5];
 P(2,[NB,ZMAX],[NB,EB(FR_Z)],LJ(JSo[0],EB(FR_Z)),LJ(JSo[0],JX_END));
 P(2,[NB,ZMAX],[NB,WB(FR_Z)],[-318,WB(FR_Z)]);
@@ -3340,7 +3342,7 @@ function cgNear(x,z){if(CGRID.n!==colliders.length){CGRID.m.clear();for(const c 
 function resolveCircle(p,r){let hit=false;const up=p.y>4.2&&p.x>-12.6&&p.x<12.6&&p.z>-323&&p.z<-306.9;for(const c of cgNear(p.x,p.z)){if((c[4]===2)!==up)continue;if(c[5]!==undefined&&p.y>c[5])continue;if(p.x+r<c[0]||p.x-r>c[2]||p.z+r<c[1]||p.z-r>c[3])continue;const cx=clamp(p.x,c[0],c[2]),cz=clamp(p.z,c[1],c[3]);const dx=p.x-cx,dz=p.z-cz;const d2=dx*dx+dz*dz;if(d2>=r*r)continue;
  if(d2<1e-9){const l=p.x-c[0],rr=c[2]-p.x,t=p.z-c[1],b=c[3]-p.z;const m=Math.min(l,rr,t,b);if(m===l)p.x=c[0]-r;else if(m===rr)p.x=c[2]+r;else if(m===t)p.z=c[1]-r;else p.z=c[3]+r;}
  else{const d=Math.sqrt(d2);p.x=cx+dx/d*r;p.z=cz+dz/d*r;}hit=true;}
- p.x=clamp(p.x,XMIN+2,XMAX-1);p.z=clamp(p.z,ZMIN+2,ZMAX-3);return hit;}
+ if(p.x<XMAX+60){p.x=clamp(p.x,XWEST+2,XMAX-1);p.z=clamp(p.z,ZMIN+2,ZMAX-3);}return hit;}
 
 // =====================================================================
 //  輸入
@@ -3593,7 +3595,7 @@ function locationName(x,z){
  for(const a of ALLEYS)if(Math.abs(z-a.z)<3&&x<-8)return[a.name,'公寓巷弄'];
  if(Math.abs(x)<16)return['仁義街',x<0?'左側 老公寓':'右側 重劃區大樓'];
  return[x<0?'三重 老社區':'三重 重劃區','新北市三重區'];}
-const MAP_PPM=2;const mapBg=document.createElement('canvas');mapBg.width=(XMAX-XMIN+60)*MAP_PPM;mapBg.height=(ZMAX-ZMIN+40)*MAP_PPM;const mapOX=XMIN-20,mapOZ=ZMIN-20;
+const MAP_PPM=2;const mapBg=document.createElement('canvas');mapBg.width=(XMAX-XWEST+60)*MAP_PPM;mapBg.height=(ZMAX-ZMIN+40)*MAP_PPM;const mapOX=XWEST-20,mapOZ=ZMIN-20;
 function drawMapBg(){const g=mapBg.getContext('2d');g.fillStyle='#3b3f45';g.fillRect(0,0,mapBg.width,mapBg.height);
  for(const r of mapRects){g.fillStyle=r[4];g.fillRect((r[0]-mapOX)*MAP_PPM,(r[1]-mapOZ)*MAP_PPM,(r[2]-r[0])*MAP_PPM,(r[3]-r[1])*MAP_PPM);}
  g.fillStyle='#ad4d3c';g.beginPath();g.ellipse((TRACK.x-mapOX)*2,(TRACK.z-mapOZ)*2,42,64,0,0,7);g.fill();g.fillStyle='#5f8f4a';g.beginPath();g.ellipse((TRACK.x-mapOX)*2,(TRACK.z-mapOZ)*2,29,51,0,0,7);g.fill();
@@ -3829,7 +3831,7 @@ let last=performance.now(),frame=0,time=0,started=false,perfT=0,perfN=0,perfDone
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(0.05,(now-last)/1000);last=now;time+=dt;frame++;liftRestore();
  if(started){updatePlayer(dt);updateBattle(dt);}if(typeof rigTick==='function')rigTick(dt);v53RefreshCarVisuals();v53DecorScooterTick(frame);if(!started&&typeof titleCam==='function')titleCam(dt);
  const camP=camera.position;
- updateAI(dt,camP);v52WheelTick(dt);updatePeds(dt,camP,frame);if(started)v50PhysicsTick(dt);v54WheelGroundTick(frame);updateSchool(dt,camP,time);updateXinbei(dt,time,camP);updateInteract(dt);for(let i=0;i<(window.__LIFE_X||1);i++)updateSchoolLife(dt,time);updateCamera(dt);updateLightFX(camP,frame);
+ updateAI(dt,camP);v52WheelTick(dt);updatePeds(dt,camP,frame);if(started)v50PhysicsTick(dt);v54WheelGroundTick(frame);updateSchool(dt,camP,time);updateXinbei(dt,time,camP);updateInteract(dt);for(let i=0;i<(window.__LIFE_X||1);i++)updateSchoolLife(dt,time);if(window.__TICKS)for(const f of window.__TICKS)f(dt,time);updateCamera(dt);updateLightFX(camP,frame);
  rainMat.uniforms.uT.value=time;if(finalPass)finalPass.uniforms.uTime.value=time;
  for(const c of idlers)c.head.rotation.y=Math.sin(time*0.5+c.phase)*0.4;
  if(frame%3===0){drawMap();const[a,b]=locationName(PL.pos.x,PL.pos.z);if(locEl.dataset.k!==a+b){locEl.dataset.k=a+b;locEl.innerHTML=`<b>${a}</b><span>${b}</span>`;}
@@ -6135,7 +6137,7 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
  // 重揚官第（碧華街口、面向進安公園）：石材外牆 12 樓
  tower(46,XF,BI_Z+9,BI_Z+36,12,0,false);plate(BI_Z+22,4.6,4.2,1.4,'重揚官第','進安街 190～198 號');lobby(BI_Z+26,3);
  vplane(56,4.6,BI_Z+8.94,4.2,1.4,TXE(256,96,(g,W,H)=>{g.fillStyle='#2a2622';g.fillRect(0,0,W,H);g.strokeStyle='#e0c070';g.lineWidth=4;g.strokeRect(5,5,W-10,H-10);SH_TXT(g,'重揚官第',W/2,48,44,'#e0c070','900','serif');},0.4),Math.PI);
- tower(46,XF,-82,-52,16,1,false);
+ tower(46,XF,-82,-52,16,1,false,[[XF-10,XF,-80.6,-72.4],[XF-10,XF,-71.6,-62.4],[XF-10,XF,-61.6,-53.4]]);/*V77 三間店面*/
  // 巴黎莫內特（進安街 166 號）
  tower(46,XF,-42,-10,18,2,false);plate(-26,4.6,4.4,1.4,'巴黎莫內特','進安街 166 號','#f2ece0','#6a4a3a');lobby(-20,3);
  tower(46,XF,-2,30,15,3,false);
@@ -6144,7 +6146,7 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
  sidewalk(XF-4,38,XF+1,130,'paver');for(let z=42;z<128;z+=6.5){tree(XF-1.5,z,0.9,'street');}boxR(XF-0.6,XF+0.5,40,82,0.15,0.6,M('#3f7a3a'),{col:1});boxR(XF-0.6,XF+0.5,86,128,0.15,0.6,M('#3f7a3a'),{col:1});
  boxR(XF-3.4,XF-1.2,82.6,85.4,0.15,2.6,M('#e8e4dc'),{col:1});vplane(XF-1.16,1.6,84,2.0,1.0,GLS,Math.PI/2);plate(84,3.3,3.4,1.0,'國泰一晶','進安街 92 號');
  // 萊爾福＋永晴不動產（進安街 76、78 號，通華街北側）
- {const z1=137,z2=174;tower(46,XF,z1,z2,18,1,false,[[XF-10,XF,149,173.6]]);
+ {const z1=137,z2=174;tower(46,XF,z1,z2,18,1,false,[[XF-10,XF,149,173.6],[XF-10,XF,138.4,148.8]]);
   const HR='#e60f1e',HB='#0a4aa0',key='hl_ja';SS[key]=CONV(HR,['#e60f1e','#0a4aa0','#f39800','#ffffff','#ffd23f']);
   EI[key]=[['蛋','茶葉蛋',13,'滷得入味','food'],['飯','排骨飯（便當）',89,'厚切排骨・飯很香','food'],['飯','御飯糰',35,'鮭魚口味','food'],['咖','Hi 咖啡（拿鐵）',45,'跑步加速 90 秒・收進背包','run'],['包','肉包',25,'熱熱的','food'],['乖','綠色乖乖',25,'收進背包','item']];
   SHOPIN({x1:XF-10,x2:XF,z1:158.4,z2:173.4,face:'px',door:[6.6,8.5],th:{key,name:'Hi-Lift 萊爾福',hello:'「歡迎光臨萊爾福～」',sub:'進安門市・24 小時',c1:HR},uni:'#e60f1e',verb:'購物',outer:M('#c9c4b8'),
@@ -6179,9 +6181,10 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
  // 東側路邊機車
  for(const[a,b]of[[-60,-40],[10,30],[100,120]])for(let z=a;z<b;z+=0.95)decorScooter(JA_X+3.0,z,-Math.PI/2+R(-0.12,0.12));
  // 東側大樓：石材平台＋綠籬＋中間階梯入口
- const podium=(z1,z2,gate,name)=>{const zc=(z1+z2)/2;
-  boxR(XE-1.6,XE,z1,zc-2.2,0.15,0.75,STONE,{col:1});boxR(XE-1.6,XE,zc+2.2,z2,0.15,0.75,STONE,{col:1});
-  boxR(XE-1.4,XE-0.2,z1+0.2,zc-2.4,0.9,0.5,HEDGE,{cast:false});boxR(XE-1.4,XE-0.2,zc+2.4,z2-0.2,0.9,0.5,HEDGE,{cast:false});
+ const SEGS=(a,b,sk)=>{let r=[[a,b]];for(const[c,d]of sk){const o=[];for(const[p,q]of r){if(d<=p||c>=q){o.push([p,q]);continue;}if(c-p>0.6)o.push([p,c]);if(q-d>0.6)o.push([d,q]);}r=o;}return r;};
+ const podium=(z1,z2,gate,name,sk=[])=>{const zc=(z1+z2)/2;sk=sk.map(([a,b])=>[a-0.6,b+0.6]);
+  for(const[a,b]of SEGS(z1,zc-2.2,sk))boxR(XE-1.6,XE,a,b,0.15,0.75,STONE,{col:1});for(const[a,b]of SEGS(zc+2.2,z2,sk))boxR(XE-1.6,XE,a,b,0.15,0.75,STONE,{col:1});
+  for(const[a,b]of SEGS(z1+0.2,zc-2.4,sk))boxR(XE-1.4,XE-0.2,a,b,0.9,0.5,HEDGE,{cast:false});for(const[a,b]of SEGS(zc+2.4,z2-0.2,sk))boxR(XE-1.4,XE-0.2,a,b,0.9,0.5,HEDGE,{cast:false});
   for(let i=0;i<4;i++)boxR(XE-1.6+i*0.4,XE,zc-2.2,zc+2.2,0.15,0.19*(i+1),STONE2,{cast:false});
   for(const s of[-1,1]){const pz=zc+s*2.5;boxR(XE-1.9,XE-1.1,pz-0.4,pz+0.4,0.15,1.1,STONE2,{col:1});const u=new THREE.Mesh(new THREE.SphereGeometry(0.45,10,8),HEDGE2);u.position.set(XE-1.5,1.55,pz);S.add(u);}
   if(gate){for(const s of[-1,1])boxR(XE-2.7,XE-1.9,zc+s*3.2-0.4,zc+s*3.2+0.4,0.15,4.6,STONE,{col:1});
@@ -6190,7 +6193,8 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
    boxR(XE-0.35,XE-0.15,z1+1.2,z1+2.2,1.2,4.2,[M('#e8702a'),M('#e8702a'),M('#e8702a'),M('#e8702a'),TXE(64,256,(g,W,H)=>{g.fillStyle='#e8702a';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.fillRect(6,6,W-12,H-12);for(let i=0;i<3;i++)SH_TXT(g,name[i],W/2,60+i*72,48,'#e8702a');},0.4),M('#e8702a')],{cast:false});}
   vplane(XE+0.02,1.9,zc,2.6,0.6,TXE(256,56,(g,W,H)=>{g.fillStyle='#3a342c';g.fillRect(0,0,W,H);SH_TXT(g,name,W/2,H/2+1,32,'#e0c070','900','serif');},0.3),-Math.PI/2);};
  const ET=[[-119,-86,22,2,'文藝堡'],[-78,-44,20,0,'永恆之星'],[-36,-2,18,3,'巴黎香榭'],[6,42,20,1,'臨江仙'],[86,122,16,2,'士林社區'],[130,166,18,0,'華固名鑄']];
- for(const[z1,z2,f,v,n]of ET){const zc=(z1+z2)/2;tower(XE,XE+29,z1,z2,f,v,false,[[XE,XE+11,zc-3.2,zc+3.2]]);podium(z1+1,z2-1,n==='文藝堡',n);
+ /*V77：照 Google 街景，大樓一樓的店面*/const ETS={'文藝堡':[[-115,-107.6]],'永恆之星':[[-76.4,-66.4]],'巴黎香榭':[[-34.4,-25],[-13,-3.6]],'臨江仙':[[31,40.6]]};window.JA_E_SHOPS=ETS;
+ for(const[z1,z2,f,v,n]of ET){const zc=(z1+z2)/2;const sk=ETS[n]||[];tower(XE,XE+29,z1,z2,f,v,false,[[XE,XE+11,zc-3.2,zc+3.2],...sk.map(q=>[XE,XE+10,q[0]-0.2,q[1]+0.2])]);podium(z1+1,z2-1,n==='文藝堡',n,sk);
   /*V75：社區大廳可以走進去*/const key='lb_'+n;SS[key]={cf:{kind:'none',wall:'#efe6d6',floor:'#cfc2aa',counterU:[3.6,6.4],counterD:7.5,counter:'#5a4030',counterTop:'#d8c8a8'},deco:{band:'#c9a560'}};
   EI[key]=[['包','領包裹',0,'管理員：「您的包裹在這裡，請簽收」','svc'],['信','看信箱',0,'有一張水電費帳單','svc'],['問','問管理員',0,'管理員：「今天電梯保養，下午三點後才好喔」','svc']];
   SHOPIN({x1:XE,x2:XE+11,z1:zc-3.1,z2:zc+3.1,face:'nx',door:[2.2,4.0],th:{key,name:n+' 社區大廳',hello:'管理員：「您好，請問找哪一戶？」',sub:'24 小時管理',c1:'#c9a560'},uni:'#2a2e3a',verb:'服務',outer:M('#b9ad9a'),
@@ -6411,6 +6415,166 @@ function useItem(n){if(!INV[n])return;INV[n]--;if(!INV[n])delete INV[n];
 function openBag(){const ks=Object.keys(INV);SHOP={th:{c1:'#f5c451'},title:'背包',say:`加速剩餘：<em>${BUFF.run>0?Math.ceil(BUFF.run)+' 秒':'沒有'}</em>`,sub:ks.length?'點物品使用':'背包是空的，去便利商店買點東西吧',foot:'點 ✕ 關閉',
   items:ks.map(n=>({ic:n[0],n,p:`× ${INV[n]}`,d:/咖啡|思樂冰/.test(n)?'使用：跑步加速':'使用',fn:()=>{useItem(n);openBag();}}))};document.getElementById('shop').style.display='flex';shopRender();}
 function closeShop(){SHOP=null;const el=document.getElementById('shop');if(el)el.style.display='none';}
+
+// ===== V77：進安街照 Google 街景補店面（可走進去）＋地圖往西擴大到三和路／捷運三和國中站 =====
+(window.__LATE=window.__LATE||[]).push(()=>{
+ const TXE=(w,h,draw,k=0.5)=>{const t=tex(w,h,draw,false);return nightEmi(new THREE.MeshLambertMaterial({map:t,emissive:0xffffff,emissiveMap:t}),k);};
+ const SS=window.SHOP_STYLE,EI=window.EXTRA_ITEMS;const XE=JA_X+9,XF=JA_X-9;
+ const SG=(bg,fg,name,sub,deco)=>(g,W,H)=>{g.fillStyle=bg;g.fillRect(0,0,W,H);if(deco)deco(g,W,H);g.font=`900 ${Math.min(46,(W*0.8)/Math.max(4,name.length))}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=fg;g.fillText(name,W/2,sub?H*0.4:H/2);if(sub){g.font=`700 18px ${FONT}`;g.fillText(sub,W/2,H*0.8);}};
+ const SHOPJ=(side,za,zb,key,name,sub,hello,c1,cf,items,sign,o={})=>{SS[key]={cf:Object.assign({kind:'none',wall:'#f6f4ee',floor:'#d9d2c4',counterU:[0.6,2.4],counterD:2.2,counter:c1,counterTop:'#e8e4dc'},cf),deco:{band:c1}};EI[key]=items;
+  const x1=side>0?XE:XF-10,x2=side>0?XE+10:XF;const L=zb-za;
+  SHOPIN(Object.assign({x1,x2,z1:za,z2:zb,face:side>0?'nx':'px',door:[L/2-1,L/2+1],th:{key,name,hello,sub,c1},uni:c1,verb:'服務',outer:M('#c9c4b8'),sign},o));};
+ // ---- 東側（面向進安街，x=XE）----
+ SHOPJ(1,-115,-107.6,'ja_ins','英思特文理 INSTITUTE','國小・國中 文理補習','櫃台老師：「歡迎試聽！教室在樓上喔」','#1f3a6a',{},
+  [['試','預約試聽',0,'老師：「這週六下午有空位」','svc'],['報','報名',0,'送一本講義','svc'],['問','問課表',0,'國中數學：一、三、五晚上','svc']],SG('#1f3a6a','#fff','INSTITUTE','英思特文理補習班'));
+ if(window.CRAM_DOOR)CRAM_DOOR('英思特文理 INSTITUTE','進安街','#1f3a6a',XE+8.4,-108.6,'cls');
+ SHOPJ(1,-76.4,-66.4,'ja_cli','艾樂寶診所','內科・兒科・家醫科・皮膚科','護理師：「請問有帶健保卡嗎？先掛號喔」','#1f8a8a',{wall:'#f8fbfb',floor:'#e4ecec',counter:'#f4f8f8',counterTop:'#1f8a8a'},
+  [['掛','掛號',0,'目前看到 23 號','svc'],['看','看醫生',0,'醫生：「多喝水、多休息」','svc'],['藥','領藥',0,'三天份，飯後吃','svc']],
+  SG('#ffffff','#1f6a8a','艾樂寶診所','內科｜兒科｜家醫科｜皮膚科',(g,W,H)=>{g.fillStyle='#1f8a8a';g.fillRect(0,0,W,10);g.fillRect(0,H-6,W,6);}));
+ SHOPJ(1,-34.4,-25,'ja_des','馳景設計','室內設計・系統櫃','設計師：「想要什麼風格？我們可以先看作品集」','#2a3a32',{wall:'#f2efe8',floor:'#bfae94',counter:'#2a3a32'},
+  [['看','看作品集',0,'北歐風・工業風・日式','svc'],['約','預約丈量',0,'免費到府丈量','svc']],
+  SG('#22302a','#f0e2b0','馳景設計有限公司','CHI-JING DESIGN CO.',(g,W,H)=>{g.fillStyle='#6aa84a';g.fillRect(14,H/2-16,30,30);}));
+ SHOPJ(1,-13,-3.6,'ja_care','三重家庭關懷中心','親子・長者・社區服務','社工：「您好，需要什麼協助嗎？」','#b0306a',{wall:'#fff8fa',floor:'#e8dcd8',counter:'#f4e8ec'},
+  [['問','諮詢',0,'社工會幫你轉介','svc'],['活','看活動',0,'週三親子共讀、週五長者共餐','svc']],
+  SG('#f8f2f6','#7a2a4a','三重家庭關懷中心','',(g,W,H)=>{g.fillStyle='#d0306a';g.beginPath();g.arc(40,H/2,14,0,7);g.fill();g.beginPath();g.arc(62,H/2,14,0,7);g.fill();}));
+ SHOPJ(1,31,40.6,'ja_shock','SHOCK SHOKE 選物','日本零食・生活用品','店員：「今天零食買二送一！」','#f2b01e',{kind:'grocery',wall:'#f7f7f5',floor:'#e9e9e6',goodsCols:['#f2b01e','#d8302a','#2a6ab0','#ffffff','#3a9a4a']},
+  [['零','日本零食',59,'收進背包','item'],['泡','泡麵（箱）',299,'收進背包','item'],['飲','罐裝咖啡',35,'跑步加速 90 秒・收進背包','run']],
+  (g,W,H)=>{g.fillStyle='#ffffff';g.fillRect(0,0,W,H);g.fillStyle='#f2b01e';g.beginPath();g.arc(52,H/2,30,0,7);g.fill();g.fillStyle='#1d1d1f';g.font=`900 18px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('SS',52,H/2);g.font=`900 50px sans-serif`;g.fillText('SHOCK SHOKE',W*0.56,H/2+2);},{kind:'grocery'});
+ {const z1=30.6,z2=41;vplane(XE+10.1,7.6,(z1+z2)/2,1,1,M('#ccc'),0).visible=false;
+  const bn=TXE(64,320,(g,W,H)=>{g.fillStyle='#d8202a';g.fillRect(0,0,W,H);'批發廣場'.split('').forEach((c,i)=>SH_TXT(g,c,W/2,40+i*72,46,'#fff'));},0.4);vplane(XE-0.05,7,z2-1,1.6,7.6,bn,-Math.PI/2);
+  for(let z=z1+0.6;z<z1+4;z+=0.9)boxR(XE-1.3,XE-0.4,z,z+0.7,0.15,0.6,M(pick(['#e8e0d0','#d8c8a8'])),{cast:false});}
+ // ---- 西側（面向進安街，x=XF）----
+ SHOPJ(-1,-80.4,-72.6,'ja_wash','巧手洗衣','乾洗・修改衣服','老闆娘：「衣服放這邊，明天下午來拿喔」','#d0507a',{wall:'#fbf6f8',floor:'#ddd6d0'},
+  [['洗','送洗襯衫',60,'明天下午好','svc'],['改','修改褲長',150,'三天後好','svc']],SG('#ffffff','#c8305a','巧手洗衣','乾洗・水洗・修改',(g,W,H)=>{g.fillStyle='#2a4ab0';g.fillRect(0,H-8,W,8);}));
+ SHOPJ(-1,-71.4,-62.6,'ja_tech','仁曜科技','Bombex・電腦維修・網通','工程師：「電腦怪怪的嗎？放著我幫你檢查」','#1d1d1f',{wall:'#eef0f2',floor:'#c8ccd0',counter:'#1d1d1f'},
+  [['修','電腦檢測',300,'中毒了，幫你重灌','svc'],['線','買網路線',120,'收進背包','item']],
+  (g,W,H)=>{g.fillStyle='#1d1d1f';g.fillRect(0,0,W,H);g.font=`900 40px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#e8302a';g.fillText('Bombex',W*0.3,H/2);g.fillStyle='#fff';g.font=`900 44px ${FONT}`;g.fillText('仁曜科技',W*0.7,H/2);});
+ SHOPJ(-1,-61.4,-53.6,'ja_brunch','日光早午餐','進安街・手作早午餐','「早安！今天推薦鬆餅套餐」','#e8902a',{kind:'food',wall:'#fbf6ec',floor:'#d8c4a4',tables:[[1.4,2.2],[1.4,4.4],[3.6,2.2],[3.6,4.4]],seat:'#e8902a',counterU:[5.4,7.4],counterD:6.0,counter:'#f4efe4',counterTop:'#c9a46a'},
+  [['鬆','鬆餅套餐',150,'','food'],['蛋','起司蛋餅',45,'','food'],['奶','奶茶',35,'','food']],SG('#f4efe4','#a8501a','日光早午餐','BRUNCH・咖啡',(g,W,H)=>{g.fillStyle='#e8902a';g.beginPath();g.arc(W-50,H/2,22,0,7);g.fill();}),{kind:'food'});
+ SHOPJ(-1,138.6,148.6,'ja_pha','心安藥局','健保特約・藥妝','藥師：「哪裡不舒服？」','#d8202a',{kind:'grocery',wall:'#f7f7f5',floor:'#e9e9e6',goodsCols:['#ffffff','#d8202a','#2a5ab0','#f2f2f2','#7ac0e0']},
+  [['藥','感冒藥',180,'藥師說飯後吃','item'],['罩','口罩一盒',99,'收進背包','item'],['維','維他命 C',250,'收進背包','item']],
+  (g,W,H)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#2a5ab0';g.fillRect(0,H-14,W,14);g.fillStyle='#d8202a';g.fillRect(0,0,W,12);g.beginPath();const x=46,y=H/2;g.moveTo(x,y+18);g.bezierCurveTo(x-34,y-6,x-12,y-30,x,y-12);g.bezierCurveTo(x+12,y-30,x+34,y-6,x,y+18);g.fill();SH_TXT(g,'心安藥局',W*0.55,H/2,46,'#d8202a');},{kind:'grocery'});
+ // 西側 PARKING 招牌（萊爾福北邊車道）
+ vplane(XF+0.06,4.0,136.2,4.4,1.0,TXE(256,64,(g,W,H)=>{g.fillStyle='#3a342c';g.fillRect(0,0,W,H);SH_TXT(g,'PARKING',W/2,26,32,'#f0ead8','700','serif');SH_TXT(g,'限高 2.1m',W/2,52,16,'#f0ead8');},0.3),Math.PI/2);
+ // 東側空地大看板（士林社區與華固名鑄之間）
+ {const z1=122.6,z2=129.6;for(const z of[z1+0.6,z2-0.6])cyl(XE+0.6,0.15,z,0.12,0.12,6.2,M('#d0702a'),8);
+  vplane(XE+0.3,3.6,(z1+z2)/2,z2-z1,5.2,TXE(256,190,(g,W,H)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);SH_TXT(g,'一捷到台北',W*0.58,26,30,'#c8202a');SH_TXT(g,'近學區捷運站',W*0.58,60,22,'#1f3a8a');g.fillStyle='#1f3a8a';g.fillRect(36,82,W-48,48);SH_TXT(g,'金店面 59.5坪',W*0.58,106,32,'#fff');SH_TXT(g,'2855 9268',W*0.58,160,36,'#1d1d1f','900','sans-serif');g.fillStyle='#c8202a';g.fillRect(6,6,24,H-12);},0.35),-Math.PI/2);
+  boxR(XE+0.8,XE+29,z1,z2,0.15,2.2,M('#9a9a92'),{col:1});}
+ // 進安街多幾個在店門口的人
+ idle(XE-1.6,-104,-Math.PI/2,{style:'pony'});idle(XE-1.8,-70,-Math.PI/2,{});idle(XF+1.8,-66,Math.PI/2,{style:'long'});idle(XF+1.6,-57,Math.PI/2,{});idle(XE-1.6,36,-Math.PI/2,{});idle(XF+1.6,143,Math.PI/2,{style:'bun'});
+});
+
+// ===== V77：往西擴大：仁愛街、三和路四段、捷運三和國中站 =====
+(window.__LATE=window.__LATE||[]).push(()=>{
+ const TXE=(w,h,draw,k=0.5)=>{const t=tex(w,h,draw,false);return nightEmi(new THREE.MeshLambertMaterial({map:t,emissive:0xffffff,emissiveMap:t}),k);};
+ const X0=XMIN,X1=XWEST;const ASP=M('#4a4c50'),PAV=M('#a6a196'),GRASS=grassMat();
+ // 地面
+ flat((X0+X1)/2,(ZMIN+ZMAX)/2,X0-X1,ZMAX-ZMIN,M('#8f8a80'),0.004);
+ // 南北向道路 [x, 半寬, 名稱, 人行道寬]
+ const NS=[[-480,3,'仁愛街 巷',1.6],[RA_X,5.5,'仁愛街',2.6],[-700,3,'三和路四段 巷',1.6],[-810,3.5,'溪尾街 巷',1.6],[-920,3,'三和路四段 巷',1.6],[-1030,3.5,'集賢路 巷',1.6],[SH_X,12,'三和路四段',4]];
+ // 東西向道路 [z, 半寬, 名稱, 人行道寬]
+ const EW=[[-388,7,'溪尾街',3],[-335,2.5,'巷',1.4],[-285,2.5,'巷',1.4],[-232,2.5,'巷',1.4],[-180,3,'巷',1.6],[BI_Z,4.5,'碧華街',2],[FU_Z,3.5,'富福街',2],[FH_Z,3.5,'富華街',2],[5,2.5,'巷',1.4],[92,3,'仁愛街 425巷',1.6],[153,3,'巷',1.6],[ZQ,9.5,'自強路五段',3.5],[300,2.5,'巷',1.4],[340,2.5,'巷',1.4]];
+ const nsB=NS.map(r=>[r[0]-r[1]-r[3],r[0]+r[1]+r[3]]),ewB=EW.map(r=>[r[0]-r[1]-r[3],r[0]+r[1]+r[3]]);
+ for(const[x,hw,n,sw]of NS){flat(x,(ZMIN+ZMAX)/2,2*hw,ZMAX-ZMIN,ASP,0.014);mapRects.push([x-hw,ZMIN,x+hw,ZMAX,'#55595f']);
+  {let z=ZMIN;for(const[a,b]of[...ewB].sort((p,q)=>p[0]-q[0])){if(a-z>1){sidewalk(x-hw-sw,z,x-hw,a,'paver');sidewalk(x+hw,z,x+hw+sw,a,'paver');}z=b;}if(ZMAX-z>1){sidewalk(x-hw-sw,z,x-hw,ZMAX,'paver');sidewalk(x+hw,z,x+hw+sw,ZMAX,'paver');}}
+  if(hw>=5){lineZ(x,ZMIN,ZMAX,0.15,P_YEL);for(const s of[-1,1])lineZ(x+s*(hw-0.4),ZMIN,ZMAX,0.12,s<0?P_RED:P_WHITE);}}
+ for(const[z,hw,n,sw]of EW){const xa=z===ZQ?X0:X0,xb=X1;flat((xa+xb)/2,z,xa-xb,2*hw,ASP,0.016);mapRects.push([xb,z-hw,xa,z+hw,'#55595f']);
+  for(const s of[-1,1]){let x=xa;for(const[a,b]of[...nsB].sort((p,q)=>q[0]-p[0])){if(b<x&&b>xb){if(x-b>1)sidewalk(b,s<0?z-hw-sw:z+hw,x,s<0?z-hw:z+hw+sw,'paver');x=a;}}if(x-xb>1)sidewalk(xb,s<0?z-hw-sw:z+hw,x,s<0?z-hw:z+hw+sw,'paver');}
+  if(hw>=5)lineX(z,xb,xa,0.15,P_YEL);}
+ // 斑馬線＋路名牌
+ const zebra=(x,z,hwx,hwz)=>{for(const s of[-1,1]){for(let t=-hwx+0.6;t<hwx;t+=1.2)flat(x+t,z+s*(hwz+1.6),0.6,2.4,P_WHITE,0.03);for(let t=-hwz+0.6;t<hwz;t+=1.2)flat(x+s*(hwx+1.6),z+t,2.4,0.6,P_WHITE,0.03);}};
+ for(const[x,hx,nn]of NS)for(const[z,hz,mm]of EW){if(hx>=5||hz>=5)zebra(x,z,hx,hz);}
+ for(const[x,hx,nn,sw]of NS)for(const[z,hz,mm,sw2]of EW){if(!(hx>=5||hz>=7))continue;streetPlate(x+hx+sw-0.4,z-hz-sw2+0.4,nn,'#1f4f8a',0);streetPlate(x-hx-sw+0.4,z+hz+sw2-0.4,mm,'#1f4f8a',Math.PI/2);}
+ // 三和路、自強路 中央分隔島＋行道樹
+ {const GR=[CURB,CURB,GRASS,CURB,CURB,CURB];let z=ZMIN+2;for(const[a,b]of[...ewB].sort((p,q)=>p[0]-q[0])){if(a-z>8){boxR(SH_X-0.8,SH_X+0.8,z+3,a-3,0.014,0.28,GR,{cast:false,col:1});for(let t=z+6;t<a-4;t+=10)tree(SH_X,t,0.9,'street');}z=b;}if(ZMAX-z>8)boxR(SH_X-0.8,SH_X+0.8,z+3,ZMAX-1,0.014,0.28,GR,{cast:false,col:1});
+  let x=X0;for(const[a,b]of[...nsB].sort((p,q)=>q[0]-p[0])){if(x-b>8){boxR(b+3,x-3,ZQ-0.8,ZQ+0.8,0.014,0.28,GR,{cast:false,col:1});for(let t=b+6;t<x-4;t+=9)tree(t,ZQ,0.9,'street');}x=a;}}
+ for(let z=ZMIN+8;z<ZMAX;z+=13){if(ewB.some(([a,b])=>z>a-2&&z<b+2))continue;tree(SH_X-14.6,z,1,'street');tree(SH_X+14.6,z+6,1,'street');tree(RA_X-7,z+3,0.9,'street');tree(RA_X+7,z+9,0.9,'street');}
+ for(let z=ZMIN+20;z<ZMAX;z+=40){lamp(SH_X-13.4,z,1,LAMP_LED,'#e8f0ff',2.2,'x');lamp(SH_X+13.4,z+20,-1,LAMP_LED,'#e8f0ff',2.2,'x');lamp(RA_X-6.4,z+10,1,LAMP_WARM,'#ffc98a',1.6,'x');}
+ for(let x=X0-20;x>X1;x-=40){lamp(x,ZQ-11.2,1,LAMP_LED,'#e8f0ff',2.2,'z');lamp(x-20,-388-8.6,1,LAMP_WARM,'#ffc98a',1.6,'z');}
+ // ---- 三和國中（三和路東側，自強路北邊）----
+ const SCH=[SH_X+16.5,-1032-5.2,158.5,ZQ-13.5];
+ {const[x1,x2,z1,z2]=SCH;boxR(x1,x2,z1,z2,0,0.1,PAV,{cast:false});const tr=M('#b8523a');
+  boxR(x1+30,x2-6,z1+8,z2-30,0.1,0.04,tr,{cast:false});boxR(x1+36,x2-12,z1+14,z2-36,0.13,0.05,GRASS,{cast:false});
+  for(const z of[z1+11,z2-33])for(let x=x1+34;x<x2-10;x+=1.2)flat(x,z,0.5,0.06,P_WHITE,0.16);
+  building(x1+2,x1+20,z1+4,z2-4,'px',{lite:1,floors:4,fac:APT_FAC[0],kind:'shop'});building(x1+20,x2-4,z2-24,z2-6,'nz',{lite:1,floors:4,kind:'shop'});
+  for(const[a,b,c,d]of[[x1,x2,z1,z1+0.25],[x1,x2,z2-0.25,z2],[x2-0.25,x2,z1,z2]])boxR(a,b,c,d,0.1,1.9,M('#d8d4c8'),{col:1});
+  boxR(x1,x1+0.25,z1,(z1+z2)/2-4,0.1,1.9,M('#d8d4c8'),{col:1});boxR(x1,x1+0.25,(z1+z2)/2+4,z2,0.1,1.9,M('#d8d4c8'),{col:1});
+  vplane(x1-0.05,2.6,(z1+z2)/2,7,1.0,TXE(384,56,(g,W,H)=>{g.fillStyle='#f4f0e4';g.fillRect(0,0,W,H);SH_TXT(g,'新北市立三和國民中學',W/2,H/2,28,'#7a2a1a','900','serif');},0.3),-Math.PI/2);
+  for(const s of[-1,1])boxR(x1-0.6,x1+0.4,(z1+z2)/2+s*4.2-0.5,(z1+z2)/2+s*4.2+0.5,0.1,3.2,M('#b8523a'),{col:1});
+  const fp=TXE(64,64,(g,W,H)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);},0);for(let i=0;i<10;i++)addPed([x1+34+rnd()*40,z1+12,x1+34+rnd()*40,z2-34]);
+  mapRects.push([x1,z1,x2,z2,'#b9c9a0']);}
+ // ---- 街廓：沿路一排一排的透天／公寓（簡化版，自強路與三和路邊比較高）----
+ const xs=[X1+1,...nsB.flat(),X0].sort((a,b)=>a-b),zs=[ZMIN,...ewB.flat(),ZMAX].sort((a,b)=>a-b);
+ const SKIP=[SCH,[SH_X+15.5,SH_X+31,27,53],[SH_X-31,SH_X-15.5,49,75]];const inSch=(a,b,c,d)=>SKIP.some(q=>!(b<=q[0]||a>=q[1]||d<=q[2]||c>=q[3]));
+ for(const q of SKIP.slice(1)){boxR(q[0],q[1],q[2],q[3],0,0.15,PAV,{cast:false});walkRects.push([q[0],q[2],q[1],q[3],0.15]);for(const z of[q[2]+3,q[3]-3])tree((q[0]+q[1])/2,z,0.9,'street');}
+ let NB=0;
+ const row=(xa,xb,za,zb,face,tall)=>{let x=xa;while(xb-x>3){let w=R(6.5,10.5);if(xb-x-w<4)w=xb-x;const x1=x,x2=x+w;if(!inSch(x1,x2,za,zb)){building(x1,x2,za,zb,face,{lite:1,floors:tall?pick([7,8,9,10,12]):pick([4,4,5,5,3,6]),kind:rnd()<(tall?0.8:0.35)?pick(['shop','eatery','motor']):undefined});NB++;}x=x2+(rnd()<0.12?2.5:0);}};
+ const col=(xa,xb,za,zb,face,tall)=>{let z=za;while(zb-z>3){let w=R(6.5,10.5);if(zb-z-w<4)w=zb-z;const z1=z,z2=z+w;if(!inSch(xa,xb,z1,z2)){building(xa,xb,z1,z2,face,{lite:1,floors:tall?pick([7,8,9,10,12]):pick([4,4,5,5,3,6]),kind:rnd()<(tall?0.8:0.35)?pick(['shop','eatery','motor']):undefined});NB++;}z=z2+(rnd()<0.12?2.5:0);}};
+ for(let i=0;i+1<xs.length;i+=2)for(let j=0;j+1<zs.length;j+=2){const bx1=xs[i]+0.4,bx2=xs[i+1]-0.4,bz1=zs[j]+0.4,bz2=zs[j+1]-0.4;if(bx2-bx1<8||bz2-bz1<8)continue;
+  const W=bx2-bx1,D=bz2-bz1,dep=Math.min(16,D/2-0.5),side=Math.min(13,W/2-0.5);const tallN=Math.abs(bz1-(ZQ+13))<2,tallS=Math.abs(bz2-(ZQ-13))<2,tallE=Math.abs(bx2-(SH_X-16))<2,tallW=Math.abs(bx1-(SH_X+16))<2;
+  if(W<30){col(bx1,bx2,bz1,bz2,'pxnx',tallE||tallW);continue;}
+  row(bx1,bx2,bz1,bz1+dep,'nz',tallN);if(D>2*dep+1)row(bx1,bx2,bz2-dep,bz2,'pz',tallS);
+  if(D>2*dep+12){col(bx1,bx1+side,bz1+dep+1,bz2-dep-1,'nx',tallW);col(bx2-side,bx2,bz1+dep+1,bz2-dep-1,'px',tallE);for(let z=bz1+dep+6;z+12<bz2-dep-5;z+=19)row(bx1+side+4,bx2-side-4,z,z+12,'nzpz',false);}}
+ window.__V77_NB=NB;
+ // ---- 捷運三和國中站（三和路下方，出口 1 東側、出口 2 西側）----
+ const ORG='#e8902a',BLU='#1f4f8a';const GLS2=new THREE.MeshLambertMaterial({color:'#9fc0d0',transparent:true,opacity:0.45});
+ const sign=TXE(512,96,(g,W,H)=>{g.fillStyle='#ffffff';g.fillRect(0,0,W,H);g.fillStyle=ORG;g.fillRect(0,0,W,14);g.fillStyle=BLU;g.beginPath();g.arc(52,H/2+6,30,0,7);g.fill();SH_TXT(g,'捷',52,H/2+6,30,'#fff');SH_TXT(g,'三和國中站',W*0.5,44,44,'#1d1d1f');SH_TXT(g,'Sanhe Jr. High School',W*0.5,80,18,'#555','700','sans-serif');SH_TXT(g,'中和新蘆線',W*0.86,52,20,ORG);},0.6);
+ const exits=[];
+ const EXIT=(x,z,dir,no)=>{// dir=+1 入口朝東(+x)，-1 朝西
+  const w=4,d=8,x1=x-w/2,x2=x+w/2,z1=z-d/2,z2=z+d/2;
+  boxR(x1,x2,z1,z1+0.12,0.15,3.0,GLS2,{col:1,cast:false});boxR(x1,x2,z2-0.12,z2,0.15,3.0,GLS2,{col:1,cast:false});
+  const back=dir>0?x1:x2-0.12;boxR(back,back+0.12,z1,z2,0.15,3.0,GLS2,{col:1,cast:false});
+  boxR(x1-0.4,x2+0.4,z1-0.4,z2+0.4,3.15,0.25,M('#e8e8e4'),{});boxR(x1-0.42,x2+0.42,z1-0.42,z2+0.42,3.0,0.15,M(ORG),{cast:false});
+  for(const[a,b]of[[x1,z1],[x2,z1],[x1,z2],[x2,z2]])cyl(a,0.15,b,0.08,0.08,3.0,M('#8a8e92'),8);
+  boxR(x1+0.4,x2-0.4,z1+0.8,z2-0.8,0.12,0.06,M('#3a3a3c'),{cast:false});// 往下的樓梯口（深色）
+  for(let i=0;i<6;i++)boxR(x1+0.5,x2-0.5,z1+1+i*1.0,z1+1.5+i*1.0,0.19,0.02,M('#e8902a'),{cast:false});
+  vplane(dir>0?x2+0.43:x1-0.43,3.4,z,3.6,0.68,sign,dir>0?Math.PI/2:-Math.PI/2);
+  const pole=dir>0?x2+1.4:x1-1.4;cyl(pole,0.15,z2+1,0.07,0.07,3.2,M('#5a5e64'),8);
+  const nb=TXE(128,128,(g,W,H)=>{g.fillStyle=BLU;g.fillRect(0,0,W,H);SH_TXT(g,'出口',W/2,36,28,'#fff');SH_TXT(g,String(no),W/2,88,64,'#fff','900','sans-serif');},0.6);
+  boxR(pole-0.4,pole+0.4,z2+0.9,z2+1.1,2.6,0.8,[nb,nb,M(BLU),M(BLU),nb,nb],{cast:false});addLight(pole,3.2,z2+1,'#eaf4ff',5,'sign');
+  addInteract(dir>0?x2+0.8:x1-0.8,z,2.4,'進站 捷運三和國中站（出口 '+no+'）',()=>MRT.enter(no));exits[no]=[dir>0?x2+1.6:x1-1.6,z,dir];
+  for(let i=0;i<8;i++)decorScooter(dir>0?x2+2.2:x1-2.2,z+6+i*0.9,dir>0?-Math.PI/2:Math.PI/2);
+  for(let i=0;i<3;i++)decorBike&&decorBike(dir>0?x2+2.4:x1-2.4,z-6-i*0.7,0.3,0.9);};
+ EXIT(SH_X+19,40,-1,1);EXIT(SH_X-19,62,1,2);
+ // 站內：大廳＋月台（地圖外面的獨立房間）
+ const MRT={};window.MRT=MRT;const HX=720,HZ=-220,HW=34,HD=26;
+ {const x1=HX,x2=HX+HW,z1=HZ,z2=HZ+HD;const WALL=M('#eceae4'),FL=M('#cfccc4');
+  boxR(x1-0.3,x2+0.3,z1-0.3,z2+0.3,-0.2,0.35,FL,{cast:false});boxR(x1-0.3,x2+0.3,z1-0.3,z2+0.3,4.2,0.2,M('#f4f4f2'),{cast:false});
+  for(const[a,b,c,d]of[[x1-0.3,x1,z1,z2],[x2,x2+0.3,z1,z2],[x1,x2,z1-0.3,z1]])boxR(a,b,c,d,0.15,4.1,WALL,{col:1});
+  // 閘門
+  const GZ=z1+9;for(let i=0;i<8;i++){const gx=x1+6+i*2.2;boxR(gx,gx+0.5,GZ-0.6,GZ+0.6,0.15,1.0,M('#c8ccd0'),{col:1});const lt=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.04,0.3),new THREE.MeshBasicMaterial({color:i%3?'#3ad86a':'#f2b01e'}));lt.position.set(gx+0.25,1.17,GZ);S.add(lt);}
+  boxR(x1,x1+6,GZ-0.15,GZ+0.15,0.15,1.0,M('#c8ccd0'),{col:1});boxR(x1+23.6,x2,GZ-0.15,GZ+0.15,0.15,1.0,M('#c8ccd0'),{col:1});
+  // 售票機、詢問處、路線圖
+  for(let i=0;i<4;i++)boxR(x1+0.3,x1+1.1,z1+1+i*1.4,z1+2.1+i*1.4,0.15,1.8,M('#2a5ab0'),{col:1});
+  boxR(x2-5,x2-1,z1+1,z1+3,0.15,1.1,M('#e8e8e4'),{col:1});idle(x2-3,z1+0.6,0,{shirt:'#1f4f8a',pants:'#2d3142',indoor:true});
+  vplane(HX+HW/2,2.8,z1+0.02,10,1.6,TXE(512,96,(g,W,H)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle=ORG;g.fillRect(20,H/2-6,W-40,12);const st=['迴龍','新莊','頭前庄','大橋頭','三重國小','三和國中','徐匯中學','三民高中','蘆洲'];st.forEach((n,i)=>{const x=40+i*(W-80)/(st.length-1);g.fillStyle=n==='三和國中'?'#d8302a':'#fff';g.strokeStyle=ORG;g.lineWidth=4;g.beginPath();g.arc(x,H/2,9,0,7);g.fill();g.stroke();SH_TXT(g,n,x,H/2+(i%2?-24:26),15,'#1d1d1f');});},0.4),0);
+  vplane(HX+HW/2,3.6,z1+0.02,10,0.6,sign,0);
+  // 月台＋月台門
+  const PZ=z2-5.5;for(let x=x1+1;x<x2-1;x+=3.2){boxR(x,x+0.5,PZ-0.15,PZ+0.15,0.15,2.3,M('#c8ccd0'),{col:1});boxR(x+0.5,x+3.2,PZ-0.05,PZ+0.05,0.15,2.3,GLS2,{col:1,cast:false});}
+  boxR(x1,x2,PZ-0.2,PZ+0.2,2.45,0.5,M(ORG),{cast:false});boxR(x1,x2,PZ+0.2,z2,-0.2,0.15,M('#5a5a5a'),{cast:false});
+  boxR(x1,x2,z2,z2+0.3,0.15,4.1,WALL,{col:1});
+  for(let x=x1+3;x<x2-2;x+=6)vplane(x,2.9,PZ-0.25,2.2,0.4,TXE(256,48,(g,W,H)=>{g.fillStyle='#1d1d1f';g.fillRect(0,0,W,H);SH_TXT(g,'往 蘆洲 ▸ 2 分鐘',W/2,H/2,22,'#f2b01e');},0.6),Math.PI);
+  // 列車
+  const TR=new THREE.Group();const car=new THREE.Mesh(new THREE.BoxGeometry(60,3.0,2.8),M('#e8eaec'));car.position.y=1.65;TR.add(car);
+  const st=new THREE.Mesh(new THREE.BoxGeometry(60.05,0.35,2.85),M(ORG));st.position.y=1.2;TR.add(st);
+  const wm=new THREE.MeshBasicMaterial({color:'#3a4a5a'});for(let x=-28;x<29;x+=3.4){const w=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.0),wm);w.position.set(x,2.3,-1.42);w.rotation.y=Math.PI;TR.add(w);}
+  TR.position.set(HX+HW/2,0,z2-2.6);scene.add(TR);
+  let tt=0;(window.__TICKS=window.__TICKS||[]).push(dt=>{if(!MRT.in)return;tt+=dt;const c=tt%34;let x;if(c<6)x=HX+HW/2+120*(1-c/6)**2;else if(c<16)x=HX+HW/2;else if(c<22)x=HX+HW/2-120*((c-16)/6)**2;else x=99999;TR.position.x=x;TR.visible=x<9999;});
+  for(let i=0;i<5;i++)addPed([x1+3,z1+4+i*0.6,x2-3,z1+4+i*0.6]);for(let i=0;i<5;i++)idle(x1+4+i*5,PZ-1.5,Math.PI,{style:pick(['short','long','pony'])});
+  addLight(HX+8,3.9,HZ+6,'#f4fbff',10,'lamp');addLight(HX+24,3.9,HZ+6,'#f4fbff',10,'lamp');addLight(HX+16,3.9,PZ-3,'#f4fbff',10,'lamp');
+  for(let x=x1+2;x<x2;x+=4){const p=new THREE.Mesh(new THREE.BoxGeometry(2.4,0.05,0.25),new THREE.MeshBasicMaterial({color:'#ffffff'}));p.position.set(x,4.18,HZ+6);scene.add(p);const q=p.clone();q.position.z=PZ-3;scene.add(q);}
+  let back=1;MRT.enter=no=>{back=no;if(PL.veh)exitVehicle();const x=HX+HW/2,z=HZ+3;PL.pos.set(x,groundY(x,z),z);PL.rot=Math.PI;camYaw=0;PL.vy=0;MRT.in=true;tt=0;toast('捷運三和國中站・大廳（往下是月台）');};
+  const out=(no)=>{const e=exits[no];if(!e)return;PL.pos.set(e[0],groundY(e[0],e[1]),e[1]);PL.rot=e[2]>0?Math.PI/2:-Math.PI/2;camYaw=PL.rot+Math.PI;PL.vy=0;MRT.in=false;toast('出站：三和路四段（出口 '+no+'）');};
+  addInteract(HX+4,HZ+1.6,2.2,'出站（出口 1・三和路東側）',()=>out(1));addInteract(HX+HW-7,HZ+1.6,2.2,'出站（出口 2・三和路西側）',()=>out(2));
+  addInteract(HX+16,GZ-1.5,2.4,'刷卡進站',()=>toast('嗶！悠遊卡扣 20 元'));
+  addInteract(HX+HW/2,PZ-1.2,3,'等車／搭車',()=>{const c=tt%34;toast(c>=6&&c<16?'列車停靠中，車門關閉中…請等下一班':'下一班往蘆洲列車即將進站');});}
+ // 出口附近、三和路上的人
+ for(let i=0;i<10;i++)addPed([SH_X+13.6,ZMIN+20,SH_X+13.6,ZMAX-20]);for(let i=0;i<10;i++)addPed([SH_X-13.6,ZMIN+20,SH_X-13.6,ZMAX-20]);
+ for(let i=0;i<6;i++)addPed([RA_X+6.8,ZMIN+20,RA_X+6.8,ZMAX-20]);for(let i=0;i<6;i++)addPed([RA_X-6.8,ZMIN+20,RA_X-6.8,ZMAX-20]);
+ for(let i=0;i<6;i++)addPed([X0-4,ZQ-11.3,X1+20,ZQ-11.3]);for(let i=0;i<4;i++)addPed([X0-4,-388-8.6,X1+20,-388-8.6]);
+ idle(SH_X+16,44,Math.PI/2,{style:'pony'});idle(SH_X+16.4,37,-Math.PI/2,{});idle(SH_X-16,58,-Math.PI/2,{style:'long'});
+ TP[21]=[SH_X+15,40,Math.PI/2];TP[22]=[RA_X+7,ZQ-14,Math.PI];
+});
 
 (window.__LATE||[]).forEach(f=>f());liftSchool();mergeStatic(S);buildLightFX();setupComposer();applyPreset();drawMapBg();
 // V58: 先把所有貼圖和 shader 送進顯示卡（分批，不卡畫面），走進店裡時就不會因為第一次看到新貼圖而卡一下
