@@ -281,16 +281,16 @@ const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 const IS_APPLE_WEBKIT=/Apple/.test(navigator.vendor||'')||/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 if(IS_APPLE_WEBKIT){try{window.createImageBitmap=undefined;}catch(_){}}
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:!!window.__TOPSHOT});
-let PR=Math.min(devicePixelRatio,isTouch?1.4:1.6);
+let PR=Math.min(devicePixelRatio,isTouch?1.1:1.6);/*V80：平板降一點解析度*/
 renderer.setPixelRatio(PR);renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.domElement.id='gl';document.body.prepend(renderer.domElement);
 const ANISO=Math.min(4,renderer.capabilities.getMaxAnisotropy());
 const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x111111,60,300);scene.background=new THREE.Color(0x111111);
-const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.2,1400);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.2,isTouch?600:1400);
 const hemi=new THREE.HemisphereLight(0xe6efff,0x8f877a,0.6);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff1da,0.8);sun.castShadow=true;
-{const s=isTouch?1536:2048;sun.shadow.mapSize.set(s,s);const c=sun.shadow.camera;c.left=-70;c.right=70;c.top=70;c.bottom=-70;c.near=1;c.far=380;sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.03;}
+{const s=isTouch?1024:2048;sun.shadow.mapSize.set(s,s);const c=sun.shadow.camera;c.left=-70;c.right=70;c.top=70;c.bottom=-70;c.near=1;c.far=380;sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.03;}
 scene.add(sun);scene.add(sun.target);
 const SUN_OFF=new THREE.Vector3(-70,120,60);
 const SKY_VS='varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
@@ -905,13 +905,18 @@ for(let z=ZMIN+6;z<JX_END;z+=24){const p=LJ(0,z);if(Math.abs(z-FR_Z)<10||Math.ab
 for(let z=ZMIN+10;z<JX_END;z+=14){if(Math.abs(z-FR_Z)<8||Math.abs(z-BI_Z)<8)continue;const p=LJ(-(JX_HW+2.2),z);TREE_SPOTS.push([p[0],p[1],'street']);}
 
 // --- 樹
-const LEAF=[M('#4a7836'),M('#5a883b'),M('#3f6c2c'),M('#689443')];const TRUNK=M('#5e4a38');const G_LEAF=new THREE.IcosahedronGeometry(1,1);
+/*V80：樹比較真實：樹冠表面有葉子紋理、形狀凹凸不平；樹幹有樹皮紋理*/
+const LEAF_TEX=(()=>{const t=tex(256,256,(g,W,H)=>{g.fillStyle='#2e4a22';g.fillRect(0,0,W,H);for(let i=0;i<2600;i++){const x=Math.random()*W,y=Math.random()*H,r=2+Math.random()*5;const l=40+Math.random()*55;g.fillStyle=`hsl(${85+Math.random()*30},${38+Math.random()*25}%,${l*0.6}%)`;g.beginPath();g.ellipse(x,y,r,r*0.55,Math.random()*3.14,0,6.29);g.fill();}
+ for(let i=0;i<500;i++){g.fillStyle='rgba(255,255,220,'+(0.08+Math.random()*0.12)+')';g.beginPath();g.ellipse(Math.random()*W,Math.random()*H*0.6,2+Math.random()*3,1.2,Math.random()*3,0,6.29);g.fill();}},true);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);return t;})();
+const BARK_TEX=(()=>{const t=tex(64,128,(g,W,H)=>{g.fillStyle='#5e4a38';g.fillRect(0,0,W,H);for(let i=0;i<60;i++){g.strokeStyle=`rgba(${30+Math.random()*30},${22+Math.random()*20},${15+Math.random()*12},.7)`;g.lineWidth=1+Math.random()*2;const x=Math.random()*W;g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+Math.random()*6-3,H*0.3,x+Math.random()*6-3,H*0.6,x+Math.random()*4-2,H);g.stroke();}for(let i=0;i<40;i++){g.fillStyle='rgba(150,140,120,.25)';g.fillRect(Math.random()*W,Math.random()*H,3+Math.random()*6,2);}},true);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;})();
+const LEAF=['#ffffff','#e8f2d8','#d8e8c8','#f2f8e4'].map(c=>new THREE.MeshLambertMaterial({color:c,map:LEAF_TEX}));const TRUNK=new THREE.MeshLambertMaterial({color:'#d8ccc0',map:BARK_TEX});
+const G_LEAF=(()=>{const g=new THREE.IcosahedronGeometry(1,1);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);const k=0.82+0.3*Math.abs(Math.sin(x*4.1+y*2.3)*Math.cos(z*3.7-y*1.9));p.setXYZ(i,x*k,y*k*(y<0?0.7:1),z*k);}g.computeVertexNormals();return g;})();
 function tree(x,z,s=1,kind){const y0=groundY(x,z);const h=(kind==='street'?4.2:3)*s;cyl(x,y0,z,0.12*s,0.18*s,h,TRUNK,6);
  const n=kind==='street'?4:3;for(let i=0;i<n;i++){const m=new THREE.Mesh(G_LEAF,pick(LEAF));const r=(kind==='street'?1.25:1.6)*s*R(.8,1.15);m.scale.set(r,r*R(.8,1.1),r);m.position.set(x+R(-.8,.8)*s,y0+h+R(-.6,1.4)*s,z+R(-.8,.8)*s);m.castShadow=true;S.add(m);}}
 
 // 高大的樹（照片比例）：校園四周高 9–15 公尺的闊葉樹、細長的高樹、肯氏南洋杉、椰子樹、圓錐形灌木
-const TRUNK2=M('#6b5444'),TRUNK3=M('#8a7a66'),LEAFS=['#3f7a30','#4c8a3a','#376b2a','#5b9a3f','#2f6a2a','#6aa24a'].map(c=>M(c));
-const G_BLOB=new THREE.IcosahedronGeometry(1,1);
+const TRUNK2=new THREE.MeshLambertMaterial({color:'#e0d2c4',map:BARK_TEX}),TRUNK3=new THREE.MeshLambertMaterial({color:'#f2ead8',map:BARK_TEX}),LEAFS=['#ffffff','#eaf4dc','#dcecc8','#f4f8e8','#d4e4c0','#fafff0'].map(c=>new THREE.MeshLambertMaterial({color:c,map:LEAF_TEX}));
+const G_BLOB=G_LEAF;
 function blob(x,y,z,r,sy=0.8,mat){const m=new THREE.Mesh(G_BLOB,mat||pick(LEAFS));m.scale.set(r*R(0.9,1.15),r*sy,r*R(0.9,1.15));m.rotation.y=R(0,6);m.position.set(x,y,z);m.castShadow=true;S.add(m);}
 function limb(x1,y1,z1,x2,y2,z2,r1,r2,mat){const L=Math.hypot(x2-x1,y2-y1,z2-z1);const m=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,L,6),mat||TRUNK2);m.position.set((x1+x2)/2,(y1+y2)/2,(z1+z2)/2);
  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(x2-x1,y2-y1,z2-z1).normalize());m.castShadow=true;S.add(m);}
@@ -2078,13 +2083,16 @@ function mergeStatic(root){
   const pos=g.attributes.position,nor=g.attributes.normal,uv=g.attributes.uv,idx=g.index;const seed=o.userData.seed!==undefined?o.userData.seed:0;
   const groups=g.groups.length?g.groups:[{start:0,count:idx?idx.count:pos.count,materialIndex:0}];
   const mw=o.matrixWorld,nm=new THREE.Matrix3().getNormalMatrix(mw);
-  for(const gr of groups){const mat=mats[gr.materialIndex]||mats[0];const key=mat.uuid+'|'+(o.castShadow?1:0)+(o.userData.block?1:0);
+  const tk=Math.floor(mw.elements[12]/128)+','+Math.floor(mw.elements[14]/128);/*V80：每 128m 一塊分開合併，看不到的那塊就不畫（平板順很多）*/
+  for(const gr of groups){const mat=mats[gr.materialIndex]||mats[0];const key=mat.uuid+'|'+(o.castShadow?1:0)+(o.userData.block?1:0)+'|'+tk;
    let b=buckets.get(key);if(!b){b={mat,p:[],n:[],u:[],s:[],cast:o.castShadow,block:!!o.userData.block};buckets.set(key,b);}
    for(let i=gr.start;i<gr.start+gr.count;i++){const vi=idx?idx.getX(i):i;v.fromBufferAttribute(pos,vi).applyMatrix4(mw);b.p.push(v.x,v.y,v.z);n.fromBufferAttribute(nor,vi).applyMatrix3(nm).normalize();b.n.push(n.x,n.y,n.z);if(uv)b.u.push(uv.getX(vi),uv.getY(vi));else b.u.push(0,0);b.s.push(seed);}}
   rm.push(o);});
  for(const o of rm)o.parent.remove(o);
  for(const b of buckets.values()){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(b.u,2));g.setAttribute('aSeed',new THREE.Float32BufferAttribute(b.s,1));g.computeBoundingSphere();
-  const m=new THREE.Mesh(g,b.mat);m.castShadow=b.cast;m.receiveShadow=true;root.add(m);if(b.block)blockers.push(m);}}
+  g.computeBoundingSphere();const m=new THREE.Mesh(g,b.mat);m.castShadow=b.cast;m.receiveShadow=true;root.add(m);if(b.block)blockers.push(m);MERGED.push(m);}}
+const MERGED=[];let mergedT=0;
+/*V80：超過霧的距離就不畫*/function cullMerged(dt){mergedT-=dt;if(mergedT>0)return;mergedT=0.25;const cx=camera.position.x,cz=camera.position.z;const F=(scene.fog?scene.fog.far:400)+40;for(const m of MERGED){const b=m.geometry.boundingSphere;const dx=b.center.x-cx,dz=b.center.z-cz;const lim=F+b.radius;m.visible=dx*dx+dz*dz<lim*lim;}}
 
 // =====================================================================
 //  精細體素人物（方案 B）
@@ -3253,7 +3261,7 @@ let composer=null,bloom=null,finalPass=null;
 function applyPreset(){const p=PRESETS[ST.tod];ST.night=p.night;
  sky.material.uniforms.top.value.set(p.top);sky.material.uniforms.bot.value.set(p.bot);sky.material.uniforms.glow.value.set(p.glow);
  const fogC=new THREE.Color(p.fog);if(ST.rain)fogC.lerp(new THREE.Color(ST.tod==='day'?'#9aa4ad':'#20252e'),0.45);
- scene.fog.color.copy(fogC);scene.background.copy(fogC);scene.fog.near=p.fogN*(ST.rain?0.6:1);scene.fog.far=p.fogF*(ST.rain?0.7:1);
+ scene.fog.color.copy(fogC);scene.background.copy(fogC);scene.fog.near=p.fogN*(ST.rain?0.6:1)*(isTouch?0.8:1);scene.fog.far=p.fogF*(ST.rain?0.7:1)*(isTouch?0.72:1);/*V80：平板看近一點*/
  if(ST.rain&&ST.tod==='day'){sky.material.uniforms.top.value.set('#7d8996');sky.material.uniforms.bot.value.set('#a9b2ba');}
  hemi.color.set(p.hs);hemi.groundColor.set(p.hg);hemi.intensity=p.hemi*(ST.rain&&ST.tod==='day'?0.92:1);
  sun.color.set(p.sun);sun.intensity=p.sunI*(ST.rain?0.35:1)*(1-((typeof V50_REAL!=='undefined'&&V50_REAL.auto)?V50_REAL.cloud:0)*.5);SUN_OFF.set(...p.dir);
@@ -3814,7 +3822,7 @@ let last=performance.now(),frame=0,time=0,started=false,perfT=0,perfN=0,perfDone
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(0.05,(now-last)/1000);last=now;time+=dt;frame++;liftRestore();
  if(started){updatePlayer(dt);updateBattle(dt);}if(typeof rigTick==='function')rigTick(dt);v53RefreshCarVisuals();v53DecorScooterTick(frame);if(!started&&typeof titleCam==='function')titleCam(dt);
  const camP=camera.position;
- updateAI(dt,camP);v52WheelTick(dt);updatePeds(dt,camP,frame);if(started)v50PhysicsTick(dt);v54WheelGroundTick(frame);updateSchool(dt,camP,time);updateXinbei(dt,time,camP);updateInteract(dt);for(let i=0;i<(window.__LIFE_X||1);i++)updateSchoolLife(dt,time);if(window.__TICKS)for(const f of window.__TICKS)f(dt,time);updateCamera(dt);updateLightFX(camP,frame);
+ updateAI(dt,camP);v52WheelTick(dt);updatePeds(dt,camP,frame);if(started)v50PhysicsTick(dt);v54WheelGroundTick(frame);updateSchool(dt,camP,time);updateXinbei(dt,time,camP);updateInteract(dt);for(let i=0;i<(window.__LIFE_X||1);i++)updateSchoolLife(dt,time);if(window.__TICKS)for(const f of window.__TICKS)f(dt,time);cullMerged(dt);if(isTouch){renderer.shadowMap.autoUpdate=false;if(frame%3===0)renderer.shadowMap.needsUpdate=true;}updateCamera(dt);updateLightFX(camP,frame);
  rainMat.uniforms.uT.value=time;if(finalPass)finalPass.uniforms.uTime.value=time;
  for(const c of idlers)c.head.rotation.y=Math.sin(time*0.5+c.phase)*0.4;
  if(frame%3===0){drawMap();const[a,b]=locationName(PL.pos.x,PL.pos.z);if(locEl.dataset.k!==a+b){locEl.dataset.k=a+b;locEl.innerHTML=`<b>${a}</b><span>${b}</span>`;}
@@ -6419,6 +6427,11 @@ function closeShop(){SHOP=null;const el=document.getElementById('shop');if(el)el
  const HWN={'三和路四段':[12,4.5,'main'],'集賢路':[9,3,'main'],'自強路四段':[9.5,3.5,'main'],'溪尾街':[6,2.6,'mid'],'仁愛街':[5,2.2,'mid'],'碧華街':[4.6,1.8,'res'],'三信路':[6.5,2.5,'mid'],'集英路':[5,2,'res'],'三賢街':[5,2,'res'],'永安北路二段':[5.5,2,'mid'],'重陽街':[5,2,'res'],'仁美街':[4.5,1.6,'res'],'慈愛街':[4.5,1.6,'res'],'仁華街':[4,1.5,'res'],'富福街':[3.5,1.4,'res'],'富華街':[3.5,1.4,'res'],'集智街':[4.5,1.6,'res'],'集勇街':[4.5,1.6,'res'],'信賢街':[4.5,1.6,'res'],'吉祥街':[4.5,1.6,'res']};
  const RD=[];
  for(const[c,n,f,flat8]of D.roads){const pts=[];for(let i=0;i<flat8.length;i+=2)pts.push([flat8[i],flat8[i+1]]);const w=HWN[n]||CLS[c]||CLS.r;RD.push({c,n,hw:w[0],sw:w[1],k:w[2],pts});}
+ // V80：不要奇怪的路：沒名字的服務道路（停車場通道、斷頭小路）只留兩頭都接到別條路、夠長的
+ {const sd=(p,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((p[0]-a[0])*dx+(p[1]-a[1])*dz)/L2;t=t<0?0:t>1?1:t;return Math.hypot(a[0]+dx*t-p[0],a[1]+dz*t-p[1]);};
+  const con=(p,self)=>{for(const[dx,dz]of[[2,0],[-2,0],[0,2],[0,-2]])if(inE(p[0]+dx,p[1]+dz))return true;return RD.some(q=>q!==self&&q.pts.some((a,i)=>i+1<q.pts.length&&sd(p,a,q.pts[i+1])<q.hw+3));};
+  let drop=0;for(let i=RD.length-1;i>=0;i--){const r=RD[i];if(r.n||!(r.c==='v'||r.c==='p'))continue;let L=0;for(let k=1;k<r.pts.length;k++)L+=Math.hypot(r.pts[k][0]-r.pts[k-1][0],r.pts[k][1]-r.pts[k-1][1]);
+   const a=con(r.pts[0],r),b=con(r.pts[r.pts.length-1],r);if(r.c==='p'||L<30||!(a&&b)){RD.splice(i,1);drop++;}}window.__V80_DROP=drop;}
  // 自強路四段 接到 V76 的自強路（x=-345, z=ZQ）
  for(const r of RD)if(r.n==='自強路四段'){const e=r.pts[r.pts.length-1];if(e[0]>-350){e[0]=-345;e[1]=ZQ;}}
  // 五華街北段（溪尾街以北，直線 x=-318）
@@ -6604,7 +6617,7 @@ function closeShop(){SHOP=null;const el=document.getElementById('shop');if(el)el
  for(let i=0;i<8;i++)addPed([FE+1.6,-400,FE+1.6,ZMIN+20]);for(let i=0;i<8;i++)addPed([FW-1.6,-400,FW-1.6,ZMIN+20]);
  // 三和路沿街：先放真實店家（每間在 s 位置，寬 w），其餘照路網自動長
  const SHOPN=[];
- window.__SH_FAIL=[];for(const[side,s0,w0,name,sub,kind,c1,fg,hello,items]of SHOPS){let s=s0,w=w0,dep=16,p=null;outer:for(const dw of[0,-2,-3])for(const ds of[0,3,-3,6,-6,9,-9,12,-12])for(const dd of[16,13,10]){const ww=Math.max(6,w0+dw);const q=sideP(s0+ds,side,SB+dd/2);if(freeRect(q.x,q.z,ww,dd,q.ry)){p=q;s=s0+ds;w=ww;dep=dd;break outer;}}if(!p){window.__SH_FAIL.push(name);continue;}
+ window.__SH_FAIL=[];for(const[side,s0,w0,name,sub,kind,c1,fg,hello,items]of SHOPS){let s=s0,w=w0,dep=16,p=null;outer:for(const dw of[0,-2,-3])for(const ds of[0,3,-3,6,-6,9,-9,12,-12,16,-16,20,-20,25,-25])for(const dd of[16,13,10]){const ww=Math.max(6,w0+dw);const q=sideP(s0+ds,side,SB+dd/2);if(freeRect(q.x,q.z,ww,dd,q.ry)){p=q;s=s0+ds;w=ww;dep=dd;break outer;}}if(!p){window.__SH_FAIL.push(name);continue;}
   reserveRect(p.x,p.z,w,dep,p.ry,2);const signM=TXE(256,56,(g,W,H)=>{g.fillStyle=c1;g.fillRect(0,0,W,H);g.font=`900 ${Math.min(34,(W*0.9)/Math.max(3,name.length))}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=fg;g.fillText(name,W/2,H*0.42);g.font=`700 12px ${FONT}`;g.fillText(sub,W/2,H*0.84);},0.7);
   BLD(p.x,p.z,p.ry,w,dep,kind==='hotel'?16:pick([6,7,8,10,12]),{arcade:1,kind:'shop',sign:signM});
   const door=sideP(s,side,SB+3.6);const back={x:door.x-door.nx*1.2,z:door.z-door.nz*1.2,rot:Math.atan2(-door.nx,-door.nz)};
@@ -6635,6 +6648,13 @@ function closeShop(){SHOP=null;const el=document.getElementById('shop');if(el)el
       else if(rnd()<0.5){const q=r.hw+0.15;const qx=s.a[0]+s.ux*tm+n2x*q,qz=s.a[1]+s.uz*tm+n2z*q;for(let i=0;i<RI(2,4);i++){const a=i*0.6-0.9;cyl(qx+s.ux*a,0,qz+s.uz*a,0.22,0.16,0.4,MAT_POT,7);const pl=new THREE.Mesh(G_LEAF,pick(LEAF));pl.scale.setScalar(0.35);pl.position.set(qx+s.ux*a,0.7,qz+s.uz*a);S.add(pl);}}
       if(rnd()<0.35){const q=SBK-0.2;const ex=s.a[0]+s.ux*tm+n2x*(q+0.6),ez=s.a[1]+s.uz*tm+n2z*(q+0.6);addBox(ex,2.8,ez,Math.min(w-0.4,4),0.08,1.4,M(pick(['#3a6a9a','#4a8a5a','#c8c8c0','#b84a3a'])),{ry,rx:0.12,cast:false});}}
      t+=placed?w+(rnd()<0.08?1.5:0):2;}}}}
+ // V80：街廓裡面的空地補房子（方向跟最近的路一樣）
+ {const CS=8,CW=Math.ceil(GW/CS),CH=Math.ceil(GH/CS);const ANG=new Float32Array(CW*CH).fill(NaN);const Qx=[];
+  for(const r of RD)for(const s of segs(r)){for(let t=0;t<=s.L;t+=4){const x=s.a[0]+s.ux*t,z=s.a[1]+s.uz*t;const i=Math.floor((x-GX0)/CS),j=Math.floor((z-GZ0)/CS);if(i<0||j<0||i>=CW||j>=CH)continue;const k=j*CW+i;if(isNaN(ANG[k])){ANG[k]=s.ry;Qx.push(k);}}}
+  for(let h=0;h<Qx.length;h++){const k=Qx[h],i=k%CW,j=(k-i)/CW;for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj;if(a<0||b<0||a>=CW||b>=CH)continue;const q=b*CW+a;if(isNaN(ANG[q])){ANG[q]=ANG[k];Qx.push(q);}}}
+  let nf=0;for(let j=0;j<CH;j++)for(let i=0;i<CW;i++){const x=GX0+(i+0.5)*CS,z=GZ0+(j+0.5)*CS;if(getO(x,z)!==0||inE(x,z))continue;const a=ANG[j*CW+i];if(isNaN(a))continue;
+   const ry=a+(rnd()<0.5?0:Math.PI/2);const w=R(6,9),d=R(8,11);if(!freeRect(x,z,w,d,ry))continue;reserveRect(x,z,w,d,ry,2);BLD(x,z,ry,w,d,pick([3,4,4,5]),{kind:'gate',plain:1});nf++;}
+  window.__V80_FILL=nf;}
  window.__V78_NB=NB;
  // 電線桿＋電線（巷子）
  {const WIRE=new THREE.LineBasicMaterial({color:'#2a2a2a'});const pts=[];
@@ -6774,7 +6794,7 @@ for(const id of['ttStart','ttDesign','ttDay'])document.getElementById(id).disabl
  * Audio starts ONLY after a user click (browser autoplay policy).
  * No licensed tracks or external media files.
  */
-const GAME_META={version:'V79',updated:'2026/11/29',feature:'背景音樂 5 首（依時間天氣自動換，手機音樂 App 選歌）；照 OpenStreetMap 路網重做五華街到三和路（溪尾街、仁愛街、巷子、公園、三和國中、捷運站、三和路店家）；五華街往北延伸；傳送改成手機 Taxi App'};
+const GAME_META={version:'V80',updated:'2026/11/29',feature:'背景音樂 5 首（依時間天氣自動換，手機音樂 App 選歌）；照 OpenStreetMap 路網重做五華街到三和路（溪尾街、仁愛街、巷子、公園、三和國中、捷運站、三和路店家）；五華街往北延伸；傳送改成手機 Taxi App'};
 window.GAME_META=GAME_META;
 document.getElementById('ttBuildVersion').textContent=GAME_META.version;
 document.getElementById('ttBuildDate').textContent='更新日期｜'+GAME_META.updated;
@@ -6917,7 +6937,7 @@ window.__v50={physics:V50_PHYS,weather:V50_REAL,refreshWeather:v50WeatherFetch};
 window.__v52={assets:V52_ASSETS,sources:V52_ASSET_SOURCES,setup:v52SetupVehicle};
 window.__v53={cars:V53_CAR_CLEAN,decorScooters:V53_DECOR_SCOOTERS,decorBikes:V53_DECOR_BIKES,ground:v53VehicleGrounding};
 window.__v54={debug:V54_DEBUG,align:v54SnapVehicleToGround,terrain:v54TerrainUnderWheels};
-window.__dbg={aim:()=>({startAim,aimStop,get AIM(){return AIM;},DIR,WALLET,SCHED}),battle:()=>({startBattle,get B(){return BATTLE;},PROF,leaveBattle,openSkills}),v6:()=>({HOOPS,BIRDS,BB,peKids,DOGS,IDLE_DOGS,setCarry,get CARRY(){return CARRY;}}),design:()=>({openDesigner,closeDesigner,AV,DOGS,IDLE_DOGS,OSTAFF,SWINGS,zoomBy,get player(){return player;}}),life:()=>({SCHED,WALLET,INTERACT,allKids,classrooms,toggleVehicle,nearestInteract}),top:(x0,z0,x1,z1,W,H)=>{const oc=new THREE.OrthographicCamera(x0,x1,-z0,-z1,1,900);oc.position.set(0,600,0);oc.up.set(0,0,-1);oc.lookAt(0,0,0);oc.position.set(0,600,0);const f=scene.fog;scene.fog=null;sky.visible=false;rain.visible=false;const sc=sun.shadow.camera;const old=[sc.left,sc.right,sc.top,sc.bottom];sc.left=-260;sc.right=260;sc.top=320;sc.bottom=-320;sc.updateProjectionMatrix();sun.position.set(-70+(x0+x1)/2,300,60+(z0+z1)/2);sun.target.position.set((x0+x1)/2,0,(z0+z1)/2);for(const p of peds)p.c.g.visible=true;renderer.setPixelRatio(1);renderer.setSize(W,H);renderer.render(scene,oc);const url=renderer.domElement.toDataURL('image/png');scene.fog=f;sky.visible=true;return url;},free:(a,b)=>{FREECAM=a?[a,b]:null;},teleport,PL,ST,applyPreset,info:()=>renderer.info.render,setCam:(y,p,d)=>{camYaw=y;camPitch=p;camDist=d;},start:()=>{document.getElementById('intro').style.display='none';started=true;if(window.TTL)TTL.on=false;},vehicles,ALLEYS,composer:()=>!!composer,counts:()=>({colliders:colliders.length,lights:LIGHTS.length,blockers:blockers.length,meshes:S.children.length})};
+window.__dbg={aim:()=>({startAim,aimStop,get AIM(){return AIM;},DIR,WALLET,SCHED}),battle:()=>({startBattle,get B(){return BATTLE;},PROF,leaveBattle,openSkills}),v6:()=>({HOOPS,BIRDS,BB,peKids,DOGS,IDLE_DOGS,setCarry,get CARRY(){return CARRY;}}),design:()=>({openDesigner,closeDesigner,AV,DOGS,IDLE_DOGS,OSTAFF,SWINGS,zoomBy,get player(){return player;}}),life:()=>({SCHED,WALLET,INTERACT,allKids,classrooms,toggleVehicle,nearestInteract}),top:(x0,z0,x1,z1,W,H)=>{const oc=new THREE.OrthographicCamera(x0,x1,-z0,-z1,1,900);oc.position.set(0,600,0);oc.up.set(0,0,-1);oc.lookAt(0,0,0);oc.position.set(0,600,0);const f=scene.fog;scene.fog=null;sky.visible=false;rain.visible=false;const sc=sun.shadow.camera;const old=[sc.left,sc.right,sc.top,sc.bottom];sc.left=-260;sc.right=260;sc.top=320;sc.bottom=-320;sc.updateProjectionMatrix();sun.position.set(-70+(x0+x1)/2,300,60+(z0+z1)/2);sun.target.position.set((x0+x1)/2,0,(z0+z1)/2);for(const p of peds)p.c.g.visible=true;for(const m of MERGED)m.visible=true;renderer.setPixelRatio(1);renderer.setSize(W,H);renderer.render(scene,oc);const url=renderer.domElement.toDataURL('image/png');scene.fog=f;sky.visible=true;return url;},free:(a,b)=>{FREECAM=a?[a,b]:null;},teleport,PL,ST,applyPreset,info:()=>renderer.info.render,setCam:(y,p,d)=>{camYaw=y;camPitch=p;camDist=d;},start:()=>{document.getElementById('intro').style.display='none';started=true;if(window.TTL)TTL.on=false;},vehicles,ALLEYS,composer:()=>!!composer,counts:()=>({colliders:colliders.length,lights:LIGHTS.length,blockers:blockers.length,meshes:S.children.length})};
 </script>
 
 <!-- V71：右下角手機（裡面有 App） -->
