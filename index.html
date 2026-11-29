@@ -6564,8 +6564,29 @@ function closeShop(){SHOP=null;const el=document.getElementById('shop');if(el)el
   SS[key]={cf:Object.assign({kind:'none',wall:'#f6f4ee',floor:'#d9d2c4',counterU:[0.6,2.4],counterD:2.2,counter:c1,counterTop:'#e8e4dc'},KCF[kind]||{}),deco:{band:c1}};EI[key]=items;
   SHOPIN({x1,x2,z1,z2,face:'pz',door:[4.5,6.5],th:{key,name,hello,sub,c1},uni:c1,verb:'服務',outer:M('#c9c4b8'),kind:(KCF[kind]||{}).kind,sign:(g,W,H)=>{g.fillStyle=c1;g.fillRect(0,0,W,H);}});
   addCol(x1-1,z2+0.6,x2+1,z2+1.6);flat((x1+x2)/2,z2+8,30,14,M('#6a6e74'),0.01);
-  const inX=(x1+x2)/2,inZ=z2-1.4;addInteract(inX,z2-0.6,1.8,'離開 '+name+'（回到三和路）',()=>{PL.pos.set(back.x,groundY(back.x,back.z),back.z);PL.rot=back.rot;camYaw=PL.rot+Math.PI;PL.vy=0;});
+  const inX=(x1+x2)/2,inZ=z2-1.4;addInteract(inX,z2-0.6,1.8,back.gen?'離開 '+name+'（回到街上）':'離開 '+name+'（回到'+(back.rd||'三和路')+'）',()=>{PL.pos.set(back.x,groundY(back.x,back.z),back.z);PL.rot=back.rot;camYaw=PL.rot+Math.PI;PL.vy=0;});
   return()=>{PL.pos.set(inX,groundY(inX,inZ),inZ);PL.rot=Math.PI;camYaw=0;PL.vy=0;toast(name);};};
+
+ window.__V81TPL={bfast:['food','「要吃什麼？蛋餅還是漢堡？」',[['蛋','火腿蛋餅',40,'','food'],['堡','豬排漢堡',55,'','food'],['奶','大冰奶',30,'','food']]],
+   noodle:['food','「麵大碗還小碗？」',[['麵','切仔麵',50,'','food'],['餛','餛飩湯',50,'','food'],['菜','燙青菜',40,'','food']]],
+   rice:['food','「內用還是外帶？」',[['便','便當',95,'','food'],['雞','雞腿飯',115,'','food']]],
+   food:['food','「幾位？裡面坐」',[['套','招牌套餐',180,'','food'],['湯','例湯',40,'','food']]],
+   pasta:['food','「今天推薦奶油培根」',[['麵','義大利麵',190,'','food'],['燉','燉飯',200,'','food']]],
+   tea:['tea','「甜度冰塊？」',[['奶','珍珠奶茶',55,'','food'],['紅','紅茶',30,'','food'],['綠','四季春',35,'','food']]],
+   conv:['conv','店員：「歡迎光臨～」',[['飯','御飯糰',35,'收進背包','item'],['咖','大杯美式',45,'跑步加速 90 秒・收進背包','run'],['茶','茶葉蛋',13,'','food']]],
+   super:['grocery','店員：「今天雞蛋特價」',[['蛋','雞蛋一盒',75,'收進背包','item'],['菜','高麗菜',45,'收進背包','item'],['奶','鮮奶',89,'收進背包','item']]],
+   market:['grocery','攤販：「來喔來喔，便宜賣！」',[['果','一袋芭樂',60,'收進背包','item'],['菜','一把青菜',30,'收進背包','item']]],
+   pharm:['pharm','藥師：「哪裡不舒服？」',[['藥','感冒藥',150,'收進背包','item'],['繃','OK 繃',45,'收進背包','item'],['量','量血壓',0,'120/78，很正常','svc']]],
+   clinic:['clinic','護理師：「健保卡給我，稍等叫號」',[['掛','掛號看診',150,'醫生：「多喝水、多休息」','svc'],['疫','打流感疫苗',0,'打好了，按壓五分鐘','svc']]],
+   hair:['hair','設計師：「今天想剪什麼髮型？」',[['剪','洗剪',450,'清爽多了','svc'],['洗','洗頭',300,'好舒服','svc']]],
+   moto:['moto','老闆：「機車要保養嗎？」',[['油','換機油',350,'機車跑起來順多了','svc'],['氣','打氣',0,'輪胎打好了','svc']]],
+   hw:['grocery','老闆：「要找什麼零件？」',[['螺','一包螺絲',30,'收進背包','item'],['電','手電筒',180,'收進背包','item']]],
+   cafe:['cafe','「麵包剛出爐喔」',[['麵','菠蘿麵包',35,'','food'],['咖','拿鐵',60,'','food']]],
+   shop:['grocery','店員：「收納箱今天特價」',[['箱','收納箱',99,'收進背包','item'],['杯','保溫杯',199,'收進背包','item']]]};
+ // V81：路邊一般店面也能進去（同一種店共用一間店內，出來回到你進去的門口）
+ const GKIND=t=>/早餐/.test(t)?'bfast':/麵|水餃|鍋貼/.test(t)?'noodle':/自助餐|便當|滷肉飯|小吃|快炒/.test(t)?'rice':/手搖飲/.test(t)?'tea':/藥局/.test(t)?'pharm':/診所|牙醫/.test(t)?'clinic':/美髮/.test(t)?'hair':/機車/.test(t)?'moto':/五金|水電/.test(t)?'hw':/麵包/.test(t)?'cafe':'shop';
+ const GROOM={};const GDOOR=(t,cx,cz,fu,fv,front,c1)=>{let g=GROOM[t];if(!g){const k=GKIND(t);const T=(window.__V81TPL||{})[k];if(!T)return;const bk={gen:1,x:0,z:0,rot:0};g=GROOM[t]={bk,enter:ROOM('gen_'+Object.keys(GROOM).length,t,'',T[1],c1,T[0],T[2],bk)};}
+  const ox=cx+fu*(front+0.7),oz=cz+fv*(front+0.7);addInteract(ox,oz,1.6,'進去 '+t,()=>{Object.assign(g.bk,{x:cx+fu*(front+1.6),z:cz+fv*(front+1.6),rot:Math.atan2(fu,fv)});g.enter();});};
  // ---- 建築工具：斜的透天／大樓（含騎樓、招牌、鐵窗、冷氣、水塔）----
  let NB=0;
  const BLD=(cx,cz,ry,w,d,floors,o={})=>{const fu=Math.sin(ry),fv=Math.cos(ry);/* 正面朝 (fu,fv) */const gH=3.4,H=Math.max(0,(floors-1)*3.2);
@@ -6586,7 +6607,7 @@ function closeShop(){SHOP=null;const el=document.getElementById('shop');if(el)el
   if(rnd()<0.5)cyl(cx+R(-1,1),top,cz+R(-1,1),0.6,0.6,1.2,MAT_TANK,10);
   // 招牌
   if(o.sign){const sx=cx+fu*(d/2+0.06),sz=cz+fv*(d/2+0.06);vplane(sx,3.95,sz,Math.min(w-0.6,7),0.9,o.sign,ry);}
-  else if((kind==='shop'||kind==='eatery'||kind==='motor')&&rnd()<0.85){const[bg,fg]=pick(SIGN_COLS);const t=SIGN_TEXTS[signIdx++%SIGN_TEXTS.length];vplane(cx+fu*(d/2+0.06),3.95,cz+fv*(d/2+0.06),Math.min(w-0.6,6),0.9,signMat(t,bg,fg,false),ry);
+  else if((kind==='shop'||kind==='eatery'||kind==='motor')&&rnd()<0.85){const[bg,fg]=pick(SIGN_COLS);const t=kind==='motor'?'機車行':kind==='eatery'?pick(['自助餐','早餐店','牛肉麵','小吃部','便當','滷肉飯','鍋貼水餃','快炒','手搖飲']):SIGN_TEXTS[signIdx++%SIGN_TEXTS.length];vplane(cx+fu*(d/2+0.06),3.95,cz+fv*(d/2+0.06),Math.min(w-0.6,6),0.9,signMat(t,bg,fg,false),ry);GDOOR(t,cx,cz,fu,fv,d/2-arc,bg);
    if(rnd()<0.3){const m=signMat(pick(['補習班','牙醫','中醫','美語','當舖','KTV','旅社','診所']),pick(SIGN_COLS)[0],'#fff',true);const a=w/2-0.4;const px=cx+Math.cos(ry)*a+fu*(d/2+0.5),pz=cz-Math.sin(ry)*a+fv*(d/2+0.5);vplane(px,6.5,pz,0.9,3.4,m,ry+Math.PI/2);vplane(px,6.5,pz,0.9,3.4,m,ry-Math.PI/2);}}
   NB++;return top;};
  const KIND={main:()=>pick(['shop','shop','eatery','shop','motor',undefined]),mid:()=>rnd()<0.6?pick(['shop','eatery','motor']):undefined,res:()=>rnd()<0.2?pick(['shop','eatery']):undefined,lane:()=>undefined};
@@ -6625,6 +6646,29 @@ function closeShop(){SHOP=null;const el=document.getElementById('shop');if(el)el
   {let o3=SB+dep+0.6;for(let k=0;k<4;k++){const d3=pick([10,12,14]);const q=sideP(s,side,o3+d3/2);if(!freeRect(q.x,q.z,w,d3,q.ry))break;reserveRect(q.x,q.z,w,d3,q.ry,2);BLD(q.x,q.z,q.ry,w,d3,pick([4,5,6,7]),{kind:'gate',plain:1});o3+=d3+0.6;}}
   const enter=ROOM('sh3_'+SHOPN.length,name,sub,hello,c1,kind,items,back);addInteract(door.x-door.nx*0.6,door.z-door.nz*0.6,2.0,'進去 '+name,enter);SHOPN.push(name);
   if(rnd()<0.6)idle(door.x-door.nx*1.6+door.ux*1.5,door.z-door.nz*1.6+door.uz*1.5,Math.atan2(door.nx,door.nz),{style:pick(['short','long','pony','bun'])});}
+
+ // ===== V81：溪尾街、仁愛街照 Google 地圖的店家位置（每間都能進去）=====
+ {const NSH=[["仁愛街",-1318.2,-390.1,"Atina時尚造形沙龍","仁愛街 751 號","hair",0,0],["仁愛街",-1320.9,-386.3,"徐匯藥房","仁愛街 755 號","pharm",0,0],["仁愛街",-1315.9,-386.2,"GR Clinik","家醫科診所","clinic",0,0],["仁愛街",-1258.4,-380.6,"立雄藥房","仁愛街 733 號","pharm",0,0],["仁愛街",-1276.8,-355.2,"家福藥房","處方箋領藥","pharm",0,0],["仁愛街",-1295.7,-353.4,"卡莫早午食","Camel Brunch 仁愛店","bfast",0,0],["仁愛街",-1135.1,-344.8,"尚品香精緻早點","仁愛店","bfast",0,0],["仁愛街",-1227.0,-342.2,"嘉義雞肉販","雞肉飯・滷肉飯","rice",0,0],["仁愛街",-1143.1,-338.6,"本由機車行","HONDO","moto","#d8202a","#fff"],["仁愛街",-1237.1,-334.4,"好昧古早麵","切仔麵・黑白切","noodle",0,0],["仁愛街",-1118.4,-334.1,"7-TEN 七拾便利","天勝門市","conv","#ffffff","#008061"],["仁愛街",-1037.7,-311.1,"豐車号","Purple Lab 現萃茶飲","tea","#5a2a8a","#fff"],["仁愛街",-1037.1,-280.6,"宜得車業","SYN 三楊機車","moto","#1f4f8a","#fff"],["仁愛街",-1027.4,-277.8,"蔡媽媽小吃館","仁愛街 586 號","food",0,0],["仁愛街",-939.0,-265.5,"浣熊慢慢飲","手搖飲","tea",0,0],["仁愛街",-913.5,-260.6,"世晟車行","SYN 三楊機車","moto","#1f4f8a","#fff"],["仁愛街",-770.4,-227.2,"滿詠座髮形美容","仁愛街 522 號","hair",0,0],["仁愛街",-808.7,-224.9,"可師切仔麵","仁愛街 530 號","noodle",0,0],["仁愛街",-747.4,-220.1,"赫爾溪尾藥房","健保・處方箋","pharm",0,0],["仁愛街",-531.6,-61.7,"裕鋒水電","水電材料","hw",0,0],["仁愛街",-562.3,-60.9,"出乎義料","義大利麵・仁愛店","pasta",0,0],["仁愛街",-600.5,-32.9,"味奕美早餐","碧華店","bfast",0,0],["仁愛街",-568.8,120.0,"晃業機車店","仁愛街 400 號","moto",0,0],["仁愛街",-578.2,175.4,"溪尾街市埸","傳統市場","market","#2a5a3a","#f4e0b0"],["仁愛街",-558.5,257.6,"哪次不喝","手搖飲","tea",0,0],["仁愛街",-580.9,293.0,"鮮將君食堂","台式家常菜","food",0,0],["仁愛街",-614.4,342.3,"全連福利中心","仁愛店","super","#1f5fa8","#fff"],["仁愛街",-618.9,386.5,"7-TEN 七拾便利","高仁門市","conv","#ffffff","#008061"],["溪尾街",-532.1,-390.2,"合品精緻早午餐館","溪尾街 310 號","bfast",0,0],["溪尾街",-495.6,-378.9,"7-TEN 七拾便利","重富門市","conv","#ffffff","#008061"],["溪尾街",-501.9,-375.0,"勇展車業店","溪尾街 319 號","moto",0,0],["溪尾街",-490.9,-374.8,"不務正宵","謀魚蝦也蠔・海鮮","food",0,0],["溪尾街",-560.4,-368.5,"翔紀港式燒臘","燒鴨・叉燒","rice","#c8202a","#f4e0b0"],["溪尾街",-609.0,-303.6,"溪尾餛鈍297號","餛飩・乾麵","noodle",0,0],["溪尾街",-653.6,-294.4,"達立早餐","Daily Breakfast","bfast",0,0],["溪尾街",-680.0,-225.5,"鴻寶車行","溪尾店","moto",0,0],["溪尾街",-682.4,-222.8,"Q Burgar","早午餐・仁愛店","bfast","#ffffff","#e8382a"],["溪尾街",-722.2,-196.5,"北投紅荼","溪尾店","tea","#7a1a1a","#f4e0b0"],["溪尾街",-729.7,-170.8,"美芝美早餐","溪尾街 238 號","bfast",0,0],["溪尾街",-712.8,-166.3,"溪尾牛肉麪","牛肉麵・小菜","noodle",0,0],["溪尾街",-729.9,-164.7,"茶詠夏","溪尾店","tea",0,0],["溪尾街",-748.8,-117.4,"序• Hair studia","溪尾街 222 號","hair",0,0],["溪尾街",-717.8,-113.9,"虹瑪特生活雜貨","百貨・家用品","shop",0,0],["溪尾街",-722.3,-93.2,"清心福泉","手搖飲","tea","#f39800","#fff"],["溪尾街",-724.1,-92.1,"鼎佳鴨香飯","溪尾店","rice",0,0],["溪尾街",-748.0,-61.5,"Chih Kao 餐館","台菜","food",0,0],["溪尾街",-731.9,-29.9,"泰陽五金店","五金・工具","hw",0,0],["溪尾街",-746.1,-19.6,"COMEBAY","溪尾店","tea","#d8202a","#fff"],["溪尾街",-764.3,-14.5,"Hi-Lite 萊爾福","溪尾店","conv","#ffffff","#d8202a"],["溪尾街",-765.2,-8.7,"憶味餃子店","水餃・酸辣湯","food",0,0],["溪尾街",-740.1,7.8,"福昌大藥房","溪尾街 205 號","pharm",0,0],["溪尾街",-764.3,23.2,"萊康健保藥房","處方調劑","pharm",0,0],["溪尾街",-750.1,44.4,"7-TEN 七拾便利","慈佑門市","conv","#ffffff","#008061"],["溪尾街",-779.4,58.7,"上越華爾滋","JOETSU Hair Salon","hair",0,0],["溪尾街",-781.6,66.1,"溪尾自助餐","午餐・晚餐","rice",0,0],["溪尾街",-758.5,80.6,"慈愛藥房","溪尾街 173 號","pharm",0,0],["溪尾街",-759.2,94.8,"建福診所","家醫・流感疫苗","clinic",0,0],["溪尾街",-796.6,95.7,"FamilyMark 全佳","溪尾店","conv","#0a74c9","#fff"],["溪尾街",-799.6,149.6,"7-TEN 七拾便利","三和尾門市","conv","#ffffff","#008061"],["溪尾街",-837.0,204.7,"美爾美早餐","溪尾街 1 號","bfast","#f2c230","#7a1a1a"],["溪尾街",-837.9,240.6,"皇室吉麗堡","溪尾店","bfast",0,0],["溪尾街",-837.7,240.6,"松峰機車行","KYMKO 光揚","moto","#1a8a4a","#fff"],["溪尾街",-841.9,252.7,"藍藝髮形美容","溪尾街 101 號","hair","#1f4f8a","#fff"],["溪尾街",-871.2,332.4,"魚村熱炒館","熱炒・啤酒","food",0,0],["溪尾街",-874.1,359.6,"FamilyMark 全佳","福溪店","conv","#0a74c9","#fff"],["溪尾街",-887.6,379.6,"幸福亨飽早午食","溪尾街 54 號","bfast",0,0],["溪尾街",-880.6,407.9,"自助餐館","溪尾街 46-1 號","rice",0,0]];
+  const TPL=window.__V81TPL;
+  Object.assign(KCF,{clinic:{kind:'none',wall:'#f4f8f8',floor:'#dde6e6'},hair:{kind:'none',wall:'#f4efe8',floor:'#3a3a3c'},moto:{kind:'none',wall:'#dcdad4',floor:'#8a8a86'}});
+  const PAL={bfast:[['#f2c230','#7a1a1a'],['#e8382a','#fff'],['#f4f0e4','#c8302a']],noodle:[['#f4e0b0','#7a1a1a'],['#7a1a1a','#f4e0b0']],rice:[['#c8202a','#f4e0b0'],['#f4e0b0','#c8202a']],food:[['#2a4a3a','#f4f0e4'],['#7a2a1a','#f4e0b0'],['#1f3a5a','#fff']],pasta:[['#2a5a3a','#fff']],tea:[['#2a6a3a','#fff'],['#4a2a1a','#f4e0b0']],pharm:[['#1a8a4a','#fff'],['#1a8a8a','#fff']],clinic:[['#ffffff','#1a6a9a']],hair:[['#1d1d1f','#f4e0b0'],['#f4f0e8','#3a3a3c']],moto:[['#d8202a','#fff']],hw:[['#f2c230','#1d1d1f']],shop:[['#d8207a','#fff']],super:[['#1f5fa8','#fff']],market:[['#2a5a3a','#f4e0b0']],conv:[['#fff','#008061']]};
+  const NS={};for(const r of RD)if(r.n==='溪尾街'||r.n==='仁愛街')for(const s of segs(r))(NS[r.n]=NS[r.n]||[]).push({s,r});
+  const near=(n,x,z)=>{let b=null;for(const q of NS[n]||[]){const s=q.s;const t=Math.max(0,Math.min(s.L,(x-s.a[0])*s.ux+(z-s.a[1])*s.uz));const d=Math.hypot(x-s.a[0]-s.ux*t,z-s.a[1]-s.uz*t);if(!b||d<b.d)b={d,t,q,side:(s.ux*(z-s.a[1])-s.uz*(x-s.a[0]))>0?1:-1};}return b;};
+  const at=(s,t,side,off)=>{const nx=-s.uz*side,nz=s.ux*side;return{x:s.a[0]+s.ux*t+nx*off,z:s.a[1]+s.uz*t+nz*off,nx,nz,ry:Math.atan2(-nx,-nz),ux:s.ux,uz:s.uz};};
+  window.__V81_FAIL=[];let nOK=0;
+  for(const[rd,x,z,name,sub,k,c0,f0]of NSH){const b=near(rd,x,z);if(!b){window.__V81_FAIL.push(name);continue;}const s=b.q.s,r=b.q.r,side=b.side;const SBK=r.hw+r.sw+0.3;
+   const w0=k==='super'?14:k==='market'?12:k==='conv'?9:7;let p=null,tt=0,w=w0,dep=14;
+   outer:for(const dw of[0,-1,-2])for(const ds of[0,3,-3,6,-6,9,-9,12,-12,16,-16,20,-20,25,-25,30,-30])for(const dd of[14,11,9,7]){const ww=Math.max(5,w0+dw);const t=b.t+ds;if(t<ww/2||t>s.L-ww/2)continue;const q=at(s,t,side,SBK+dd/2);if(freeRect(q.x,q.z,ww,dd,q.ry)){p=q;tt=t;w=ww;dep=dd;break outer;}}
+   if(!p){window.__V81_FAIL.push(name);continue;}
+   const[c1,fg]=c0?[c0,f0]:pick(PAL[k]||PAL.food);const T=TPL[k]||TPL.food;
+   reserveRect(p.x,p.z,w,dep,p.ry,2);
+   const signM=TXE(256,56,(g,W,H)=>{g.fillStyle=c1;g.fillRect(0,0,W,H);g.font=`900 ${Math.min(34,(W*0.9)/Math.max(3,name.length))}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=fg;g.fillText(name,W/2,H*0.42);g.font=`700 12px ${FONT}`;g.fillText(sub,W/2,H*0.84);},0.7);
+   BLD(p.x,p.z,p.ry,w,dep,k==='super'?6:pick([4,5,5,6,7]),{arcade:1,kind:'shop',sign:signM});
+   const door=at(s,tt,side,SBK+3.6);const back={x:door.x-door.nx*1.2,z:door.z-door.nz*1.2,rot:Math.atan2(-door.nx,-door.nz),rd};
+   const glass=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.6),new THREE.MeshLambertMaterial({color:'#9fc0d0',transparent:true,opacity:0.6}));glass.position.set(door.x+door.nx*0.02,1.3,door.z+door.nz*0.02);glass.rotation.y=door.ry;S.add(glass);
+   const enter=ROOM('v81_'+nOK,name,sub,T[1],c1,T[0],T[2],back);addInteract(door.x-door.nx*0.6,door.z-door.nz*0.6,2.0,'進去 '+name,enter);nOK++;
+   if(rnd()<0.5)idle(door.x-door.nx*1.6+door.ux*1.5,door.z-door.nz*1.6+door.uz*1.5,Math.atan2(door.nx,door.nz),{style:pick(['short','long','pony','bun'])});}
+  window.__V81_OK=nOK;}
  // 捷運出口留空地
  for(const k of[1,2]){const e=EXP[k];reserveRect(e.x,e.z,9,6,e.ry,3);}
  // ---- 全部的路：兩側沿街建築（第一排＋後面一排）----
@@ -6794,7 +6838,7 @@ for(const id of['ttStart','ttDesign','ttDay'])document.getElementById(id).disabl
  * Audio starts ONLY after a user click (browser autoplay policy).
  * No licensed tracks or external media files.
  */
-const GAME_META={version:'V80',updated:'2026/11/29',feature:'背景音樂 5 首（依時間天氣自動換，手機音樂 App 選歌）；照 OpenStreetMap 路網重做五華街到三和路（溪尾街、仁愛街、巷子、公園、三和國中、捷運站、三和路店家）；五華街往北延伸；傳送改成手機 Taxi App'};
+const GAME_META={version:'V81',updated:'2026/11/30',feature:'背景音樂 5 首（依時間天氣自動換，手機音樂 App 選歌）；照 OpenStreetMap 路網重做五華街到三和路（溪尾街、仁愛街、巷子、公園、三和國中、捷運站、三和路店家）；五華街往北延伸；傳送改成手機 Taxi App'};
 window.GAME_META=GAME_META;
 document.getElementById('ttBuildVersion').textContent=GAME_META.version;
 document.getElementById('ttBuildDate').textContent='更新日期｜'+GAME_META.updated;
