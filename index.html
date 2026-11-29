@@ -864,7 +864,7 @@ function tower(x1,x2,z1,z2,floors,v,shopsFace,cuts){const V=TOWER_V[v];const see
  if(shopsFace&&rnd()<0.6){const z=(z1+z2)/2+R(-6,6);const[bg,fg]=pick([['#ffffff','#1f5fa8'],['#f2c230','#1f3a6b'],['#1f5fa8','#fff']]);
   vplane(x1-0.02,4.4,z,6.5,0.8,signMat(pick(['小學美語','文心補習班','兒童才藝','安親班','藥局','咖啡','房屋仲介','眼科診所','牙醫']),bg,fg,false),-Math.PI/2);addLight(x1-1.2,4.2,z,'#fff4dd',4,'sign');}}
 function towerRun(x1,x2,za,zb,shops,list){let z=za+2;while(zb-z>16){const L=Math.min(R(24,34),zb-z-2);const xx2=Math.min(x2,jxW(z)-6.8);if(xx2-x1>16){tower(x1,xx2,z,z+L,RI(14,24),RI(0,3),shops);if(list)list.push([z,z+L]);TREE_SPOTS.push([(x1+xx2)/2,z+L+4.5,'big']);}z+=L+R(8,12);}}
-for(const[a,b]of[[BI_Z+7,TH_Z-7],[TH_Z+7,ZMAX]]){if(a===BI_Z+7)towerRun(16,41,-30,40,true,COL1);else{tower(16,41,TH_Z+9,TH_Z+36,18,1,false,[[16,28,189,201]]);towerRun(16,41,TH_Z+36,b,true,COL1);}/*V64：進安街西側改成照 Google 地圖的大樓（見 V64 進安街）*/towerRun(JA_X+9,JA_X+38,a,b,false);towerRun(JA_X+44,JA_X+84,a,b,false);
+for(const[a,b]of[[BI_Z+7,TH_Z-7],[TH_Z+7,ZMAX]]){if(a===BI_Z+7)towerRun(16,41,-30,40,true,COL1);else{tower(16,41,TH_Z+9,TH_Z+36,18,1,false,[[16,28,189,201]]);towerRun(16,41,TH_Z+36,b,true,COL1);}/*V64：進安街西側改成照 Google 地圖的大樓（見 V64 進安街）*/if(a!==BI_Z+7)towerRun(JA_X+9,JA_X+38,a,b,false);/*V74：BI~TH 東側照街景，見 V74*/towerRun(JA_X+44,JA_X+84,a,b,false);
  for(let t=a+3;t<b-2;t+=8.5){boxR(5.4,7.8,t-2.6,t+2.6,0.15,0.4,[CURB,CURB,grassMat(),CURB,CURB,CURB],{cast:false,col:1});TREE_SPOTS.push([6.6,t,'street']);}
  for(let t=a+4;t<b-2;t+=12){TREE_SPOTS.push([JA_X-6,t,'street']);TREE_SPOTS.push([JA_X+6,t,'street']);}}
 towerRun(102,126,-172,-136,false);
@@ -6164,6 +6164,48 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
  // 進安街多一點人
  for(let i=0;i<6;i++)addPed([JA_X-6,BI_Z+8,JA_X-6,ZMAX-4]);for(let i=0;i<4;i++)addPed([JA_X+6,BI_Z+8,JA_X+6,ZMAX-4]);
 });
+// ===== V74：進安街照 Google 街景（Claude 用 Chrome 看的）：兩側寬人行道＋行道樹＋綠籬花台、北段豪宅石材平台＋階梯＋拱門雕塑、中段汽車美容鐵皮棚、樂獅文教 =====
+(window.__LATE=window.__LATE||[]).push(()=>{
+ const TXE=(w,h,draw,k=0.5)=>{const t=tex(w,h,draw,false);return nightEmi(new THREE.MeshLambertMaterial({map:t,emissive:0xffffff,emissiveMap:t}),k);};
+ const STONE=M('#b9ad9a'),STONE2=M('#a89c88'),HEDGE=M('#3f7a3a'),HEDGE2=M('#4f8a3a'),DK=M('#5a5650');
+ const XE=JA_X+9,XW=JA_X-9;
+ // 花台綠籬（人行道靠車道那邊，每 9m 一個）
+ for(const[a,b]of[[BI_Z+8,TH_Z-8],[TH_Z+8,ZMAX-4]])for(let z=a+2;z<b-4;z+=9){for(const x of[JA_X-5.6,JA_X+5.6]){boxR(x-0.55,x+0.55,z,z+3.2,0.15,0.5,DK,{cast:false,col:1});boxR(x-0.45,x+0.45,z+0.1,z+3.1,0.65,0.35,rnd()<0.5?HEDGE:HEDGE2,{cast:false});}}
+ // 西側寬人行道：長椅、車阻
+ for(let z=BI_Z+14;z<TH_Z-10;z+=22){bench(JA_X-7.2,z,Math.PI/2);}
+ for(let z=BI_Z+10;z<TH_Z-8;z+=6)cyl(JA_X-4.4,0.15,z,0.08,0.08,0.75,M('#2b2b2e'),8);
+ // 東側路邊機車
+ for(const[a,b]of[[-60,-40],[10,30],[100,120]])for(let z=a;z<b;z+=0.95)decorScooter(JA_X+3.0,z,-Math.PI/2+R(-0.12,0.12));
+ // 東側大樓：石材平台＋綠籬＋中間階梯入口
+ const podium=(z1,z2,gate,name)=>{const zc=(z1+z2)/2;
+  boxR(XE-1.6,XE,z1,zc-2.2,0.15,0.75,STONE,{col:1});boxR(XE-1.6,XE,zc+2.2,z2,0.15,0.75,STONE,{col:1});
+  boxR(XE-1.4,XE-0.2,z1+0.2,zc-2.4,0.9,0.5,HEDGE,{cast:false});boxR(XE-1.4,XE-0.2,zc+2.4,z2-0.2,0.9,0.5,HEDGE,{cast:false});
+  for(let i=0;i<4;i++)boxR(XE-1.6+i*0.4,XE,zc-2.2,zc+2.2,0.15,0.19*(i+1),STONE2,{cast:false});
+  for(const s of[-1,1]){const pz=zc+s*2.5;boxR(XE-1.9,XE-1.1,pz-0.4,pz+0.4,0.15,1.1,STONE2,{col:1});const u=new THREE.Mesh(new THREE.SphereGeometry(0.45,10,8),HEDGE2);u.position.set(XE-1.5,1.55,pz);S.add(u);}
+  if(gate){for(const s of[-1,1])boxR(XE+0.4,XE+1.4,zc+s*2.6-0.5,zc+s*2.6+0.5,0.15,4.6,STONE,{col:1});
+   const ar=new THREE.Mesh(new THREE.TorusGeometry(2.6,0.35,8,20,Math.PI),STONE);ar.rotation.y=Math.PI/2;ar.position.set(XE+0.9,4.75,zc);S.add(ar);
+   const sc=new THREE.Mesh(new THREE.TorusKnotGeometry(0.45,0.14,48,8),M('#e8e4dc'));sc.position.set(XE+0.9,1.6,zc+4.4);S.add(sc);boxR(XE+0.5,XE+1.3,zc+4,zc+4.8,0.15,0.9,STONE2,{col:1});
+   boxR(XE-0.35,XE-0.15,z1+1.2,z1+2.2,1.2,4.2,[M('#e8702a'),M('#e8702a'),M('#e8702a'),M('#e8702a'),TXE(64,256,(g,W,H)=>{g.fillStyle='#e8702a';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.fillRect(6,6,W-12,H-12);for(let i=0;i<3;i++)SH_TXT(g,name[i],W/2,60+i*72,48,'#e8702a');},0.4),M('#e8702a')],{cast:false});}
+  vplane(XE+0.02,1.9,zc,2.6,0.6,TXE(256,56,(g,W,H)=>{g.fillStyle='#3a342c';g.fillRect(0,0,W,H);SH_TXT(g,name,W/2,H/2+1,32,'#e0c070','900','serif');},0.3),-Math.PI/2);};
+ const ET=[[-119,-86,22,2,'文藝堡'],[-78,-44,20,0,'永恆之星'],[-36,-2,18,3,'巴黎香榭'],[6,42,20,1,'臨江仙'],[86,122,16,2,'士林社區'],[130,166,18,0,'華固名鑄']];
+ for(const[z1,z2,f,v,n]of ET){tower(XE,XE+29,z1,z2,f,v,false);podium(z1+1,z2-1,n==='文藝堡',n);}
+ // 汽車美容：鐵皮棚＋藍色雨遮＋停在裡面的車
+ {const z1=50,z2=80,x1=XE,x2=XE+16;const GAL=M('#c9ccd0');
+  for(const z of[z1,z1+10,z1+20,z2])for(const x of[x1+0.4,x2-0.4])boxR(x-0.12,x+0.12,z-0.12,z+0.12,0.15,3.2,M('#8a8e92'),{col:1});
+  boxR(x1-0.4,x2,z1-0.4,z2+0.4,3.3,0.12,GAL,{});boxR(x2,x2+0.3,z1,z2,0.15,3.3,GAL,{col:1});
+  {const aw=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.06,z2-z1+0.8),M('#1f5ad0'));aw.position.set(x1-0.9,3.0,(z1+z2)/2);aw.rotation.z=-0.25;S.add(aw);}
+  vplane(x1-0.4,3.75,(z1+z2)/2,9,1.0,TXE(512,64,(g,W,H)=>{g.fillStyle='#f4f4f0';g.fillRect(0,0,W,H);g.fillStyle='#1f5ad0';g.fillRect(0,H-10,W,10);SH_TXT(g,'仁義汽車美容・洗車打蠟',W/2,28,34,'#1f3a8a');},0.4),-Math.PI/2);
+  boxR(x1-0.4,x2,z1-0.4,z2+0.4,3.42,0.4,GAL,{});
+  for(const z of[z1+4,z1+12,z1+21])decorCar(x1+6,z,0);
+  for(const z of[z1+7,z1+16])idle(x1+3,z,-Math.PI/2,{});
+  {const c=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.3,0.8,10),M('#2a6ad0'));c.position.set(x1+1,0.55,z2-2);S.add(c);}
+  boxR(x2+0.3,XE+29,z1,z2,0.15,6.5,M('#d8dce0'),{block:1,col:1});}
+ // 西側北段：樂獅文教（HappyLion）
+ {const z=-112;vplane(XW+0.06,4.2,z,7,1.1,TXE(512,80,(g,W,H)=>{g.fillStyle='#c8202a';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.beginPath();g.arc(50,40,30,0,7);g.fill();g.fillStyle='#c8202a';g.beginPath();g.arc(50,44,16,0,7);g.fill();SH_TXT(g,'HappyLion',190,40,36,'#fff','900','sans-serif');SH_TXT(g,'樂獅文教',380,40,40,'#fff');},0.5),Math.PI/2);}
+ // 地上「慢」字
+ const SLOW=new THREE.MeshLambertMaterial({map:tex(128,128,(g,W,H)=>{g.clearRect(0,0,W,H);SH_TXT(g,'慢',W/2,H/2,110,'#f4f4f2');},false),transparent:true,depthWrite:false});
+ for(const z of[BI_Z+14,TH_Z-14,TH_Z+14])flat(JA_X+1.8,z,2.6,2.6,SLOW,0.04,Math.PI);
+});
 // ===== 可以走進去的便利商店（FamilyMark 全佳、7-TEN）＋購物系統（錢包 WALLET.money、背包 INV、加速 BUFF） =====
 window.INV=window.INV||{};window.BUFF={run:0};
 const STORES=[];
@@ -6288,7 +6330,7 @@ for(const id of['ttStart','ttDesign','ttDay'])document.getElementById(id).disabl
  * Audio starts ONLY after a user click (browser autoplay policy).
  * No licensed tracks or external media files.
  */
-const GAME_META={version:'V73',updated:'2026/11/29',feature:'五華街：拿掉騎樓裡擋路的攤子／櫃檯，拿掉飄在人行道上的布條和看板、擋住店門的鐵捲門圖，店都能直接走進去'};
+const GAME_META={version:'V74',updated:'2026/11/29',feature:'進安街照 Google 街景：兩側綠籬花台、長椅、車阻、東側豪宅石材平台＋階梯＋拱門、汽車美容鐵皮棚、樂獅文教'};
 window.GAME_META=GAME_META;
 document.getElementById('ttBuildVersion').textContent=GAME_META.version;
 document.getElementById('ttBuildDate').textContent='更新日期｜'+GAME_META.updated;
