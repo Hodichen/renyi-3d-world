@@ -3426,11 +3426,20 @@ const RIG={kits:{},loading:{}};
   m.onBeforeCompile=sh=>{sh.uniforms.hCol={value:c};sh.fragmentShader='uniform vec3 hCol;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n float hl=dot(diffuseColor.rgb,vec3(.3,.59,.11)); diffuseColor.rgb=hCol*(0.4+hl*1.5);');};m.customProgramCacheKey=()=>id;return K.tints[id]=m;};
 })();
 function rigKeyFor(av){return av.body==='SUIT'?'SUIT':av.body==='F'?'F':(av.uniform==='pe'?'PE':'M');}
-function mkUmb(col){const u=new THREE.Group(),blk=new THREE.MeshStandardMaterial({color:'#16171a',roughness:.55}),met=new THREE.MeshStandardMaterial({color:'#9aa0a6',roughness:.35,metalness:.8});
- const st=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.95,6),met);st.position.y=.475;u.add(st);const hk=new THREE.Mesh(new THREE.TorusGeometry(.04,.008,6,10,Math.PI),blk);hk.rotation.z=Math.PI;hk.position.set(.04,0,0);u.add(hk);
- const c=new THREE.Mesh(new THREE.ConeGeometry(.6,.26,12,1,true),new THREE.MeshStandardMaterial({color:col||'#2d3142',roughness:.6,side:THREE.DoubleSide}));c.position.y=.83;c.castShadow=true;u.add(c);
- for(let k=0;k<8;k++){const a=k/8*Math.PI*2;const rb=new THREE.Mesh(new THREE.BoxGeometry(.008,.008,.6),blk);rb.position.set(Math.sin(a)*.3,.78,Math.cos(a)*.3);rb.rotation.y=a;rb.rotation.x=0.42;u.add(rb);}
- const tp=new THREE.Mesh(new THREE.CylinderGeometry(.01,.01,.07,6),met);tp.position.y=1.0;u.add(tp);u.visible=false;return u;}
+/*V72：新雨傘——8 片傘布有圓弧下垂、傘骨沿著傘面、尖頂、J 型木柄；從手往上直直撐*/
+const UMB_GEO=(()=>{const R=.56,H=.2,N=64,M=7,pos=[],idx=[];for(let i=0;i<=M;i++){const s=i/M;for(let j=0;j<=N;j++){const t=j/N*Math.PI*2,sc=Math.abs(Math.sin(4*t));const r=R*s*(1-.06*sc*s*s);pos.push(Math.cos(t)*r,H*(1-s*s)-.045*sc*s*s*s,Math.sin(t)*r);}}
+ for(let i=0;i<M;i++)for(let j=0;j<N;j++){const a=i*(N+1)+j,b=a+N+1;idx.push(a,b,a+1,b,b+1,a+1);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;})();
+const UMB_COLS=['#2d3142','#c8323c','#1f5fa8','#e8b83a','#3a7a5a','#e8e4dc','#7a4aa0','#f28482','#1d1d1f','#84a59d'];
+function mkUmb(col){const u=new THREE.Group(),blk=new THREE.MeshStandardMaterial({color:'#1a1a1c',roughness:.5}),met=new THREE.MeshStandardMaterial({color:'#a8aeb4',roughness:.3,metalness:.85}),wood=new THREE.MeshStandardMaterial({color:'#6a4426',roughness:.55});
+ const L=.86;const st=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,L,8),met);st.position.y=L/2+.08;u.add(st);
+ const gr=new THREE.Mesh(new THREE.CylinderGeometry(.017,.015,.13,10),wood);gr.position.y=.03;u.add(gr);
+ const hk=new THREE.Mesh(new THREE.TorusGeometry(.035,.014,8,14,Math.PI),wood);hk.rotation.z=Math.PI;hk.position.set(.035,-.035,0);u.add(hk);
+ const top=L+.08;const cl=new THREE.MeshStandardMaterial({color:col||pick(UMB_COLS),roughness:.65,side:THREE.DoubleSide});const c=new THREE.Mesh(UMB_GEO,cl);c.position.y=top-.2;c.castShadow=true;u.add(c);
+ for(let k=0;k<8;k++){const a=(k+.5)/8*Math.PI*2;const pts=[];for(let i=0;i<=6;i++){const s=i/6;pts.push(new THREE.Vector3(Math.cos(a)*.56*s,top-.2+.2*(1-s*s)-.006,Math.sin(a)*.56*s));}
+  const rb=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),8,.004,4),blk);u.add(rb);const tip=new THREE.Mesh(new THREE.SphereGeometry(.009,6,4),blk);tip.position.copy(pts[6]);u.add(tip);
+  const sp=new THREE.Mesh(new THREE.CylinderGeometry(.003,.003,.3,4),met);sp.position.set(Math.cos(a)*.13,top-.12,Math.sin(a)*.13);sp.lookAt(Math.cos(a)*.27,top-.05,Math.sin(a)*.27);sp.rotateX(Math.PI/2);u.add(sp);}
+ const rn=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.05,8),blk);rn.position.y=top-.26;u.add(rn);
+ const tp=new THREE.Mesh(new THREE.CylinderGeometry(.006,.012,.09,6),blk);tp.position.y=top+.04;u.add(tp);u.visible=false;return u;}
 function rigApply(c,av,K,key){if(player!==c||c.rig)return;c.rig=rigBuild(c,av,K,key);}
 function rigBuild(c,av,K,key){
  const m=THREE.SkeletonUtils.clone(K.gl.scene);const style=av.mhair||'M_short';
@@ -3438,7 +3447,7 @@ function rigBuild(c,av,K,key){
  m.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.frustumCulled=false;
   if(o.name.startsWith('Hair_M_'))o.visible=o.name==='Hair_'+style;
   if(o.name.startsWith('Hair_')&&!/lash/.test(o.name)){if(av.hair&&o.visible)o.material=RIG.hair(K,o,av.hair);}else if(!o.name.startsWith('Hair_'))o.material=mat;});
- c.g.add(m);c.rt.visible=false;const mx=new THREE.AnimationMixer(m);const U=mkUmb('#2d3142');c.g.add(U);
+ c.g.add(m);c.rt.visible=false;const mx=new THREE.AnimationMixer(m);const U=mkUmb((c._o&&c._o.umbrella)||(c===player?'#2d3142':null));c.g.add(U);
  const b=n=>m.getObjectByName(K.pre+n);
  if(av.bag){const sp=b('Spine2')||b('Spine1');if(sp){const bg=new THREE.Group(),bm=new THREE.MeshStandardMaterial({color:av.bag,roughness:.7});
    const bx=new THREE.Mesh(new THREE.BoxGeometry(.3,.36,.13),bm);bx.castShadow=true;bg.add(bx);const fl=new THREE.Mesh(new THREE.BoxGeometry(.31,.14,.03),new THREE.MeshStandardMaterial({color:new THREE.Color(av.bag).multiplyScalar(.75),roughness:.7}));fl.position.set(0,.1,-.075);bg.add(fl);
@@ -3458,7 +3467,7 @@ function rigTick(dt){if(typeof npcRigUpdate==='function'){npcRigUpdate(dt,camera
  const C=R.K.clips;if(PL.sit)want=C.sitIdle?'sitIdle':'rest';else if(PL.veh)want=C.drive?'drive':'ride';else if(PL.onGround===false&&C.jumpL&&Math.abs(PL.vy||0)>1.2)want='jumpL';else if(sp>0.35){if(umb){want='umbwalk';ts=Math.min(2.2,Math.max(.7,sp/1.3));}else if(sp>6.2&&C.sprint){want='sprint';ts=Math.max(.8,Math.min(1.5,sp/6.6));}else if(sp>3.6&&C.jog){want='jog';ts=Math.max(.8,Math.min(1.6,sp/3.8));}else{want='walk';ts=Math.min(2.1,Math.max(.7,sp/1.45));}}else want=umb?'umbhold':'idle';
  rigPlay(R,want,.22);R.cur.timeScale=ts;R.mx.update(Math.min(dt,.1));
  
- R.U.visible=umb;if(umb&&R.RH){c.g.updateMatrixWorld(true);R.RH.getWorldPosition(_rv);c.g.worldToLocal(_rv);_rd.set(-_rv.x*.5,1.0,-_rv.z*.2).normalize();R.U.quaternion.setFromUnitVectors(_ry,_rd);R.U.position.copy(_rv).addScaledVector(_rd,-.05);}}
+ R.U.visible=umb;if(umb&&R.RH){c.g.updateMatrixWorld(true);R.RH.getWorldPosition(_rv);c.g.worldToLocal(_rv);_rd.set(-_rv.x*.12,1.0,-.06).normalize();R.U.quaternion.setFromUnitVectors(_ry,_rd);R.U.position.copy(_rv).addScaledVector(_rd,-.02);}}
 
 // ===== 路人換寫實人物：鏡頭 40 公尺內最近的 14 個路人用真人模型，遠的維持程式人物 =====
 
@@ -3499,7 +3508,7 @@ function allRigTick(dt){const L=window.ALLCH||[];for(const c of L){const R=c.rig
  else if(sp>0.25){want=umb?'umbwalk':'walk';ts=Math.max(.6,Math.min(1.8,sp/1.35));}
  else want=umb?'umbhold':'idle';
  rigPlay(R,want,.3);R.cur.timeScale=ts;R.mx.update(Math.min(dt,.1));R.U.visible=umb;
- if(umb&&R.RH){c.g.updateMatrixWorld(true);R.RH.getWorldPosition(_rv);c.g.worldToLocal(_rv);_rd.set(-_rv.x*.5,1.0,-_rv.z*.2).normalize();R.U.quaternion.setFromUnitVectors(_ry,_rd);R.U.position.copy(_rv).addScaledVector(_rd,-.05);}}}
+ if(umb&&R.RH){c.g.updateMatrixWorld(true);R.RH.getWorldPosition(_rv);c.g.worldToLocal(_rv);_rd.set(-_rv.x*.12,1.0,-.06).normalize();R.U.quaternion.setFromUnitVectors(_ry,_rd);R.U.position.copy(_rv).addScaledVector(_rd,-.02);}}}
 function npcTick(){}
 // 每 0.5 秒：挑鏡頭附近最近的角色換成真人模型
 function npcRigUpdate(dt,camP){NPC_RIG.t-=dt;if(NPC_RIG.t>0)return;NPC_RIG.t=0.5;
@@ -6280,7 +6289,7 @@ for(const id of['ttStart','ttDesign','ttDay'])document.getElementById(id).disabl
  * Audio starts ONLY after a user click (browser autoplay policy).
  * No licensed tracks or external media files.
  */
-const GAME_META={version:'V71',updated:'2026/11/28',feature:'五華街 87巷以南兩側照街景依序重做（東：全佳、八方雲聚、國晶、50崗｜75巷｜宏昇、仁華、春夫｜71巷｜彩券、卡多磨、鴻詳、屈臣式｜晴空大池；西：大小廣東粥…唯安｜膚麗康、康適美、華秦銀行｜122巷｜龍億、白金翰、陳季炸雞、家樂褔、三花、老瀨、仟恩｜425巷｜可不可、北投紅茶、FET、寶來…寶伸涮涮鍋）／拿掉光暈與底片／右下角手機 App'};
+const GAME_META={version:'V72',updated:'2026/11/29',feature:'新雨傘：圓弧傘布、傘骨、J 型木柄、每人不同顏色、直直撐在頭上'};
 window.GAME_META=GAME_META;
 document.getElementById('ttBuildVersion').textContent=GAME_META.version;
 document.getElementById('ttBuildDate').textContent='更新日期｜'+GAME_META.updated;
