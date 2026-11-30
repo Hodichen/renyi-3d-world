@@ -6656,14 +6656,18 @@ function closeShop(){SHOP=null;const el=document.getElementById('shop');if(el)el
   const near=(n,x,z)=>{let b=null;for(const q of NS[n]||[]){const s=q.s;const t=Math.max(0,Math.min(s.L,(x-s.a[0])*s.ux+(z-s.a[1])*s.uz));const d=Math.hypot(x-s.a[0]-s.ux*t,z-s.a[1]-s.uz*t);if(!b||d<b.d)b={d,t,q,side:(s.ux*(z-s.a[1])-s.uz*(x-s.a[0]))>0?1:-1};}return b;};
   const at=(s,t,side,off)=>{const nx=-s.uz*side,nz=s.ux*side;return{x:s.a[0]+s.ux*t+nx*off,z:s.a[1]+s.uz*t+nz*off,nx,nz,ry:Math.atan2(-nx,-nz),ux:s.ux,uz:s.uz};};
   window.__V81_FAIL=[];let nOK=0;
-  for(const[rd,x,z,name,sub,k,c0,f0]of NSH){const b=near(rd,x,z);if(!b){window.__V81_FAIL.push(name);continue;}const s=b.q.s,r=b.q.r,side=b.side;const SBK=r.hw+r.sw+0.3;
+  for(const[rd,x,z,name,sub,k,c0,f0]of NSH){const b=near(rd,x,z);if(!b){window.__V81_FAIL.push(name);continue;}const s=b.q.s,r=b.q.r;let side=b.side;const SBK=r.hw+r.sw+0.3;
    const w0=k==='super'?14:k==='market'?12:k==='conv'?9:7;let p=null,tt=0,w=w0,dep=14;
-   outer:for(const dw of[0,-1,-2])for(const ds of[0,3,-3,6,-6,9,-9,12,-12,16,-16,20,-20,25,-25,30,-30])for(const dd of[14,11,9,7]){const ww=Math.max(5,w0+dw);const t=b.t+ds;if(t<ww/2||t>s.L-ww/2)continue;const q=at(s,t,side,SBK+dd/2);if(freeRect(q.x,q.z,ww,dd,q.ry)){p=q;tt=t;w=ww;dep=dd;break outer;}}
+   outer:for(const sd of[b.side,-b.side])for(const dw of[0,-1,-2,-3])for(const ds of[0,3,-3,6,-6,9,-9,12,-12,16,-16,20,-20,25,-25,30,-30,35,-35,40,-40])for(const dd of[14,11,9,7,6]){const ww=Math.max(4.5,w0+dw);const t=b.t+ds;if(t<ww/2||t>s.L-ww/2)continue;const q=at(s,t,sd,SBK+dd/2);if(freeRect(q.x,q.z,ww,dd,q.ry)){p=q;side=sd;tt=t;w=ww;dep=dd;break outer;}}
    if(!p){window.__V81_FAIL.push(name);continue;}
    const[c1,fg]=c0?[c0,f0]:pick(PAL[k]||PAL.food);const T=TPL[k]||TPL.food;
    reserveRect(p.x,p.z,w,dep,p.ry,2);
    const signM=TXE(256,56,(g,W,H)=>{g.fillStyle=c1;g.fillRect(0,0,W,H);g.font=`900 ${Math.min(34,(W*0.9)/Math.max(3,name.length))}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=fg;g.fillText(name,W/2,H*0.42);g.font=`700 12px ${FONT}`;g.fillText(sub,W/2,H*0.84);},0.7);
-   BLD(p.x,p.z,p.ry,w,dep,k==='super'?6:pick([4,5,5,6,7]),{arcade:1,kind:'shop',sign:signM});
+   const flr=k==='super'?5:pick([3,4,4,4,5]);BLD(p.x,p.z,p.ry,w,dep,flr,{arcade:1,kind:'shop',sign:signM});
+   {/* 街景：直立招牌貼牆、冷氣機、鐵窗 */const hs=Math.min(4.6,(flr-1)*3.2-0.6);if(hs>1.5){const vM=TXE(64,256,(g,W,H)=>{g.fillStyle=c1;g.fillRect(0,0,W,H);g.strokeStyle=fg;g.lineWidth=4;g.strokeRect(3,3,W-6,H-6);const ch=[...name.replace(/[ •\-]/g,'')].slice(0,6);const fs=Math.min(46,(H-16)/ch.length);g.font=`900 ${fs}px ${FONT}`;g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';ch.forEach((c,i)=>g.fillText(c,W/2,8+fs*(i+0.5)));},0.7);
+    const vs=at(s,tt+(w/2-0.5)*(rnd()<0.5?1:-1),side,SBK-0.45);const vm=new THREE.Mesh(new THREE.BoxGeometry(0.16,hs,0.9),vM);vm.position.set(vs.x,3.5+hs/2,vs.z);vm.rotation.y=p.ry;S.add(vm);}
+    const nA=1+(rnd()*2|0);for(let i=0;i<nA;i++){const f=1+(rnd()*(flr-1)|0);const q=at(s,tt+(rnd()-0.5)*(w-2),side,SBK-0.2);const ac=new THREE.Mesh(window.__ACG||(window.__ACG=new THREE.BoxGeometry(0.85,0.6,0.35)),window.__ACM||(window.__ACM=new THREE.MeshLambertMaterial({color:'#e4e2dc'})));ac.position.set(q.x,3.4+(f-1)*3.2+0.6,q.z);ac.rotation.y=p.ry;S.add(ac);}
+    if(rnd()<0.6){const f=2+(rnd()*(flr-1)|0);if(f<=flr){const q=at(s,tt,side,SBK-0.25);const cg=new THREE.Mesh(window.__CGG||(window.__CGG=new THREE.BoxGeometry(2.6,1.6,0.5)),window.__CGM||(window.__CGM=new THREE.MeshLambertMaterial({color:'#5a5e60',wireframe:true})));cg.position.set(q.x,3.4+(f-2)*3.2+1.6,q.z);cg.rotation.y=p.ry;S.add(cg);}}}
    const door=at(s,tt,side,SBK+3.6);const back={x:door.x-door.nx*1.2,z:door.z-door.nz*1.2,rot:Math.atan2(-door.nx,-door.nz),rd};
    const glass=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.6),new THREE.MeshLambertMaterial({color:'#9fc0d0',transparent:true,opacity:0.6}));glass.position.set(door.x+door.nx*0.02,1.3,door.z+door.nz*0.02);glass.rotation.y=door.ry;S.add(glass);
    const enter=ROOM('v81_'+nOK,name,sub,T[1],c1,T[0],T[2],back);addInteract(door.x-door.nx*0.6,door.z-door.nz*0.6,2.0,'進去 '+name,enter);nOK++;
@@ -6838,7 +6842,7 @@ for(const id of['ttStart','ttDesign','ttDay'])document.getElementById(id).disabl
  * Audio starts ONLY after a user click (browser autoplay policy).
  * No licensed tracks or external media files.
  */
-const GAME_META={version:'V81',updated:'2026/11/30',feature:'背景音樂 5 首（依時間天氣自動換，手機音樂 App 選歌）；照 OpenStreetMap 路網重做五華街到三和路（溪尾街、仁愛街、巷子、公園、三和國中、捷運站、三和路店家）；五華街往北延伸；傳送改成手機 Taxi App'};
+const GAME_META={version:'V82',updated:'2026/11/30',feature:'背景音樂 5 首（依時間天氣自動換，手機音樂 App 選歌）；照 OpenStreetMap 路網重做五華街到三和路（溪尾街、仁愛街、巷子、公園、三和國中、捷運站、三和路店家）；五華街往北延伸；傳送改成手機 Taxi App'};
 window.GAME_META=GAME_META;
 document.getElementById('ttBuildVersion').textContent=GAME_META.version;
 document.getElementById('ttBuildDate').textContent='更新日期｜'+GAME_META.updated;
