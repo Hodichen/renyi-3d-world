@@ -6635,6 +6635,47 @@ function closeShop(){SHOP=null;const el=document.getElementById('shop');if(el)el
    (g,W,H)=>{g.fillStyle='#1d1d1f';g.fillRect(0,0,W,H);g.fillStyle='#d8202a';g.beginPath();g.arc(50,H/2,32,0,7);g.fill();SH_TXT(g,'W',50,H/2+2,40,'#fff','900','sans-serif');SH_TXT(g,'WORLD GYN',W*0.6,H*0.38,36,'#fff','900','sans-serif');SH_TXT(g,'世屆健身俱樂部',W*0.6,H*0.76,22,'#d8202a');});
   vplane(FW+0.08,13,(z1+z2)/2,12,2.4,TXE(512,100,(g,W,H)=>{g.fillStyle='#1d1d1f';g.fillRect(0,0,W,H);g.fillStyle='#d8202a';g.fillRect(0,0,110,H);SH_TXT(g,'W',55,H/2,64,'#fff','900','sans-serif');SH_TXT(g,'WORLD GYN 世屆健身',W*0.6,H/2,44,'#fff');},0.6),Math.PI/2);
   for(let i=0;i<3;i++)idle(FW+1.6,z1+3+i*8,Math.PI/2,{style:i?'':'pony'});}
+ /* ===== V85：照使用者 12/2 街景影片（惠文 207 往北）===== */
+ const SHE=(z1,z2,fl,key,name,sub,hello,c1,fg,items,cf={})=>{RSV(FE,FE+14,z1,z2);tower(FE,FE+14,z1,z2,fl,1,false,[[FE,FE+11,z1+0.6,z2-0.6]]);
+  SHOPW(1,z1+0.8,z2-0.8,key,name,sub,hello,c1,Object.assign({kind:'grocery',goodsCols:[c1,'#ffffff','#f2b01e','#3a3a3c']},cf),items,SG(c1,fg,name,sub));idle(FE-1.6,(z1+z2)/2+2,-Math.PI/2,{});};
+ // 東側：231~237 號（241 巷以南）
+ SHE(-378,-366,5,'wh_kd','KENDO 建太輪胎','大聖服務中心','老闆：「輪胎要換了喔，胎紋都磨平了」','#d8202a','#fff',[['胎','換輪胎',1200,'車子抓地更穩','svc'],['氣','打氣',0,'免費打氣','svc'],['定','四輪定位',800,'方向盤不會偏了','svc']],{kind:'none'});
+ SHE(-393,-380,4,'wh_hz','花技燒・大腸麵綫','五華街 237 號','老闆娘：「麵線要大碗小碗？加辣嗎？」','#f2c230','#c8202a',[['麵','大腸麵線',60,'回復體力','food'],['花','花枝燒',50,'回復體力','food'],['臭','臭豆腐',50,'回復體力','food']]);
+ // 東側：245 號（241 巷～253 巷）
+ SHE(-430,-412,5,'wh_hj','黃金世嘉牛排','五華街 245 號','店員：「幾位？牛排要幾分熟？」','#eef4e4','#c8202a',[['牛','菲力牛排',290,'回復全部體力','food'],['雞','雞排',220,'回復體力','food'],['湯','玉米濃湯',0,'自助吧免費','food']]);
+ // 東側：三信路以北 碧華國中（沿五華街是籃球場、操場，圍牆＋綠網＋行道樹）
+ {const x1=FE+0.6,x2=FE+56,z1=-700,z2=-494;RSV(FE,x2+1,z1,z2);
+  boxR(x1,x2,z1,z2,0,0.05,M('#b8b2a4'),{cast:false});mapRects.push([x1,z1,x2,z2,'#b9c9a0']);
+  const CT=M('#3f7fbf'),LN=M('#f4f4f0');
+  for(let k=0;k<5;k++){const za=z2-6-k*32,zb=za-28;boxR(x1+6,x1+22,zb,za,0.05,0.03,CT,{cast:false});boxR(x1+6.2,x1+21.8,(za+zb)/2-0.06,(za+zb)/2+0.06,0.085,0.01,LN,{cast:false});
+   for(const zz of[za-1,zb+1]){cyl(x1+14,0,zz,0.08,0.08,3.05,M('#8a8e92'),6);addBox(x1+14,2.9,zz,1.8,1.05,0.06,LN);}}
+  boxR(x1+28,x2-3,z1+10,z2-10,0.05,0.03,M('#b8523a'),{cast:false});boxR(x1+34,x2-9,z1+18,z2-18,0.08,0.03,GRASS,{cast:false});
+  for(let z=z1;z<z2;z+=4){addBox(x1,0,z+2,0.3,0.9,4,M('#d8d4c8'));addBox(x1,0.9,z+2,0.05,2.2,4,new THREE.MeshLambertMaterial({color:'#2f8f5b',transparent:true,opacity:0.45}),{cast:false});}
+  for(let z=z1+4;z<z2-2;z+=9)tree(x1-1.6,z,1.1,'street');
+  vplane(x1-0.2,1.5,-497,6,0.9,TXE(384,64,(g,W,H)=>{g.fillStyle='#f4f0e4';g.fillRect(0,0,W,H);SH_TXT(g,'碧華國中 運動場',W/2,H/2,28,'#7a2a1a','900','serif');},0.3),-Math.PI/2);}
+ // 西側（碧華國小這邊，偶數號）：照第二部影片
+ const SHW=(z1,z2,fl,key,name,sub,hello,c1,fg,items,cf={})=>{RSV(FW-14,FW,z1,z2);tower(FW-14,FW,z1,z2,fl,1,false,[[FW-11,FW,z1+0.6,z2-0.6]]);
+  SHOPW(-1,z1+0.8,z2-0.8,key,name,sub,hello,c1,Object.assign({kind:'grocery',goodsCols:[c1,'#ffffff','#f2b01e','#3a3a3c']},cf),items,SG(c1,fg,name,sub));idle(FW+1.6,(z1+z2)/2+2,Math.PI/2,{});};
+ SHW(-352,-340,6,'wh_ya','好昧千燒鴨鵝','燒鴨・燒鵝・油雞','老闆：「燒鴨切半隻？要不要加鵝肉？」','#c8202a','#fff',[['鴨','燒鴨便當',100,'回復體力','food'],['鵝','燒鵝飯',120,'回復體力','food'],['雞','油雞腿',90,'回復體力','food']]);
+ SHW(-366,-354,6,'wh_ks','康索食','素食自助餐','老闆娘：「素食秤重，一兩 25 元喔」','#f07a1a','#fff',[['素','素食便當',90,'回復體力','food'],['湯','味噌湯',20,'回復體力','food']]);
+ SHW(-382,-369,5,'wh_hw','鑫漆五金行','掃把・鋁梯・油漆','老闆：「要什麼自己看，梯子在裡面」','#2f8f5b','#fff',[['梯','鋁梯',1200,'收進背包','item'],['掃','掃把',150,'收進背包','item'],['漆','油漆',380,'收進背包','item']],{kind:'none'});
+ SHW(-438,-425,5,'wh_ky','光楊機車','KYMCU 五華店','師傅：「機油要換了，順便看一下煞車皮」','#1f4fa8','#fff',[['油','換機油',350,'機車跑得更順','svc'],['煞','換煞車皮',600,'','svc'],['胎','換輪胎',1400,'','svc']],{kind:'none'});
+ SHW(-470,-456,5,'wh_bs','普利斯通輪胎','BRIDGESTON 五華店','師傅：「這組輪胎很耐跑喔」','#ffffff','#d8202a',[['胎','換輪胎',2400,'','svc'],['氣','打氣',0,'免費打氣','svc']],{kind:'none'});
+ SHW(-506,-492,2,'wh_re','住尚不動產','五華加盟店','房仲：「要買房還是租房？最近碧華國中旁有新案喔」','#f2c230','#c8202a',[['看','看房',0,'帶你去看新大樓','svc'],['估','房屋估價',0,'','svc']],{kind:'none'});
+ // 218 號：新大樓施工中（藍色防塵網）
+ {const z1=-570,z2=-550;RSV(FW-24,FW,z1,z2);tower(FW-24,FW,z1,z2,14,2,false,[]);boxR(FW-24.4,FW+0.4,z1-0.4,z2+0.4,0,46,new THREE.MeshLambertMaterial({color:'#2a5ab8',transparent:true,opacity:0.55}),{cast:false});
+  for(let z=z1;z<z2;z+=3)addBox(FW+1.2,0,z+1.5,0.08,2.4,2.96,M('#e8e8e4'),{cast:false});}
+ // 226 號：大樓一樓診所
+ SHW(-600,-584,16,'wh_cl','家醫科診所','五華街 226 號','護理師：「掛號請給我健保卡」','#b8202a','#fff',[['看','看診',150,'回復全部體力','food'],['藥','領藥',0,'','svc']],{kind:'none'});
+ // 西側：五華街 282 號 家樂褔（紅白外牆、藍色招牌；4 樓是世屆健身）
+ {const z1=-718,z2=-688;RSV(FW-34,FW,z1,z2);tower(FW-34,FW,z1,z2,8,0,false,[[FW-14,FW,z1+2,z2-2]]);
+  SHOPW(-1,z1+2.2,z2-2.2,'wh_cf','家樂褔','蘆洲店 24h','店員：「歡迎光臨家樂褔！今天衛生紙買一送一」','#1f4fa8',{kind:'grocery',wall:'#f7f7f5',floor:'#e6e2da',goodsCols:['#1f4fa8','#d8202a','#ffffff','#f2b01e','#16a34a']},
+   [['米','白米 3kg',199,'收進背包','item'],['衛','衛生紙',259,'收進背包','item'],['水','礦泉水 6 入',99,'跑步加速 90 秒','run'],['熟','熟食便當',89,'回復體力','food']],SG('#ffffff','#1f4fa8','家樂褔','Carrefour 蘆洲店'));
+  for(const z of[z1+1,z2-1,(z1+z2)/2])addBox(FW+0.4,0,z,0.9,4.2,0.9,M('#d8202a'));
+  boxR(FW+0.02,FW+0.12,z1,z2,8,22,M('#f4f4f0'),{cast:false});for(const y of[12,20])boxR(FW+0.13,FW+0.2,z1,z2,y,0.8,M('#d8202a'),{cast:false});vplane(FW+0.25,17,(z1+z2)/2,10,7,TXE(256,180,(g,W,H)=>{const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#f6c2c8');gr.addColorStop(1,'#d8202a');g.fillStyle=gr;g.fillRect(0,0,W,H);SH_TXT(g,'週年慶',W/2,H*0.4,46,'#fff');SH_TXT(g,'全館 5 折起',W/2,H*0.72,28,'#fff');},0.3),Math.PI/2);
+  boxR(FW,FW+0.3,z1,z2,4.2,1.2,M('#d8202a'),{cast:false});
+  vplane(FW+0.45,4.8,(z1+z2)/2,11,1.4,TXE(512,72,(g,W,H)=>{g.fillStyle='#1f4fa8';g.fillRect(0,0,W,H);SH_TXT(g,'家樂褔',W*0.42,H/2,48,'#fff','900','sans-serif');g.fillStyle='#d8202a';g.fillRect(W*0.72,H*0.2,40,H*0.6);g.fillStyle='#fff';g.fillRect(W*0.72+40,H*0.2,40,H*0.6);},0.3),Math.PI/2);
+  for(let i=0;i<4;i++)idle(FW+1.8,z1+4+i*6,Math.PI/2,{style:pick(['short','long','pony','bun'])});}
  for(let i=0;i<8;i++)addPed([FE+1.6,-400,FE+1.6,ZMIN+20]);for(let i=0;i<8;i++)addPed([FW-1.6,-400,FW-1.6,ZMIN+20]);
  // 三和路沿街：先放真實店家（每間在 s 位置，寬 w），其餘照路網自動長
  const SHOPN=[];
@@ -6842,7 +6883,7 @@ for(const id of['ttStart','ttDesign','ttDay'])document.getElementById(id).disabl
  * Audio starts ONLY after a user click (browser autoplay policy).
  * No licensed tracks or external media files.
  */
-const GAME_META={version:'V84',updated:'2026/12/01',feature:'背景音樂 5 首（依時間天氣自動換，手機音樂 App 選歌）；照 OpenStreetMap 路網重做五華街到三和路（溪尾街、仁愛街、巷子、公園、三和國中、捷運站、三和路店家）；五華街往北延伸；傳送改成手機 Taxi App'};
+const GAME_META={version:'V85',updated:'2026/12/02',feature:'背景音樂 5 首（依時間天氣自動換，手機音樂 App 選歌）；照 OpenStreetMap 路網重做五華街到三和路（溪尾街、仁愛街、巷子、公園、三和國中、捷運站、三和路店家）；五華街往北延伸；傳送改成手機 Taxi App'};
 window.GAME_META=GAME_META;
 document.getElementById('ttBuildVersion').textContent=GAME_META.version;
 document.getElementById('ttBuildDate').textContent='更新日期｜'+GAME_META.updated;
