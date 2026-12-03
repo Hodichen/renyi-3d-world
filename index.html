@@ -6715,7 +6715,41 @@ function closeShop(){SHOP=null;const el=document.getElementById('shop');if(el)el
    const glass=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.6),new THREE.MeshLambertMaterial({color:'#9fc0d0',transparent:true,opacity:0.6}));glass.position.set(door.x+door.nx*0.02,1.3,door.z+door.nz*0.02);glass.rotation.y=door.ry;S.add(glass);
    const enter=ROOM('v81_'+nOK,name,sub,T[1],c1,T[0],T[2],back);addInteract(door.x-door.nx*0.6,door.z-door.nz*0.6,2.0,'進去 '+name,enter);nOK++;
    if(rnd()<0.5)idle(door.x-door.nx*1.6+door.ux*1.5,door.z-door.nz*1.6+door.uz*1.5,Math.atan2(door.nx,door.nz),{style:pick(['short','long','pony','bun'])});}
-  window.__V81_OK=nOK;}
+  window.__V81_OK=nOK;
+  /* ===== V87：溪尾街西口（接北65鄉道／分子尾街）：消防分隊、中油加油站（照使用者 12/2 影片 2025 年畫面）===== */
+  {const PLC=(tx,tz,w,dd,front)=>{const b=near('溪尾街',tx,tz);if(!b)return null;const s=b.q.s,r=b.q.r;const SBK=r.hw+r.sw+0.3;
+     for(const sd of[b.side,-b.side])for(const ds of[0,4,-4,8,-8,12,-12,16,-16,22,-22,28,-28,35,-35])for(const d of[dd,dd-2,dd-4]){const t=b.t+ds;if(t<w/2||t>s.L-w/2)continue;const q=at(s,t,sd,SBK+(d+front)/2);if(freeRect(q.x,q.z,w,d+front,q.ry)){reserveRect(q.x,q.z,w,d+front,q.ry,1);return{s,t,sd,SBK,d,q};}}return null;};
+   const MB=(w,h,dp,col,x,y,z,ry,par)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,dp),typeof col==='string'?new THREE.MeshLambertMaterial({color:col}):col);m.position.set(x,y,z);m.rotation.y=ry||0;(par||S).add(m);return m;};
+   const truck=(x,z,ry)=>{const g=new THREE.Group();MB(2.4,2.5,5.2,'#d8202a',0,1.75,-0.6,0,g);MB(2.4,2.2,1.9,'#d8202a',0,1.6,2.6,0,g);MB(2.3,0.9,0.05,'#2a3a4a',0,2.2,3.56,0,g);MB(2.42,0.25,7.2,'#f4f4f0',0,1.25,0.3,0,g);MB(0.5,0.25,5.6,'#c8ccd0',0.5,3.1,-0.6,0,g);MB(0.5,0.25,5.6,'#c8ccd0',-0.5,3.1,-0.6,0,g);MB(1.2,0.18,0.3,'#3a7bd5',0,2.82,3.2,0,g);
+     for(const[wx,wz]of[[1.15,2.3],[-1.15,2.3],[1.15,-1.6],[-1.15,-1.6],[1.15,-2.6],[-1.15,-2.6]]){const c=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,0.35,10),new THREE.MeshLambertMaterial({color:'#151515'}));c.rotation.z=Math.PI/2;c.position.set(wx,0.5,wz);g.add(c);}
+     g.position.set(x,0,z);g.rotation.y=ry;S.add(g);};
+   // 消防分隊：紅白四樓，一樓兩個車庫門打開，門口停兩台消防車
+   const F=PLC(-640,-276,16,13,7);
+   if(F){const{s,t,sd,SBK,d}=F;const B=at(s,t,sd,SBK+7+d/2);const signM=TXE(256,56,(g,W,H)=>{g.fillStyle='#ffffff';g.fillRect(0,0,W,H);g.fillStyle='#d8202a';g.fillRect(0,H-10,W,10);g.font=`900 30px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#d8202a';g.fillText('溪尾消防分隊',W/2,H*0.42);},0.7);
+    BLD(B.x,B.z,B.ry,16,d,4,{kind:'office',sign:signM});{const q=at(s,t,sd,SBK+6.95);MB(16.2,0.6,0.12,'#d8202a',q.x,4.75,q.z,q.ry);}
+    const fr=at(s,t,sd,SBK+7.05);for(const o of[-4,4]){const q=at(s,t+o,sd,SBK+7.06);const dm=new THREE.Mesh(new THREE.PlaneGeometry(5.2,4.2),new THREE.MeshLambertMaterial({color:'#1a1a1c'}));dm.position.set(q.x-q.nx*0.02,2.1,q.z-q.nz*0.02);dm.rotation.y=q.ry;S.add(dm);
+      const tq=at(s,t+o,sd,SBK+3.6);truck(tq.x,tq.z,Math.atan2(-tq.nx,-tq.nz));}
+    for(const o of[-7.6,0,7.6]){const q=at(s,t+o,sd,SBK+7.3);MB(0.8,4.6,0.8,'#d8202a',q.x,2.3,q.z,q.ry);}
+    const door=at(s,t+7,sd,SBK+7);const back={x:door.x-door.nx*1.4,z:door.z-door.nz*1.4,rot:Math.atan2(-door.nx,-door.nz),rd:'溪尾街'};
+    const enter=ROOM('v87_fire','溪尾消防分隊','消防局・救護','消防員：「這裡是溪尾分隊！要量血壓還是借廁所？」','#d8202a','none',[['水','開水',0,'回復體力','food'],['救','急救包',0,'回復全部體力','food'],['壓','量血壓',0,'血壓正常','svc']],back);
+    addInteract(door.x-door.nx*0.8,door.z-door.nz*0.8,2.2,'進去 溪尾消防分隊',enter);
+    idle(door.x-door.nx*2,door.z-door.nz*2,Math.atan2(door.nx,door.nz),{style:'short'});window.__V87F=[B.x,B.z,fr.nx,fr.nz];}
+   // 中油加油站：白色雨棚（藍紅線）、兩排加油機、後面小便利店
+   const G=PLC(-650,-322,22,6,12);
+   if(G){const{s,t,sd,SBK,d}=G;const ry=at(s,t,sd,1).ry;const C=at(s,t,sd,SBK+6);
+    MB(18,0.9,10,'#f6f6f4',C.x,5.6,C.z,ry);const band=at(s,t,sd,SBK+0.95);MB(18.05,0.32,0.1,'#1f4fa8',band.x,5.75,band.z,ry);MB(18.05,0.14,0.11,'#d8202a',band.x,5.4,band.z,ry);
+    for(const[a,b]of[[-6,SBK+3],[6,SBK+3],[-6,SBK+9],[6,SBK+9]]){const q=at(s,t+a,sd,b);MB(0.5,5.2,0.5,'#e8e8e4',q.x,2.6,q.z,ry);}
+    for(const a of[-4,4]){const q=at(s,t+a,sd,SBK+6);MB(1.2,0.25,5,'#c8ccd0',q.x,0.12,q.z,ry);for(const b of[-1.4,1.4]){const k=at(s,t+a,sd,SBK+6+b);MB(0.8,1.9,0.55,'#1f4fa8',k.x,1.2,k.z,ry);MB(0.82,0.5,0.57,'#f6f6f4',k.x,1.9,k.z,ry);}}
+    const H=at(s,t,sd,SBK+12+d/2);MB(12,3.6,d,'#f2f2ee',H.x,1.8,H.z,ry);
+    const shopSign=TXE(256,48,(g,W,H2)=>{g.fillStyle='#1f4fa8';g.fillRect(0,0,W,H2);g.fillStyle='#d8202a';g.fillRect(0,H2-8,W,8);g.font=`900 28px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText('台灣中由 溪尾站',W/2,H2*0.42);},0.6);
+    const hs=at(s,t,sd,SBK+11.95);const sp=new THREE.Mesh(new THREE.PlaneGeometry(9,1.2),shopSign);sp.position.set(hs.x,3.1,hs.z);sp.rotation.y=ry;S.add(sp);
+    const pole=at(s,t-10,sd,SBK+0.8);MB(0.35,7,0.35,'#c8ccd0',pole.x,3.5,pole.z,ry);const pm=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.2),TXE(128,112,(g,W,H2)=>{g.fillStyle='#ffffff';g.fillRect(0,0,W,H2);g.fillStyle='#1f4fa8';g.fillRect(0,0,W,34);g.fillStyle='#d8202a';g.beginPath();g.arc(W/2,72,26,0,7);g.fill();g.font=`900 22px ${FONT}`;g.textAlign='center';g.fillStyle='#fff';g.fillText('中由',W/2,25);g.fillText('95',W/2,80);},0.6));pm.position.set(pole.x-pole.nx*0.2,7.2,pole.z-pole.nz*0.2);pm.rotation.y=ry;S.add(pm);
+    const door=at(s,t+3,sd,SBK+12);const back={x:door.x-door.nx*1.4,z:door.z-door.nz*1.4,rot:Math.atan2(-door.nx,-door.nz),rd:'溪尾街'};
+    const gl=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.6),new THREE.MeshLambertMaterial({color:'#9fc0d0',transparent:true,opacity:0.6}));gl.position.set(door.x-door.nx*0.03,1.3,door.z-door.nz*0.03);gl.rotation.y=ry;S.add(gl);
+    const enter=ROOM('v87_gas','台灣中由 溪尾站','加油・洗車・便利','店員：「加什麼油？95 加滿嗎？」','#1f4fa8','conv',[['油','95 無鉛加滿',0,'機車加滿油','svc'],['洗','洗車',150,'車子亮晶晶','svc'],['水','礦泉水',20,'跑步加速 90 秒','run'],['咖','咖啡',45,'回復體力','food']],back);
+    addInteract(door.x-door.nx*0.8,door.z-door.nz*0.8,2.2,'進去 台灣中由 溪尾站',enter);
+    idle(C.x,C.z,ry+Math.PI,{style:'pony'});window.__V87G=1;}
+  }}
  // 捷運出口留空地
  for(const k of[1,2]){const e=EXP[k];reserveRect(e.x,e.z,9,6,e.ry,3);}
  // ---- 全部的路：兩側沿街建築（第一排＋後面一排）----
@@ -6885,7 +6919,7 @@ for(const id of['ttStart','ttDesign','ttDay'])document.getElementById(id).disabl
  * Audio starts ONLY after a user click (browser autoplay policy).
  * No licensed tracks or external media files.
  */
-const GAME_META={version:'V86',updated:'2026/12/02',feature:'背景音樂 5 首（依時間天氣自動換，手機音樂 App 選歌）；照 OpenStreetMap 路網重做五華街到三和路（溪尾街、仁愛街、巷子、公園、三和國中、捷運站、三和路店家）；五華街往北延伸；傳送改成手機 Taxi App'};
+const GAME_META={version:'V87',updated:'2026/12/03',feature:'背景音樂 5 首（依時間天氣自動換，手機音樂 App 選歌）；照 OpenStreetMap 路網重做五華街到三和路（溪尾街、仁愛街、巷子、公園、三和國中、捷運站、三和路店家）；五華街往北延伸；傳送改成手機 Taxi App'};
 window.GAME_META=GAME_META;
 document.getElementById('ttBuildVersion').textContent=GAME_META.version;
 document.getElementById('ttBuildDate').textContent='更新日期｜'+GAME_META.updated;
