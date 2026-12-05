@@ -156,6 +156,7 @@
  const KCF={food:{kind:'food',wall:'#fbf6ec',floor:'#d8c4a4',tables:[[1.4,2.2],[1.4,4.4],[3.6,2.2],[3.6,4.4]],counterU:[5.4,7.4],counterD:6.0,counter:'#f4efe4',counterTop:'#c9a46a'},conv:{kind:'grocery',wall:'#f7f7f5',floor:'#e9e9e6'},grocery:{kind:'grocery',wall:'#f7f7f5',floor:'#e9e9e6'},pharm:{kind:'grocery',wall:'#f8fbfb',floor:'#e4ecec'},tea:{kind:'none',wall:'#fbf6ec',floor:'#d8c4a4'},cafe:{kind:'food',wall:'#f6efe4',floor:'#c8b090',tables:[[1.4,2.2],[1.4,4.4],[3.6,2.2]],counterU:[5.2,7.4],counterD:6.0},bank:{kind:'none',wall:'#f4f6f8',floor:'#d8dce0'},office:{kind:'none',wall:'#f2efe8',floor:'#c8bca8'},hotel:{kind:'none',wall:'#efe8dc',floor:'#b8a888'},shop:{kind:'grocery',wall:'#fbf6f8',floor:'#ddd6d0'}};
  const SS=window.SHOP_STYLE,EI=window.EXTRA_ITEMS;let IXn=0;const IX0=900,IZ0=200;
  const ROOM=(key,name,sub,hello,c1,kind,items,back)=>{const x1=IX0+(IXn%6)*16,z1=IZ0+Math.floor(IXn/6)*16;IXn++;const x2=x1+11,z2=z1+9;
+ window.__ROOM=ROOM;/*V89：給其他區域模組也能做可進去的店*/
   SS[key]={cf:Object.assign({kind:'none',wall:'#f6f4ee',floor:'#d9d2c4',counterU:[0.6,2.4],counterD:2.2,counter:c1,counterTop:'#e8e4dc'},KCF[kind]||{}),deco:{band:c1}};EI[key]=items;
   SHOPIN({x1,x2,z1,z2,face:'pz',door:[4.5,6.5],th:{key,name,hello,sub,c1},uni:c1,verb:'服務',outer:M('#c9c4b8'),kind:(KCF[kind]||{}).kind,sign:(g,W,H)=>{g.fillStyle=c1;g.fillRect(0,0,W,H);}});
   addCol(x1-1,z2+0.6,x2+1,z2+1.6);flat((x1+x2)/2,z2+8,30,14,M('#6a6e74'),0.01);
@@ -184,7 +185,41 @@
   const ox=cx+fu*(front+0.7),oz=cz+fv*(front+0.7);addInteract(ox,oz,1.6,'進去 '+t,()=>{Object.assign(g.bk,{x:cx+fu*(front+1.6),z:cz+fv*(front+1.6),rot:Math.atan2(fu,fv)});g.enter();});};
  // ---- 建築工具：斜的透天／大樓（含騎樓、招牌、鐵窗、冷氣、水塔）----
  let NB=0;
- const BLD=(cx,cz,ry,w,d,floors,o={})=>{const fu=Math.sin(ry),fv=Math.cos(ry);/* 正面朝 (fu,fv) */const gH=3.4,H=Math.max(0,(floors-1)*3.2);
+ /* ===== V89：半寫實 PBR 建築（試做）=====
+   低多邊形＋程式畫的 PBR 貼圖：二丁掛磁磚／洗石外牆（Normal＋Roughness）、鋁窗框、反光玻璃、鐵窗、遮雨棚、冷氣、
+   騎樓（水泥柱、紅磚地）、鐵捲門、女兒牆、不鏽鋼水塔、樓梯間、接地陰影。材質全城共用。網址加 ?pbr=0 可關掉比較。 */
+ const PBR_ON=!/[?&]pbr=0/.test(location.search);let PBR_I=0;const PBR_PILOT=new Set(['好昧北平烤鴨','十分有形','青虹文理美語']);/*試做：溪尾街北側五華街口三棟*/
+ const PBLD=(cx,cz,ry,w,d,floors,o)=>{const P=PBRMAT();if(!P)return null;const fu=Math.sin(ry),fv=Math.cos(ry),cr=Math.cos(ry),sr=Math.sin(ry);const gH=3.4,FH=3.2,H=Math.max(0,(floors-1)*FH),arc=3;
+  const at=(a,f)=>({x:cx+cr*a+fu*f,z:cz-sr*a+fv*f});const B=(a,f,y,bw,bh,bd,mat,op={})=>{const q=at(a,f);return addBox(q.x,y,q.z,bw,bh,bd,mat,Object.assign({ry},op));};
+  const T=P.tile[(o.var!==undefined?o.var:PBR_I++)%3];const C=P.conc;const gm=o.gm||groundMat(o.kind||'shop');
+  // 一樓（騎樓後面的店）＋上面樓層
+  B(0,-arc/2,0,w,gH,d-arc,[C,C,C,C,gm,C],{tu:2,tv:2,block:1});
+  if(H>0)B(0,0,gH,w,H,d,[T,T,C,T,T,T],{tu:2,tv:2,block:1});
+  // 騎樓：柱子、紅磚地、樑
+  const n=Math.max(2,Math.round(w/4));for(let i=0;i<=n;i++){const a=-w/2+0.3+i*(w-0.6)/n;B(a,d/2-0.3,0,0.5,gH,0.5,C,{tu:1,tv:1,block:1});}
+  B(0,d/2-arc/2,0,w,0.1,arc,P.floorTile,{tu:2,tv:2,cast:false});B(0,d/2-0.25,gH-0.45,w,0.45,0.5,C,{tu:2,tv:1});
+  // 鐵捲門（收在店門上方）
+  B(0,d/2-arc+0.12,gH-1.1,w-0.8,0.65,0.2,P.corrGrey,{tu:2,tv:1,cast:false});
+  // 每層窗戶：鋁框＋玻璃（部分夜間亮燈）＋鐵窗／遮雨棚／冷氣
+  const fl=floors-1,nw=Math.max(1,Math.floor((w-0.8)/2.6)),ww=1.6,wh=1.45;
+  for(let k=0;k<fl;k++){const y0=gH+k*FH+0.95;for(let j=0;j<nw;j++){const a=-w/2+(j+0.5)*w/nw;const lit=rnd()<0.3;
+    B(a,d/2+0.02,y0,ww,wh,0.04,lit?P.glassLit:P.glass,{cast:false});
+    B(a,d/2+0.06,y0-0.06,ww+0.16,0.08,0.12,P.alu,{cast:false});B(a,d/2+0.06,y0+wh,ww+0.16,0.08,0.12,P.alu,{cast:false});for(const s of[-1,1])B(a+s*(ww/2+0.04),d/2+0.06,y0,0.08,wh,0.12,P.alu,{cast:false});
+    B(a,d/2+0.08,y0-0.2,ww+0.4,0.12,0.22,C,{tu:1,tv:1,cast:false});/*窗台*/
+    const r=rnd();if(r<0.5){/*鐵窗：前、左右、頂*/B(a,d/2+0.5,y0-0.1,ww+0.3,wh+0.25,0.02,P.cage,{cast:false});for(const s of[-1,1])B(a+s*(ww/2+0.15),d/2+0.27,y0-0.1,0.02,wh+0.25,0.46,P.cage,{cast:false});B(a,d/2+0.27,y0+wh+0.15,ww+0.34,0.05,0.5,P.corrGrey,{cast:false});}
+    else if(r<0.75){B(a,d/2+0.4,y0+wh+0.12,ww+0.5,0.04,0.8,rnd()<0.5?P.corrBlue:P.corrGrey,{rx:0.22,cast:false});}/*遮雨棚*/
+    if(rnd()<0.5){const s=j%2?1:-1;B(a+s*(ww/2+0.75),d/2+0.22,y0+0.1,0.82,0.56,0.36,P.acGrill,{cast:true});B(a+s*(ww/2+0.75),d/2+0.06,y0+0.05,0.8,0.04,0.42,P.alu,{cast:false});}}}
+  // 頂樓：女兒牆、樓梯間、不鏽鋼水塔
+  const top=gH+H;for(const[a,f,bw,bd]of[[0,d/2-0.1,w,0.2],[0,-d/2+0.1,w,0.2],[-w/2+0.1,0,0.2,d],[w/2-0.1,0,0.2,d]])B(a,f,top,bw,1.0,bd,C,{tu:2,tv:1});
+  B(w*0.18,-d*0.15,top,Math.min(3,w*0.4),2.6,Math.min(3.4,d*0.35),C,{tu:2,tv:2});
+  {const q=at(-w*0.22,-d*0.1);B(-w*0.22,-d*0.1,top,1.6,0.9,1.6,P.alu,{});const m=cyl(q.x,top+0.9,q.z,0.75,0.75,1.5,P.steel,14);m.castShadow=true;}
+  // 接地陰影（避免漂浮感）
+  {const q=at(0,0);const m=new THREE.Mesh(plg(w+2.2,d+2.2),P.contact);m.rotation.set(-Math.PI/2,0,ry);m.position.set(q.x,0.025,q.z);S.add(m);}
+  // 碰撞（與 BLD 相同）
+  const gc=at(0,-arc/2);OBB.push([gc.x,gc.z,fu,fv,(d-arc)/2,w/2]);for(const s of[-1,1]){const q=at(s*(w/2-0.25),d/2-0.3);OBB.push([q.x,q.z,fu,fv,0.25,0.25]);}
+  if(o.sign){const q=at(0,d/2+0.06);vplane(q.x,3.95,q.z,Math.min(w-0.6,7),0.9,o.sign,ry);}
+  NB++;return top;};
+ const BLD=(cx,cz,ry,w,d,floors,o={})=>{if(o.pbr&&PBR_ON){const t=PBLD(cx,cz,ry,w,d,floors,o);if(t!==null)return t;}const fu=Math.sin(ry),fv=Math.cos(ry);/* 正面朝 (fu,fv) */const gH=3.4,H=Math.max(0,(floors-1)*3.2);
   const fac=o.fac||pick(APT_FAC);const kind=o.kind||pick(GROUND_KINDS);const gm=o.gm||groundMat(kind);const seed=rnd()*100;
   const arc=o.arcade?3:0;/* 騎樓深 3m */
   const gc={x:cx-fu*arc/2,z:cz-fv*arc/2};
@@ -299,11 +334,11 @@
    const[c1,fg]=c0?[c0,f0]:pick(PAL[k]||PAL.food);const T=TPL[k]||TPL.food;
    reserveRect(p.x,p.z,w,dep,p.ry,2);
    const signM=TXE(256,56,(g,W,H)=>{g.fillStyle=c1;g.fillRect(0,0,W,H);g.font=`900 ${Math.min(34,(W*0.9)/Math.max(3,name.length))}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=fg;g.fillText(name,W/2,H*0.42);g.font=`700 12px ${FONT}`;g.fillText(sub,W/2,H*0.84);if(name.startsWith('7-TEN')){[['#f39800',0],['#00a040',3],['#e60012',6]].forEach(([c,o])=>{g.fillStyle=c;g.fillRect(0,H-9+o,W,3);});}},0.7);
-   const flr=k==='super'?5:rd==='仁愛街'?pick([4,5,5,6]):pick([3,4,4,4,5]);BLD(p.x,p.z,p.ry,w,dep,flr,{arcade:1,kind:'shop',sign:signM});
-   {/* 街景：直立招牌貼牆、冷氣機、鐵窗 */const hs=Math.min(4.6,(flr-1)*3.2-0.6);if(hs>1.5){const vM=TXE(64,256,(g,W,H)=>{g.fillStyle=c1;g.fillRect(0,0,W,H);g.strokeStyle=fg;g.lineWidth=4;g.strokeRect(3,3,W-6,H-6);const ch=[...name.replace(/[ •\-]/g,'')].slice(0,6);const fs=Math.min(46,(H-16)/ch.length);g.font=`900 ${fs}px ${FONT}`;g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';ch.forEach((c,i)=>g.fillText(c,W/2,8+fs*(i+0.5)));},0.7);
+   const flr=k==='super'?5:rd==='仁愛街'?pick([4,5,5,6]):pick([3,4,4,4,5]);const pbr=PBR_PILOT.has(name);BLD(p.x,p.z,p.ry,w,dep,pbr?Math.max(4,flr):flr,{arcade:1,kind:'shop',sign:signM,pbr});
+   {/* 街景：直立招牌貼牆、冷氣機、鐵窗（PBR 試做的三棟自己有冷氣和鐵窗）*/const hs=Math.min(4.6,(flr-1)*3.2-0.6);if(hs>1.5){const vM=TXE(64,256,(g,W,H)=>{g.fillStyle=c1;g.fillRect(0,0,W,H);g.strokeStyle=fg;g.lineWidth=4;g.strokeRect(3,3,W-6,H-6);const ch=[...name.replace(/[ •\-]/g,'')].slice(0,6);const fs=Math.min(46,(H-16)/ch.length);g.font=`900 ${fs}px ${FONT}`;g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';ch.forEach((c,i)=>g.fillText(c,W/2,8+fs*(i+0.5)));},0.7);
     const vs=at(s,tt+(w/2-0.5)*(rnd()<0.5?1:-1),side,SBK-0.45);const vm=new THREE.Mesh(new THREE.BoxGeometry(0.16,hs,0.9),vM);vm.position.set(vs.x,3.5+hs/2,vs.z);vm.rotation.y=p.ry;S.add(vm);}
-    const nA=1+(rnd()*2|0);for(let i=0;i<nA;i++){const f=1+(rnd()*(flr-1)|0);const q=at(s,tt+(rnd()-0.5)*(w-2),side,SBK-0.2);const ac=new THREE.Mesh(window.__ACG||(window.__ACG=new THREE.BoxGeometry(0.85,0.6,0.35)),window.__ACM||(window.__ACM=new THREE.MeshLambertMaterial({color:'#e4e2dc'})));ac.position.set(q.x,3.4+(f-1)*3.2+0.6,q.z);ac.rotation.y=p.ry;S.add(ac);}
-    if(rnd()<0.6){const f=2+(rnd()*(flr-1)|0);if(f<=flr){const q=at(s,tt,side,SBK-0.25);const cg=new THREE.Mesh(window.__CGG||(window.__CGG=new THREE.BoxGeometry(2.6,1.6,0.5)),window.__CGM||(window.__CGM=new THREE.MeshLambertMaterial({color:'#5a5e60',wireframe:true})));cg.position.set(q.x,3.4+(f-2)*3.2+1.6,q.z);cg.rotation.y=p.ry;S.add(cg);}}}
+    const nA=pbr?0:1+(rnd()*2|0);for(let i=0;i<nA;i++){const f=1+(rnd()*(flr-1)|0);const q=at(s,tt+(rnd()-0.5)*(w-2),side,SBK-0.2);const ac=new THREE.Mesh(window.__ACG||(window.__ACG=new THREE.BoxGeometry(0.85,0.6,0.35)),window.__ACM||(window.__ACM=new THREE.MeshLambertMaterial({color:'#e4e2dc'})));ac.position.set(q.x,3.4+(f-1)*3.2+0.6,q.z);ac.rotation.y=p.ry;S.add(ac);}
+    if(!pbr&&rnd()<0.6){const f=2+(rnd()*(flr-1)|0);if(f<=flr){const q=at(s,tt,side,SBK-0.25);const cg=new THREE.Mesh(window.__CGG||(window.__CGG=new THREE.BoxGeometry(2.6,1.6,0.5)),window.__CGM||(window.__CGM=new THREE.MeshLambertMaterial({color:'#5a5e60',wireframe:true})));cg.position.set(q.x,3.4+(f-2)*3.2+1.6,q.z);cg.rotation.y=p.ry;S.add(cg);}}}
    const door=at(s,tt,side,SBK+3.6);const back={x:door.x-door.nx*1.2,z:door.z-door.nz*1.2,rot:Math.atan2(-door.nx,-door.nz),rd};
    const glass=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.6),new THREE.MeshLambertMaterial({color:'#9fc0d0',transparent:true,opacity:0.6}));glass.position.set(door.x+door.nx*0.02,1.3,door.z+door.nz*0.02);glass.rotation.y=door.ry;S.add(glass);
    const enter=ROOM('v81_'+nOK,name,sub,T[1],c1,T[0],T[2],back);addInteract(door.x-door.nx*0.6,door.z-door.nz*0.6,2.0,'進去 '+name,enter);nOK++;
@@ -495,14 +530,4 @@
  // 進安街多幾個在店門口的人
  idle(XE-1.6,-104,-Math.PI/2,{style:'pony'});idle(XE-1.8,-70,-Math.PI/2,{});idle(XF+1.8,-66,Math.PI/2,{style:'long'});idle(XF+1.6,-57,Math.PI/2,{});idle(XE-1.6,36,-Math.PI/2,{});idle(XF+1.6,143,Math.PI/2,{style:'bun'});
 });
-
-(window.__LATE||[]).forEach(f=>f());liftSchool();mergeStatic(S);buildLightFX();setupComposer();applyPreset();drawMapBg();
-// V58: 先把所有貼圖和 shader 送進顯示卡（分批，不卡畫面），走進店裡時就不會因為第一次看到新貼圖而卡一下
-{const TX=new Set();scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms)for(const k of['map','emissiveMap','normalMap','roughnessMap','alphaMap','aoMap'])if(m[k]&&m[k].isTexture)TX.add(m[k]);});
- const list=[...TX];let i=0;const step=()=>{const t0=performance.now();while(i<list.length&&performance.now()-t0<8){try{renderer.initTexture(list[i]);}catch(_){}i++;}if(i<list.length)setTimeout(step,16);};setTimeout(step,200);
- setTimeout(()=>{try{renderer.compile(scene,camera);}catch(_){}},600);}
-// Real cars only: expand nearby GLB display without burdening tablets.
-CARRIG.max=isTouch?16:27;CARRIG.range=isTouch?62:92;
-v53VehicleGrounding();v52LoadBikeModels();
-PL.pos.y=groundY(PL.pos.x,PL.pos.z);camYaw=PL.rot+Math.PI;camPos.set(PL.pos.x,PL.pos.y+4,PL.pos.z+7);
 

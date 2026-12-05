@@ -7,7 +7,7 @@ function v50Clock(){
  const now=new Date();
  if(V50_REAL.auto){
   const hour=Number(v50HourTW.format(now));
-  const tod=hour>=18||hour<5?'night':hour>=16?'dusk':'day';
+  const tod=hour>=18||hour<5?'night':hour>=16?'dusk':hour<7?'dawn':'day';
   if(ST.tod!==tod){ST.tod=tod;applyPreset();}
  }
  v50WeatherHUD.textContent='📍 三重 '+v50TimeTW.format(now)+'｜'+V50_REAL.weather+(V50_REAL.auto?'（即時）':'（手動場景）');

@@ -18,6 +18,7 @@ css/phone.css         手機介面（App、天氣、音樂、設定）
 js/01-engine.js       遊戲主程式：renderer、畫質設定 QUALITY、場景、太陽、天空、貼圖失敗備援
 js/02-textures.js     貼圖與材質管理：tex()（畫布貼圖＋內容相同自動共用）、材質
 js/03-building-tools.js  建築管理：addBox（同尺寸共用 Geometry）、boxR、flat、vplane、tower、hollowBox…
+js/03b-pbr-materials.js  貼圖與材質管理：半寫實 PBR 建築材質 PBRMAT()（磁磚／磚／洗石／水泥／浪板／鐵窗／玻璃／不鏽鋼），程式畫的，不會載入失敗
 js/04-map-roads.js    地圖管理：道路配置、街區座標常數
 js/05-buildings-core.js  建築管理：仁義街兩側、集賢路、進安公園、五華國小、新北高中
 js/06-chunk-loader.js 動態資源載入：mergeStatic（合併靜態網格）、Chunk Loading、LOD、NPC／車輛距離剔除
@@ -33,7 +34,8 @@ js/15-main-loop.js    主迴圈 loop()
 js/16-district-school.js  建築管理：學校周邊、可進入的店（SHOPIN、商店系統）
 js/17-district-wuhua.js   建築管理：五華街
 js/18-district-renyi.js   建築管理：仁義街、通華街、進安街、自強路
-js/19-district-osm.js     地圖＋建築：OSM 路網西側（三和路、溪尾街、仁愛街、五華街北段、捷運）及真實店家清單 NSH
+js/19-district-osm.js     地圖＋建築：OSM 路網西側（三和路、溪尾街、仁愛街、五華街北段、捷運）、真實店家清單 NSH、BLD／PBLD（PBR 建築）、ROOM（店內）
+js/19b-district-tonghua.js 建築管理：通華街南側店面
 js/20-performance.js  效能管理：畫質套用、自動調整、效能監控面板、「畫質」按鈕
 js/21-boot.js         啟動、GAME_META 版本資訊
 js/22-phone-ui.js     手機介面、標題畫面
@@ -47,7 +49,7 @@ tools/split_monolith.js  V88 把單一 index.html 拆成模組用的工具（保
 
 1. `01`～`05`：建立 renderer、場景，蓋出主要街區（數萬個小物件）。
 2. `16`～`19`：各區域的建築和店家；有些區塊放進 `window.__LATE` 晚一點執行。
-3. 啟動段（在 `19-district-osm.js` 裡）會依序執行：`__LATE` 的工作 → `liftSchool()` → **`mergeStatic(S)`** → 光源特效 → 後製 → `applyPreset()`。
+3. 啟動段（在 `21-boot.js` 開頭）會依序執行：`__LATE` 的工作 → `liftSchool()` → **`mergeStatic(S)`** → 光源特效 → 後製 → `applyPreset()`。
 4. `mergeStatic` 把場景 `S` 裡的靜態物件依「128m 街區 × 材質」合併：
    - 沒有貼圖的單色材質改成頂點顏色，同一街區共用一個材質。
    - 用兩趟、固定大小的 `Float32Array` 合併，處理完的原始物件立刻放掉。
@@ -78,6 +80,14 @@ tools/split_monolith.js  V88 把單一 index.html 拆成模組用的工具（保
 - 選擇存在 `localStorage`（`sc_quality`、`sc_perf`）。
 - 貼圖解析度是載入時決定的，改等級後要重新載入才會套用。
 - 效能面板顯示 FPS、Draw Calls、三角形、貼圖數、模型數、已載入街區數。
+
+## 半寫實建築（PBR，V89 試做）
+
+- `PBLD(cx,cz,ry,w,d,floors,o)`（在 19-district-osm.js）和 `BLD` 用法相同；`BLD` 收到 `o.pbr=true` 就改用 PBR 版。
+  - 目前只套用在 `PBR_PILOT` 名單（溪尾街三棟）；確認後把名單換成「全部」即可推到整張地圖。
+- 材質由 `PBRMAT()` 一次建立、全城共用。平板貼圖 512、電腦 1024，低畫質再減半。
+  - AO 烘進 Base Color，建築底部另加接地陰影片。
+- 網址加 `?pbr=0` 就會用舊外觀，方便比較。
 
 ## 穩定性重點（不要改壞）
 

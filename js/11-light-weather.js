@@ -38,6 +38,7 @@ const PLIGHTS=[];for(let i=0;i<6;i++){const l=new THREE.PointLight(0xffd8a0,0,20
 // =====================================================================
 const PRESETS={
  day:{top:'#5b95d4',bot:'#d6e2ea',glow:'#000000',fog:'#cfdbe4',fogN:90,fogF:380,hs:'#e6efff',hg:'#8f877a',hemi:0.62,sun:'#fff1da',sunI:0.85,dir:[-70,120,60],night:0,lit:2,bloom:[0.18,0.35,0.9],lift:[0,0,0],gain:[1.02,1.0,0.98],gamma:1.0,sat:1.06,expo:1.0},
+ dawn:{top:'#6f8fc0',bot:'#f2c7a6',glow:'#3a2010',fog:'#d8c2b4',fogN:70,fogF:340,hs:'#ffd9be',hg:'#6a6058',hemi:0.55,sun:'#ffc9a0',sunI:0.7,dir:[110,28,-30],night:0.25,lit:1.2,bloom:[0.3,0.4,0.8],lift:[0.01,0.0,0.01],gain:[1.05,0.99,0.94],gamma:1.0,sat:1.05,expo:1.0},/*V89：日出（色溫偏暖、太陽低、從東邊）*/
  dusk:{top:'#33466e',bot:'#e79a6b',glow:'#5a2a10',fog:'#a87b6c',fogN:50,fogF:300,hs:'#ffc6a0',hg:'#4f4040',hemi:0.5,sun:'#ffad72',sunI:0.72,dir:[-130,30,20],night:0.6,lit:0.62,bloom:[0.7,0.5,0.62],lift:[0.02,0.0,0.03],gain:[1.06,0.97,0.9],gamma:1.0,sat:1.1,expo:1.0},
  night:{top:'#141028',bot:'#4a3048',glow:'#6a3828',fog:'#2a2030',fogN:40,fogF:300,hs:'#7276a6',hg:'#2a2018',hemi:0.5,sun:'#a8b4e0',sunI:0.2,dir:[50,120,-40],night:1,lit:0.48,bloom:[1.05,0.6,0.5],lift:[0.0,0.012,0.03],gain:[1.1,0.99,0.88],gamma:1.0,sat:1.15,expo:1.15}};
 const ST={tod:'day',rain:false,bloom:false,film:false,sound:false,night:1};/*V71：不要光暈和底片*/
