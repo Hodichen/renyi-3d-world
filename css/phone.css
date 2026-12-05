@@ -1,0 +1,45 @@
+
+/* V78：上方的天氣／時間／聲音列和「操作」按鈕收進手機（天氣、音樂、設定 App） */
+#fx,#helpBtn{display:none!important}
+#phBtn{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;width:52px;height:52px;border-radius:14px;border:2px solid #fff;background:linear-gradient(160deg,#2b2f3a,#11131a);color:#fff;font-size:26px;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
+body.isTouch #phBtn{right:calc(190px + env(safe-area-inset-right,0px));bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+body.titleOn #phBtn,body.titleOn #phone{display:none!important}
+#phone{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:31;width:min(300px,78vw);height:min(560px,74vh);border-radius:34px;background:#0d0f14;border:3px solid #3a3e48;box-shadow:0 18px 50px rgba(0,0,0,.5);padding:12px;display:none;flex-direction:column;font-family:system-ui,'PingFang TC','Noto Sans TC',sans-serif}
+body.isTouch #phone{right:calc(14px + env(safe-area-inset-right,0px))}
+#phone.on{display:flex}
+#phScr{flex:1;border-radius:24px;overflow:hidden;position:relative;background:linear-gradient(170deg,#7fb8e8,#c9a8e0 60%,#f2c6b0);color:#1d1d1f;display:flex;flex-direction:column}
+#phBar{display:flex;justify-content:space-between;padding:8px 16px 4px;font-size:12px;font-weight:700}
+#phHome{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;padding:14px 12px}
+.phApp{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);cursor:pointer;background:none;border:0}
+.phApp i{width:50px;height:50px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:26px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+#phView{position:absolute;inset:0;background:#f4f4f6;display:none;flex-direction:column}
+#phView.on{display:flex}
+#phHead{display:flex;align-items:center;gap:8px;padding:12px;background:#fff;border-bottom:1px solid #ddd;font-weight:800}
+#phHead button{border:0;background:#eee;border-radius:10px;padding:4px 10px;font-size:13px;cursor:pointer}
+#phBody{flex:1;overflow:auto;padding:12px;font-size:14px;line-height:1.5}
+#phBody .row{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;border-radius:12px;border:0;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);font-size:14px;cursor:pointer;color:#1d1d1f}
+#phBody .msg{background:#fff;border-radius:14px;padding:8px 12px;margin:0 0 8px;max-width:85%}
+#phBody .msg b{display:block;font-size:12px;color:#5a5a66}
+#phBody canvas,#phBody img{width:100%;border-radius:12px}
+.phCalc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.phCalc button{padding:14px 0;border-radius:12px;border:0;background:#fff;font-size:18px;font-weight:700}
+.txHead{text-align:center;margin-bottom:10px}.txHead b{display:block;font-size:17px}.txHead small{color:#666}
+.txCar{width:120px;margin:0 auto 4px;animation:txBob .5s ease-in-out infinite alternate}.txCar svg{width:100%}
+.w{transform-box:fill-box;transform-origin:center;animation:txSpin .4s linear infinite}
+@keyframes txSpin{to{transform:rotate(360deg)}}@keyframes txBob{to{transform:translateY(-2px)}}
+#taxiFx{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;transition:opacity .8s;background:linear-gradient(#1b2330,#0d1118 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,'PingFang TC','Noto Sans TC',sans-serif;color:#fff;overflow:hidden}
+#taxiFx.on{opacity:1}
+#taxiFx .city{position:absolute;left:0;right:0;bottom:34%;height:130px;background:repeating-linear-gradient(90deg,#2a3344 0 46px,transparent 46px 60px,#323d52 60px 88px,transparent 88px 104px);opacity:.9;animation:txCity 2.2s linear infinite}
+#taxiFx .city::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 14px,rgba(255,214,120,.55) 14px 18px,transparent 18px 26px);mask:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 16px);-webkit-mask:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 16px)}
+#taxiFx .road{position:absolute;left:0;right:0;bottom:22%;height:12%;background:#3a3d42;border-top:3px solid #888}
+#taxiFx .road::after{content:'';position:absolute;left:0;right:0;top:45%;height:6px;background:repeating-linear-gradient(90deg,#f2f2f2 0 50px,transparent 50px 100px);animation:txDash .35s linear infinite}
+#taxiFx .car{position:absolute;bottom:calc(22% + 4%);left:50%;width:min(300px,60vw);transform:translateX(-50%);animation:txBob .25s ease-in-out infinite alternate}
+#taxiFx .car svg{width:100%}
+#taxiFx .lbl{position:absolute;top:22%;text-align:center;text-shadow:0 2px 8px #000}
+#taxiFx .lbl b{display:block;font-size:clamp(22px,4vw,36px);letter-spacing:.08em}#taxiFx .lbl small{opacity:.8;font-size:14px}
+@keyframes txDash{to{background-position:-100px 0}}@keyframes txCity{to{background-position:-208px 0}}
+#bgmNow{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-80px);z-index:40;background:rgba(20,20,24,.82);color:#fff;padding:8px 16px;border-radius:20px;font:14px system-ui,'PingFang TC','Noto Sans TC',sans-serif;transition:transform .5s;pointer-events:none;white-space:nowrap}
+#bgmNow.on{transform:translate(-50%,0)}#bgmNow small{opacity:.7;margin-left:6px}
+.bgmHead{text-align:center;margin-bottom:8px}.bgmHead b{display:block;font-size:17px}.bgmHead small{color:#666}
+.bgmDisc{width:64px;height:64px;margin:0 auto 6px;border-radius:50%;background:radial-gradient(circle,#ff375f 0 18%,#222 19% 100%);display:flex;align-items:center;justify-content:center;font-size:0}.bgmDisc.spin{animation:txSpin 3s linear infinite}
+.bgmCtl{display:flex;gap:6px;margin:0 0 10px}.bgmCtl button{flex:1;border:0;border-radius:10px;padding:9px 4px;background:#f0f0f3;font-size:14px}
+#phHomeBar{height:5px;width:110px;border-radius:3px;background:#fff;margin:8px auto 2px;opacity:.8}

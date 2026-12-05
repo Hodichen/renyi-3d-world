@@ -1,43 +1,16 @@
-# 三重漫遊 交接說明（V62｜2026/11/26）
+# 三重漫遊（renyi-3d-world）
 
-一個 3D 開放世界遊戲（GTA 風格），用 Three.js r128 寫成，整個遊戲在 index.html 一個檔案裡（目前約 4600 行）。
-地點：新北市三重 仁義街 → 五華國小，照真實街景 1:1 重現。
+GTA 風格的 3D 開放世界遊戲（Three.js r128），新北市三重仁義街、五華街、溪尾街、仁愛街一帶，照 Google 街景／OpenStreetMap 重現。
 
-## 檔案
-- index.html：遊戲本體
-- people/（people.zip）：寫實人物模型（meshopt GLB 轉成 base64 的 .b64.txt）＋動作 motions.json、motions2.json
-- cars/real/（cars.zip）：6 款真車模型
-- people/ 和 cars/ 要放在 index.html 旁邊。要用網頁伺服器開（GitHub Pages 或 `python -m http.server`），直接點兩下開會讀不到模型。
+- 線上玩：https://hodichen.github.io/renyi-3d-world/
+- 本機：`python3 -m http.server 8000` 後開 http://localhost:8000/
+- **V88 起改成模組化**：程式在 `js/`、樣式在 `css/`，`index.html` 只負責載入。架構看 `GAME_ARCHITECTURE.md`，AI 協作規則看 `AGENTS.md`，版本紀錄看 `CHANGELOG.md`。
+- 遊戲內上方「畫質」按鈕：自動／低／中／高／超高、效能面板（電腦按 F3）。
 
-## 修改規則
-1. 檔案很大，請不要重寫整個檔案，只給「找到哪一段 → 換成什麼」，或給改好的完整檔案下載。
-2. 不要動人物系統（RIG、rigBuild、npcRigUpdate、allRigTick）和真車系統（carRigUpdate、CARLIST）。
-3. 有版權的店名改一個字、顏色不變（seven eleven → 7-TEN、全家 → 全佳 之類）。
-
-## 座標（x 往東、z 往北是負的）
-- 仁義街 x≈0；左側店面前緣 x=-9.6、後牆 x=-27
-- 巷子：93巷 z=4、230巷 z=65、228巷 z=92、71巷 z=134
-- 五華國小 x[-52,55] z[-412,-186]
-
-## 常用函式
-- boxR(x1,x2,z1,z2,y0,h,材質或[px,nx,py,ny,pz,nz])：方塊。左側建築朝仁義街的是 px 面（材質陣列第 1 個）
-- flat、vplane(x,y,z,w,h,mat,ry)、cyl、tex、signMat、addCol（碰撞）、addInteract(x,z,r,文字,fn)、addLight
-- 可走進的小店：SHOPIN({x1,x2,z1,z2,face:'px'或'pz',door:[u0,u1],kind:'food'|'hotpot'|'breakfast'|'grocery'|'pet'|'chicken',th:{key,name,hello,sub,c1},sign(g,W,H),menu})
-- 可走進的便利商店：WS({...})（全家、7-TEN、美連社）
-- 自動門：AUTODOORS；購物：openShop、buy、STORE_ITEMS、window.EXTRA_ITEMS[key]（菜單）
-
-## 目前可以走進去的店（左側，由北到南）
-全家(z -37~-25)、金華雜貨店(-20~-9)、上鮮涮涮鍋(-8.8~1.5)、7-TEN(49.6~61.6)、意麵寶貝／寵物店(228巷內)、美連社(94.8~107.2)、炸不停(136.8~143.3)、煮婦救心(143.6~149.7)、JSP呷上寶(160.7~172.2)
-- V57 新增可走進：茂源地瓜、泓陞機車、漢堡大帥（門朝碧華街）、嘉義雞肉飯、多一點團購、咪啼早餐、妘芳早午餐、公益彩券、魷鮮攤（門朝富華街）、右側葉隆中醫／好宇剪髮／琴弟理髮／7-TEN
-- 新增可走進的店：在 `window.HOLLOW_REQ` 登記店面範圍（face、x1,x2,z1,z2），蓋那棟樓時 `addBox` 會自動把一樓挖空（`hollowBox`），再在 V57 區塊用 `SHOPIN` 建店內（SHOPIN 現在支援 face 'px'/'nx'/'pz'/'nz'、noW0/noW1 共用牆、H 天花板高度）
-
-## 待辦
-- 還沒做成可進去：快樂瑪莉美語／晨光眼鏡（羅馬柱大樓）
-- 換成真人後，手上拿的東西（掃把、球）看不到
-- 攻擊鍵接上出拳動作（jab/cross）
-- 賺錢系統（還沒設計）
-- iPad 流暢度（真人 18 個、真車 14 台）
-
+## 修改規則（摘要，完整見 AGENTS.md）
+1. 只改相關模組，不要重新產生整個遊戲。
+2. 不要動人物系統（RIG、rigBuild、npcRigUpdate、allRigTick）和真車系統（carRigUpdate、CARLIST）、people/、cars/。
+3. 有版權的店名改一個字、顏色不變。
 
 ## 版本歷程與部署
 - **V76（2026/11/29，Claude）**：照 Google 衛星圖延伸：`ZMAX` 235→390，新增 `ZQ=262` 自強路五段（東西向 19m、中央分隔島＋行道樹、車道線、紅線、斑馬線、四角紅綠燈、路牌、雙向車流、路人）；仁義街穿過自強路往南延伸（兩側街廓、仁義街269巷 z300、315巷 z340）；五華街、進安街、WH_X 小路改到自強路為止（`ZE=ZQ-13`）；自強路以南 x<-150 也有街廓。傳送按鈕 20：仁義街 自強路口。五華街往北（溪尾街以北）尚未延伸。
