@@ -2,7 +2,8 @@
 
 GTA 風格的 3D 開放世界遊戲（Three.js r128），新北市三重仁義街、五華街、溪尾街、仁愛街一帶，照 Google 街景／OpenStreetMap 重現。
 
-- 線上玩：https://hodichen.github.io/renyi-3d-world/
+- 線上玩：https://hodichen.github.io/renyi-3d-world/（V90 起是「真實地圖版」三重＋蘆洲 1:1 道路）
+- 舊版城市（店家、學校、人物）：https://hodichen.github.io/renyi-3d-world/legacy.html
 - 本機：`python3 -m http.server 8000` 後開 http://localhost:8000/
 - **V88 起改成模組化**：程式在 `js/`、樣式在 `css/`，`index.html` 只負責載入。架構看 `GAME_ARCHITECTURE.md`，AI 協作規則看 `AGENTS.md`，版本紀錄看 `CHANGELOG.md`。
 - 遊戲內上方「畫質」按鈕：自動／低／中／高／超高、效能面板（電腦按 F3）。

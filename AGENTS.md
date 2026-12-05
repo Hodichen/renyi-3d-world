@@ -2,6 +2,10 @@
 
 先讀 `GAME_ARCHITECTURE.md`，了解模組分工和載入流程。
 
+**V90 起有兩個版本**
+- 主線是真實地圖版：`index.html` 加上 `js/real/`。道路必須跟 OpenStreetMap 一致，不能自己加路。
+- 舊版城市是 `legacy.html` 加上 `js/01～24`。
+
 ## 工作方式
 
 1. **只讀、只改相關模組**：例如改溪尾街的店 → 只動 `js/19-district-osm.js`；改畫質 → `js/01-engine.js`＋`js/20-performance.js`。不要重新產生整個遊戲，也不要把模組合回單一檔案。

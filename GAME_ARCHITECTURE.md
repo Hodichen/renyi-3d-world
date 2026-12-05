@@ -2,6 +2,27 @@
 
 Three.js r128 寫的 3D 開放世界遊戲，地點是新北市三重（仁義街、五華街、溪尾街、仁愛街一帶），照 Google 街景／OpenStreetMap 重現。
 
+## 兩個版本（V90 起）
+
+- **`index.html`：真實地圖版**（新的主線）
+  - 三重＋蘆洲 1:1 OpenStreetMap 路網，目前只有地面和道路。
+  - 程式在 `js/real/`：
+    - `r00-road-data.js`：道路資料。
+    - `r01-engine.js`：renderer、畫質、天空、時段。
+    - `r02-roads.js`：路面、標線、高架、街區載入。
+    - `r03-player.js`：走路、開車、相機、觸控。
+    - `r04-map.js`：小地圖、全螢幕地圖。
+    - `r05-main.js`：主迴圈、路燈、效能面板。
+  - 樣式：`css/real.css`。
+  - 座標：公尺，x 向東、z 向南（北方 = -z），原點寫在 `REAL_ROADS.origin`（緯經度）。
+  - 經緯度換遊戲座標：`x=(lon-lon0)*cos(lat0)*111320`、`z=-(lat-lat0)*110574`。
+  - 重新產生道路：用 OSM API（`https://api.openstreetmap.org/api/0.6/map?bbox=...`）分塊下載 xml，再執行 `python3 tools/osm_to_real.py 資料夾`。
+- **`legacy.html`：舊版城市**
+  - V1～V89 的所有內容：店家、學校、人物、車輛。
+  - 街道是變形過的，跟真實座標對不上。
+  - 下面的說明（js/01～24）都是指這個版本。
+  - 要把店家搬到真實地圖版時，用店家的經緯度換成新座標。
+
 ## 怎麼執行
 
 - **GitHub Pages**：<https://hodichen.github.io/renyi-3d-world/>，push 到 `main` 就會更新。

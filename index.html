@@ -1,119 +1,34 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0">
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>三重漫遊</title>
-<link rel="stylesheet" href="css/game.css">
-<div id="loc" class="chip"><b>仁義街</b><span>新北市三重區</span></div>
-<div id="fx">
-  <button data-tod="dawn">日出</button><button data-tod="day" class="on">白天</button><button data-tod="dusk">黃昏</button><button data-tod="night">夜晚</button>
-  <span class="sep"></span>
-  <button id="bRain">下雨</button><button id="bBloom" style="display:none">光暈</button><button id="bFilm" style="display:none">底片</button><button id="bSound">聲音</button>
+<link rel="stylesheet" href="css/real.css">
+</head><body>
+<div id="loading">正在照真實地圖鋪路…</div>
+<div id="title">
+  <div class="tbox">
+    <h1>三重漫遊</h1>
+    <p class="sub">真實地圖版・三重＋蘆洲（照 OpenStreetMap 1:1 道路）</p>
+    <button id="startBtn">開始漫遊</button>
+    <p class="note">目前只有地圖和道路；原本有店家、學校的城市在 <a href="legacy.html">舊版城市</a>，之後會一區一區搬過來。</p>
+  </div>
 </div>
-<div id="mapWrap"><canvas id="map" width="320" height="320"></canvas></div>
-<button id="helpBtn" class="chip">操作</button>
-<button id="designBtn" class="chip">設計角色</button>
-<div id="zoomBox"><button class="zb" id="zIn" aria-label="拉近">＋</button><button class="zb" id="zOut" aria-label="拉遠">－</button></div>
-<div id="designer"><div class="dh"><b>設計你的角色</b><span>拖曳畫面可以轉動角色，雙指或滾輪可以拉近拉遠</span></div><div id="dRows"></div><div class="dBtns"><button class="btn sec" id="dReset">預設</button><button class="btn sec" id="dRand">隨機</button><button class="btn" id="dDone">完成</button></div></div>
-<div id="prompt" class="chip"></div>
-<div id="toast" class="chip"></div>
-<div id="sched" class="chip"></div>
-<div id="sub"></div>
-<div id="choices"></div>
-<div id="note"><div class="card"><h1></h1><div class="lines"></div><button class="btn" id="noteClose">關閉</button></div></div>
-<div id="speed" class="chip">0<small>km/h</small></div>
-<div id="touch">
+<div id="hud">
+  <div id="roadChip"><b id="roadName">三重／蘆洲</b><span>新北市</span></div>
+  <div id="miniWrap" title="點一下打開地圖"><canvas id="mini" width="360" height="360"></canvas><span class="miniHint">地圖</span></div>
+  <button id="qBtn">畫質</button><div id="qMenu"></div>
+  <pre id="perf"></pre>
   <div id="joy"><div id="knob"></div></div>
-  <div id="tbtns">
-    <button class="tb" id="tbRun">跑</button>
-    <button class="tb" id="tbJump">跳</button>
-    <button class="tb" id="tbVeh">上車</button>
-  </div>
+  <button id="carBtn">上車</button><button id="runBtn">跑</button>
+  <div id="toast"></div>
 </div>
-<div id="help"><div class="card">
-  <h1>操作說明</h1>
-  <table>
-    <tr><td>移動</td><td>WASD／方向鍵（觸控：左下搖桿）</td></tr>
-    <tr><td>轉視角</td><td>拖曳畫面</td></tr>
-    <tr><td>放大縮小</td><td>雙指捏合、滑鼠滾輪，或右側 ＋／－（鍵盤 = 和 -）</td></tr>
-    <tr><td>設計角色</td><td>左上「設計角色」（鍵盤 C）：可以穿五華夏季制服或運動服，也能自己挑膚色、髮型、衣服、書包、身高</td></tr>
-    <tr><td>學務主任</td><td>上課時會在校園巡邏（小地圖紅點）。上課時沒待在教室被看到，會扣一張榮譽卡；看到「！」快躲回教室</td></tr>
-    <tr><td>投籃</td><td>白線左右滑動，停在正中間按「投！」（E／空白鍵）就會進；視角固定面向籃框</td></tr>
-    <tr><td>比賽</td><td>田徑挑戰賽（操場東側報名台）、投籃大賽（綜合球場北側）、跳繩比賽（南中庭前面）。贏了拿經驗值升級，左上「Lv」按鈕（鍵盤 K）分配技能點</td></tr>
-    <tr><td>借器材</td><td>學務處進門右手邊樓梯下去是地下室器材室，借籃球就能在綜合球場、風雨操場投籃</td></tr>
-    <tr><td>奔跑／跳</td><td>Shift／空白鍵</td></tr>
-    <tr><td>互動／上下車</td><td>E（坐下上課、福利社、借書、健康中心、澆水、投籃…；坐著時再按一次站起來）</td></tr>
-    <tr><td>作息</td><td>上課 3 分鐘、下課 100 秒，打開「聲音」可以聽到鐘聲</td></tr>
-    <tr><td>開車</td><td>W 油門、S 煞車倒車、A/D 轉向</td></tr>
-    <tr><td>天氣與時間</td><td>右下角手機：「天氣」App 切換白天／黃昏／夜晚、下雨；「音樂」App 選背景音樂（5 首，可自動依時間天氣換）、開關街上的聲音</td></tr>
-    <tr><td>叫計程車</td><td>右下角手機的「Taxi」App：選目的地，計程車會開過來載你過去</td></tr>
-  </table>
-  <button class="btn" id="helpClose">繼續逛</button>
-</div></div>
-<div id="intro">
- <div id="ttFilmBars" aria-hidden="true"></div>
- <div id="ttFilmCaption" aria-live="polite"></div>
- <button id="ttSkip" type="button">略過片頭 ›</button>
- <div class="tt">
-  <div id="ttBuild"><span class="mini">CURRENT BUILD ・ 三重漫遊</span><strong id="ttBuildVersion">V56</strong><span class="date" id="ttBuildDate">更新日期｜2026/11/23</span></div>
-  <div class="ttLogo"><div class="ttSeal">三<br>重</div><div><div class="ttName">漫遊</div><div class="ttSub">SANCHONG AFTERGLOW ・ 仁義街 × 五華國小</div></div></div>
-  <div class="ttMenu">
-   <button id="ttStart" disabled><b>開始漫遊</b><i>START</i><em id="loading">建造街道中…</em></button>
-   <button id="ttDesign" disabled><b>設計角色</b><i>CHARACTER</i></button>
-   <button id="ttDay" disabled><b>白天出發</b><i>DAYTIME</i></button>
-   <button id="ttHelp"><b>操作說明</b><i>CONTROLS</i></button>
-   <div id="ttHelpBox">左下搖桿移動，拖曳畫面轉視角，「跑」加速、「跳」跳躍。<br>鍵盤：WASD 移動、Shift 跑、空白鍵跳、E 互動 / 上下車、C 設計角色、K 等級技能。<br>走路時鏡頭會慢慢轉到角色背後。</div>
-  </div>
-  <div id="ttTitleActions">
-   <button type="button" id="ttFilmPlay">▶ 播放電影片頭</button>
-   <button type="button" id="ttMusicToggle">♫ 音樂：關</button>
-   <span class="audioHint">原創配樂 · 點擊播放以啟用聲音</span>
-  </div>
-  <div class="ttTipBar"><span>小提示</span><em id="ttTip"></em></div>
- </div></div>
-
+<div id="bigmap"><canvas id="bigc"></canvas>
+  <div class="bmBar"><b>三重＋蘆洲 地圖</b><button id="bmIn" aria-label="放大">＋</button><button id="bmOut" aria-label="縮小">－</button><button id="bmMe">回到我的位置</button><button id="bmClose">關閉</button></div>
+</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/meshoptimizer@0.22.0/meshopt_decoder.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
-<script src="js/01-engine.js"></script>
-<script src="js/02-textures.js"></script>
-<script src="js/03-building-tools.js"></script>
-<script src="js/03b-pbr-materials.js"></script>
-<script src="js/04-map-roads.js"></script>
-<script src="js/05-buildings-core.js"></script>
-<script src="js/06-chunk-loader.js"></script>
-<script src="js/07-people-models.js"></script>
-<script src="js/08-vehicles.js"></script>
-<script src="js/09-people.js"></script>
-<script src="js/10-school-life.js"></script>
-<script src="js/11-light-weather.js"></script>
-<script src="js/12-player-input.js"></script>
-<script src="js/13-ui-hud.js"></script>
-<script src="js/14-update.js"></script>
-<script src="js/15-main-loop.js"></script>
-<script src="js/16-district-school.js"></script>
-<script src="js/17-district-wuhua.js"></script>
-<script src="js/18-district-renyi.js"></script>
-<script src="js/19-district-osm.js"></script>
-<script src="js/19b-district-tonghua.js"></script>
-<script src="js/20-performance.js"></script>
-<script src="js/21-boot.js"></script>
-
-<!-- V71：右下角手機（裡面有 App） -->
-<link rel="stylesheet" href="css/phone.css">
-<div id="taxiFx"><div class="city"></div><div class="road"></div><div class="car"><svg viewBox="0 0 120 50"><rect x="8" y="18" width="104" height="20" rx="6" fill="#f2c200"/><path d="M28 18 L40 6 H82 L96 18 Z" fill="#f2c200"/><path d="M33 17 L42 9 H59 V17 Z M63 17 V9 H80 L90 17 Z" fill="#9fc6e0"/><rect x="50" y="1" width="20" height="6" rx="2" fill="#fff" stroke="#333" stroke-width="1"/><text x="60" y="6" font-size="5" text-anchor="middle" font-weight="900">TAXI</text><rect x="8" y="27" width="104" height="3" fill="#222"/><rect x="108" y="22" width="5" height="4" fill="#fff6c0"/><g class="w"><circle cx="30" cy="40" r="8" fill="#222"/><circle cx="30" cy="40" r="3" fill="#bbb"/></g><g class="w"><circle cx="90" cy="40" r="8" fill="#222"/><circle cx="90" cy="40" r="3" fill="#bbb"/></g></svg></div><div class="lbl"><small>🚕 計程車行駛中</small><b id="taxiTo"></b></div></div>
-<button id="phBtn" aria-label="手機">📱</button>
-<div id="phone"><div id="phScr"><div id="phBar"><span id="phTime">12:00</span><span>📶 🔋</span></div>
- <div id="phHome"></div>
- <div id="phView"><div id="phHead"><button id="phBack">‹ 返回</button><span id="phTitle"></span></div><div id="phBody"></div></div>
-</div><div id="phHomeBar"></div></div>
-<script src="js/22-phone-ui.js"></script>
-<script src="js/23-music.js"></script>
-<div id="bgmNow"></div>
-<script src="js/24-taxi.js"></script>
+<script src="js/real/r00-road-data.js"></script>
+<script src="js/real/r01-engine.js"></script>
+<script src="js/real/r02-roads.js"></script>
+<script src="js/real/r03-player.js"></script>
+<script src="js/real/r04-map.js"></script>
+<script src="js/real/r05-main.js"></script>
 </body></html>
