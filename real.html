@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>三重漫遊</title>
+<link rel="stylesheet" href="css/real.css">
+</head><body>
+<div id="loading">正在照真實地圖鋪路…</div>
+<div id="title">
+  <div class="tbox">
+    <h1>三重漫遊</h1>
+    <p class="sub">真實地圖版・三重＋蘆洲（照 OpenStreetMap 1:1 道路）</p>
+    <button id="startBtn">開始漫遊</button>
+    <p class="note">目前只有地圖和道路（試做中）。<a href="index.html">回到原本的三重漫遊</a></p>
+  </div>
+</div>
+<div id="hud">
+  <div id="roadChip"><b id="roadName">三重／蘆洲</b><span>新北市</span></div>
+  <div id="miniWrap" title="點一下打開地圖"><canvas id="mini" width="360" height="360"></canvas><span class="miniHint">地圖</span></div>
+  <button id="qBtn">畫質</button><div id="qMenu"></div>
+  <pre id="perf"></pre>
+  <div id="joy"><div id="knob"></div></div>
+  <button id="carBtn">上車</button><button id="runBtn">跑</button>
+  <div id="toast"></div>
+</div>
+<div id="bigmap"><canvas id="bigc"></canvas>
+  <div class="bmBar"><b>三重＋蘆洲 地圖</b><button id="bmIn" aria-label="放大">＋</button><button id="bmOut" aria-label="縮小">－</button><button id="bmMe">回到我的位置</button><button id="bmClose">關閉</button></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/real/r00-road-data.js"></script>
+<script src="js/real/r01-engine.js"></script>
+<script src="js/real/r02-roads.js"></script>
+<script src="js/real/r03-player.js"></script>
+<script src="js/real/r04-map.js"></script>
+<script src="js/real/r05-main.js"></script>
+</body></html>

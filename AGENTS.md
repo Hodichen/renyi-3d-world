@@ -3,8 +3,8 @@
 先讀 `GAME_ARCHITECTURE.md`，了解模組分工和載入流程。
 
 **V90 起有兩個版本**
-- 主線是真實地圖版：`index.html` 加上 `js/real/`。道路必須跟 OpenStreetMap 一致，不能自己加路。
-- 舊版城市是 `legacy.html` 加上 `js/01～24`。
+- 主線是真實地圖版：`real.html` 加上 `js/real/`。道路必須跟 OpenStreetMap 一致，不能自己加路。
+- 舊版城市是 `index.html` 加上 `js/01～24`。
 
 ## 工作方式
 
