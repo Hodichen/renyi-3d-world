@@ -21,7 +21,7 @@ for(const id of['ttStart','ttDesign','ttDay'])document.getElementById(id).disabl
  * Audio starts ONLY after a user click (browser autoplay policy).
  * No licensed tracks or external media files.
  */
-const GAME_META={version:'V89',updated:'2026/12/05',feature:'背景音樂 5 首（依時間天氣自動換，手機音樂 App 選歌）；照 OpenStreetMap 路網重做五華街到三和路（溪尾街、仁愛街、巷子、公園、三和國中、捷運站、三和路店家）；五華街往北延伸；傳送改成手機 Taxi App'};
+const GAME_META={version:'V92',updated:'2026/12/09',feature:'五華街到三和路分段施工（照 ALLEYS.md／SHOPS.md，第 1～5 段：五華街西側 自強路口～98巷，打開 377巷／五福街／397巷／92巷巷口，店家照門牌排）；背景音樂 5 首（依時間天氣自動換，手機音樂 App 選歌）；照 OpenStreetMap 路網重做五華街到三和路（溪尾街、仁愛街、巷子、公園、三和國中、捷運站、三和路店家）；五華街往北延伸；傳送改成手機 Taxi App'};
 window.GAME_META=GAME_META;
 document.getElementById('ttBuildVersion').textContent=GAME_META.version;
 document.getElementById('ttBuildDate').textContent='更新日期｜'+GAME_META.updated;

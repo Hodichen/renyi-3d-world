@@ -686,8 +686,13 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
 // 西側（雙號，門朝東）
  const W=[
   // V71：西側 照 Google 街景（由南往北；每段第一間是南邊那間）
-  [172.5,156,[[8,'寶伸日式涮涮鍋','food','#f6d21e','#2a3ab0','',{fl:5,fv:BEIGE,nosign:1,d64:'bs'}],[8,'五華牙醫診所','clinic','#2aa8c0','#fff','WUHUA Dental',{fl:5,fv:BEIGE,nosign:1,dental:1,d64:'wd'}]]],
-  [150,136.5,[[7,'京辰耳鼻喉科','clinic','#eef0f4','#2a3a6a','',{fl:5,fv:BEIGE,nosign:1,d64:'jc'}],[6,'公寓','door',0,0,'',{fl:5,fv:BEIGE}]]],
+  // V92：五華街到三和路 第 1～5 段（照 ALLEYS.md／SHOPS.md：自強路五段口→377巷→五福街→397巷→92巷→98巷，門牌由南往北 60→92）
+  [249,240.6,[[8.4,'萊爾福','market','#ffffff','#d8202a','北縣五華三店・24小時',{fl:5,fv:BEIGE}]]],
+  [234.6,213.9,[[5.5,'國興肉焿','food','#f6e6b0','#8a2a1a','肉焿・米粉・魯肉飯',{fl:4,fv:PINK}],[5,'華泰藥師藥局','pharm','#1f6a3a','#ffffff','健保藥局',{fl:4,fv:BEIGE}],[6,'萊爾福','market','#ffffff','#d8202a','三重福華店',{fl:5,fv:TAN}],[4.2,'無名炸物攤','food','#f2c12e','#5a2a1a','鹹酥雞・炸物',{fl:4,fv:BROWN}]]],
+  [207.9,190,[[6,'宏生診所','clinic','#f4f4f0','#1f4a8a','家庭醫學科',{fl:5,fv:BEIGE}],[6,'小琳眼鏡','optical','#1a7a3a','#ffffff','驗光配鏡',{fl:4,fv:PINK}],[6,'好吃雞肉飯','food','#f6d21e','#c8302a','雞肉飯・魯肉飯・燙青菜',{fl:4,fv:BEIGE}]]],
+  [184,169,[[8,'寶伸日式涮涮鍋','food','#f6d21e','#2a3ab0','',{fl:5,fv:BEIGE,nosign:1,d64:'bs'}],[8,'五華牙醫診所','clinic','#2aa8c0','#fff','WUHUA Dental',{fl:5,fv:BEIGE,nosign:1,dental:1,d64:'wd'}]]],
+  [165,156,[[7,'京辰耳鼻喉科','clinic','#eef0f4','#2a3a6a','',{fl:5,fv:BEIGE,nosign:1,d64:'jc'}]]],
+  [150,136.5,[[6,'公寓','door',0,0,'',{fl:5,fv:BEIGE}]]],/*V92：京辰照門牌移到 92巷～98巷；這段（98巷～104巷）第 6 段再補*/
   [131.5,119.5,[[6,'家福','market','#f4f0ea','#d82a2a','',{fl:5,fv:BEIGE,nosign:1,d64:'jf'}],[6,'龍華診所','clinic','#2a8a5a','#fff','',{fl:5,fv:BEIGE,nosign:1,d64:'lh'}]]],
   [114.5,95,[[5,'寶來眼鏡','optical','#1d1d1f','#f4f4f0','',{fl:5,fv:BEIGE,nosign:1,d64:'bl'}],[4,'遠轉FET','phone','#f4f4f4','#d82a2a','',{fl:5,fv:BEIGE,nosign:1,d64:'fet'}],[5.5,'北投紅茶','tea','#f6f4f4','#d82a2a','紅茶・綠茶・快樂茶',{fl:5,fv:BEIGE,nosign:1,d64:'bt'}],[5.5,'KEBOKE 可不可','tea','#1d4a5a','#e8d8a8','熟成紅茶',{fl:5,fv:BEIGE,nosign:1,d64:'kb'}]]],
   [89,36.5,[[5,'仟恩菸酒','door',0,0,'',{fl:5,fv:BEIGE,d64:'qe'}],[6,'老瀨茶棧','tea','#1a1a1c','#e8d8a8','LIKE TEA SHOP',{fl:2,fv:WHITE,nosign:1,d64:'lai'}],[9,'三花生活館','clothes','#1f3a8a','#fff','暢貨中心',{fl:5,fv:BEIGE,nosign:1,d64:'sh3'}],
@@ -765,6 +770,8 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
   if(o.green){boxR(side>0?FE:FW-0.4,side>0?FE+0.4:FW,z1,z2,GH,10,M('#2a8a4a'),{});}
  }
  buildSide(1,E);buildSide(-1,W);V64_after();
+ /*V92：第 1～5 段騎樓停機車（每間店兩側各一台，門口留空）*/
+ for(const sh of WH2.shops)if(sh.side<0&&sh.z>156&&sh.z<249)for(const dz of[-2.2,-1.4,1.4,2.2])if(rnd()<0.7)decorScooter(FW-1.5,sh.z+dz,Math.PI/2+R(-0.15,0.15));
  // ---------- 西側：碧華國小（碧華街以北）＋南端住宅 ----------
  {const x1=-392,x2=FW,zA=-135,zB=-381;sidewalk(FW-4,zB,FW,zA,'paver');
   const FENCE=M('#3a5a3a'),WALL=M('#a8a49b');boxR(FW-4.3,FW-4,zB,zA,0.15,0.9,WALL,{col:1});for(let z=zB;z<zA;z+=2.4)boxR(FW-4.25,FW-4.05,z,z+0.06,1.05,1.3,FENCE,{cast:false});boxR(FW-4.25,FW-4.05,zB,zA,2.3,0.06,FENCE,{cast:false});
@@ -783,11 +790,11 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
    const ck=tex(128,128,(g,W,H)=>{g.fillStyle='#fff';g.beginPath();g.arc(64,64,60,0,7);g.fill();g.strokeStyle='#222';g.lineWidth=4;g.stroke();for(let i=0;i<12;i++){const a=i/12*Math.PI*2;g.fillRect(64+Math.sin(a)*50-2,64-Math.cos(a)*50-2,4,4);}g.lineWidth=5;g.beginPath();g.moveTo(64,64);g.lineTo(64,28);g.moveTo(64,64);g.lineTo(90,70);g.stroke();},false);
    vplane(FW-8.9,5.2,zc-6,1.6,1.6,new THREE.MeshLambertMaterial({map:ck,transparent:true}),Math.PI/2);vplane(FW-4.32,3.2,zc+7.5,3.4,0.6,signMat('新北市三重區碧華國民小學','#2a2a2a','#e8e2d6',false,0.2),Math.PI/2);}
   // 南端（425巷以南）住宅
-  for(const[side,xa,xb]of[[1,FE,FE+BD],[-1,FW-BD,FW]])for(let z=176;z<ZE-6;z+=rr(8,13)){const z2=Math.min(ZE-6,z+rr(7,12));if(Math.abs(z-134)<4||Math.abs(z2-134)<4||(z<134&&z2>134))continue;const f=FACS[RI(0,APT_FAC.length-1)];const ms=[SIDEM,SIDEM,ROOFM,MAT_CEIL,SIDEM,SIDEM];ms[side>0?1:0]=f;boxR(xa,xb,z,z2,0,GH+RI(3,5)*3.2,ms,{tu:6,tv:3.2,col:1,block:1,map:MAPC});z=z2;}
+  /*V92：西側改由 W 清單照門牌蓋（第 1～5 段）*/for(const[side,xa,xb]of[[1,FE,FE+BD]])for(let z=176;z<ZE-6;z+=rr(8,13)){const z2=Math.min(ZE-6,z+rr(7,12));if(Math.abs(z-134)<4||Math.abs(z2-134)<4||(z<134&&z2>134))continue;const f=FACS[RI(0,APT_FAC.length-1)];const ms=[SIDEM,SIDEM,ROOFM,MAT_CEIL,SIDEM,SIDEM];ms[side>0?1:0]=f;boxR(xa,xb,z,z2,0,GH+RI(3,5)*3.2,ms,{tu:6,tv:3.2,col:1,block:1,map:MAPC});z=z2;}
  }
  // ---------- 道路：人行道、標線、斑馬線、機車格 ----------
  const CROSS=[[117,2.5,'五華街71巷'],[153,3,'五華街53巷'],[92,3,'仁愛街425巷／五華街75巷'],[37.5+2.5,2.5,'五華街87巷'],[5.5,4,'五華街93巷'],[FH_Z,3.5,'富華街'],[FU_Z,3.5,'富福街'],[BI_Z,4,'碧華街'],[FR_Z,4,'五華街141巷'],[-250,3,'五華街163巷'],[-388,4,'溪尾街']];
- const WCROSS=[[117,2.5],[134,2.5],[153,3],[92,3],[34,2.5],[5,2.5],[FH_Z,3.5],[FU_Z,3.5],[BI_Z,4]];
+ const WCROSS=[/*V92：377巷、五福街、397巷、92巷*/[237.6,3],[210.9,3],[187,3],[167,2],[117,2.5],[134,2.5],[153,3],[92,3],[34,2.5],[5,2.5],[FH_Z,3.5],[FU_Z,3.5],[BI_Z,4]];
  const gapsE=CROSS.map(c=>[c[0]-c[1]-0.01,c[0]+c[1]+0.01]),gapsW=WCROSS.map(c=>[c[0]-c[1],c[0]+c[1]]);
  const segs=(gaps,a,b)=>{const s=[];let z=a;for(const[g1,g2]of[...gaps].sort((p,q)=>p[0]-q[0])){if(g2<a||g1>b)continue;if(g1>z)s.push([z,g1]);z=Math.max(z,g2);}if(z<b)s.push([z,b]);return s;};
  for(const[a,b]of segs(gapsE,-392,ZE))sidewalk(X+7,a,FE,b,'paver');
