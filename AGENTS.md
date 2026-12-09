@@ -14,6 +14,7 @@
 3. **收工時**：
    - 在 `CHANGELOG.md` 最上面加一行版本紀錄。
    - 改 `js/21-boot.js` 裡 `GAME_META` 的 `version`、`updated`。
+   - 把 `index.html` 裡 js／css 後面的 `?v=` 數字改成新版號（避免手機讀到舊快取）。
    - commit 後 push 到 `main`（GitHub Pages 會自動更新）。
 4. **全部是一般 `<script>`、共用全域變數**：
    - 新增檔案要在 `index.html` 依正確順序加 `<script src>`。
