@@ -380,6 +380,24 @@
   }}
  // 捷運出口留空地
  for(const k of[1,2]){const e=EXP[k];reserveRect(e.x,e.z,9,6,e.ry,3);}
+ // ===== V93：Blender＋Blosm 真實建築（js/19a-glb-data.js，地圖資料 © OpenStreetMap 貢獻者）=====
+ // 放在手工區、真實店家之後，一般補房子之前：真實位置優先，剩下的空地才補一般房子。手工區（inE）、路、公園學校保留地一律不蓋。
+ {const GB=window.GLB_BLD||[];const st={ok:0,road:0,busy:0,hand:0};window.__GLB=st;
+  const BRAND={'星巴克':'星巴客','藏壽司':'藏壽思'};const PUBS=/圖書館|消防|活動中心|幼兒園/;
+  const scan=(cx,cz,ry,W,D)=>{const fx=Math.sin(ry),fz=Math.cos(ry),sx=Math.cos(ry),sz=-Math.sin(ry);let n=0,rd=0,bz=0;
+   for(let a=-W/2+0.5;a<=W/2-0.5;a+=1)for(let b=-D/2+0.5;b<=D/2-0.5;b+=1){const x=cx+sx*a+fx*b,z=cz+sz*a+fz*b;const v=getO(x,z);n++;if(v===1)rd++;else if(v!==0||inE(x,z))bz++;}
+   let front=0;for(let a=-W/2+1;a<=W/2-1;a+=1.5){const x=cx+sx*a+fx*(D/2+2.5),z=cz+sz*a+fz*(D/2+2.5);if(getO(x,z)===1)front++;}
+   return{rd:rd/Math.max(1,n),bz:bz/Math.max(1,n),front};};
+  for(const[cx,cz,ang,w0,d0,h,nm0]of GB){if(/天橋/.test(nm0))continue;
+   if(inE(cx,cz)){st.hand++;continue;}
+   let best=null;for(const k of[0,1,2,3]){const ry=ang+k*Math.PI/2;const W=Math.max(4,(k%2?w0:d0)-0.8),D=Math.max(4,(k%2?d0:w0)-0.8);const r=scan(cx,cz,ry,W,D);if(!best||r.front>best.r.front)best={ry,W,D,r};}
+   const{ry,W,D,r}=best;if(r.rd>0.12){st.road++;continue;}if(r.bz>0.1){st.busy++;continue;}
+   reserveRect(cx,cz,W,D,ry,2);
+   const fl=Math.max(2,Math.min(14,Math.round(h/3.2)));const nm=Object.keys(BRAND).reduce((t,k)=>t.replace(k,BRAND[k]),nm0||'');
+   const o={};if(r.front>=2){o.kind=pick(['shop','eatery','shutter','shutter2','shop','gate']);o.arcade=W>=5&&D>=9&&fl>=3;}else{o.kind='gate';}
+   if(nm&&PUBS.test(nm)){o.kind='gate';o.sign=signMat(nm,'#f4f0e4','#24406a',false);}else if(nm&&!/樓|教學|行政|警衛|宿舍|司令台|操場/.test(nm)){o.kind='shop';o.sign=signMat(nm,pick(SIGN_COLS)[0],'#fff',false);}
+   if(/樓|教學|行政|警衛|宿舍/.test(nm0)){o.kind='gate';o.plain=1;}
+   BLD(cx,cz,ry,W,D,fl,o);st.ok++;}}
  // ---- 全部的路：兩側沿街建築（第一排＋後面一排）----
  const ORDER={main:0,mid:1,res:2,lane:3};
  const RDs=[...RD].sort((a,b)=>ORDER[a.k]-ORDER[b.k]);

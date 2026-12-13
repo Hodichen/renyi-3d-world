@@ -1,7 +1,21 @@
 {
   "說明": "GLB 地圖清單。加地圖＝把 GLB 放進 maps/，在 tiles 加一行。center 填 Blosm 匯入時的中心緯度、經度。目前是空的，遊戲照舊用道路地圖。",
-  "origin": [25.081800865992413, 121.49106042278332],
+  "origin": [
+    25.081800865992413,
+    121.49106042278332
+  ],
   "v": 1,
   "materials": "keep",
-  "tiles": []
+  "tiles": [
+    {
+      "name": "五華街、碧華一帶",
+      "file": "maps/Sanchong_001.glb",
+      "center": [
+        25.0850359,
+        121.4924909
+      ],
+      "radius": 700,
+      "source": "Blender 4.5 + Blosm 2.9，© OpenStreetMap 貢獻者"
+    }
+  ]
 }

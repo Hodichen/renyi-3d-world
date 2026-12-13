@@ -29,3 +29,12 @@
 | enabled | `false`＝暫時不載入 | true |
 
 上層的 `rules` 可以改分類規則，例如 `"rules":[["building","facade|wall"],["road","highway"]]`。
+
+## 主遊戲（index.html）也要用這塊 GLB
+
+```
+python3 tools/glb_to_game.py maps/Sanchong_001.glb 25.0850359 121.4924909 [下一塊.glb 緯度 經度 ...]
+```
+會重新產生 `js/19a-glb-data.js`（所有 GLB 一起列）。只有五華街以西的 OSM 區會用到；手工區（仁義街、五華街、五華國小）不會被蓋。
+
+地圖資料 © OpenStreetMap 貢獻者（ODbL）。

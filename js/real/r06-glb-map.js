@@ -55,6 +55,7 @@ const GLBMAP=(()=>{
    const cnt={};root.updateMatrixWorld(true);const hide=[];
    root.traverse(o=>{if(!o.isMesh)return;if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals();const cls=classOf(o);cnt[cls]=(cnt[cls]||0)+1;o.userData.cls=cls;
     if(cls==='road'&&t.roads!=='keep'){hide.push(o);return;}
+    {o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox;if(bb.max.x-bb.min.x>3000||bb.max.z-bb.min.z>3000){hide.push(o);return;}}/*Blosm 有時會帶整條河的超大多邊形，蓋住整片地面*/
     const mode=t.materials||S.man.materials||'keep';
     o.material=Array.isArray(o.material)?o.material.map(m=>lambert(m,cls,mode)):lambert(o.material,cls,mode);
     if(cls==='ground'){o.position.y-=0.06;o.receiveShadow=true;}/*地面略低於遊戲道路，避免閃爍*/
