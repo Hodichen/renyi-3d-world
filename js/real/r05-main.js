@@ -26,12 +26,12 @@ let started=false,last=performance.now(),roadT=0,miniT=0;
 buildRoads();
 const SP=roadMeet('仁義街','自強路五段')||{x:0,z:0};
 initPlayer(SP.x+6,SP.z+6,0);setTod(CUR_TOD);qUI();
-window.__real={PL,ROADS,CHUNK,applyQuality,setTod,openBig,closeBig,CAM};
+window.__real={GLBMAP,PL,ROADS,CHUNK,applyQuality,setTod,openBig,closeBig,CAM};
 document.getElementById('startBtn').onclick=()=>{started=true;document.getElementById('title').style.display='none';toast(isTouch?'左下搖桿走路，點右上角地圖看全圖':'WASD 走路、Shift 跑、F 上車、M 開地圖');};
 document.getElementById('loading').style.display='none';
 function loop(now){requestAnimationFrame(loop);const rdt=(now-last)/1000;const dt=Math.min(0.05,rdt);last=now;perfTick(rdt);renderer.info.reset();
  if(started)updatePlayer(dt);else{CAM.yaw+=dt*0.05;updatePlayer(0);}
- const p=PL.inCar?PL.carPos:PL.pos;cullChunks(p.x,p.z,PL.inCar?Math.sin(PL.carRot)*PL.carSpeed:0,PL.inCar?Math.cos(PL.carRot)*PL.carSpeed:0);
+ const p=PL.inCar?PL.carPos:PL.pos;GLBMAP.tick(p.x,p.z);cullChunks(p.x,p.z,PL.inCar?Math.sin(PL.carRot)*PL.carSpeed:0,PL.inCar?Math.cos(PL.carRot)*PL.carSpeed:0);
  roadT-=dt;if(roadT<=0){roadT=0.5;const n=nearestRoad(p.x,p.z);document.getElementById('roadName').textContent=n&&n.d<20&&n.r.name?n.r.name:'三重／蘆洲';}
  miniT-=dt;if(miniT<=0){miniT=0.1;drawMini();}
  if(!MAPV.big)renderer.render(scene,camera);}

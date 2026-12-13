@@ -122,3 +122,9 @@ tools/split_monolith.js  V88 把單一 index.html 拆成模組用的工具（保
 
 - 冒煙測試：`python3 tools/smoke_test.py http://127.0.0.1:8000/`。
   - 用 Playwright 開遊戲，檢查有沒有 JS 錯誤，並印出店家數、合併網格數、Draw Calls 等數字。
+
+
+## 真實地圖版的 GLB 地圖（12/13）
+- `js/real/r06-glb-map.js`：讀 `maps/manifest.json`，載入 Blender＋Blosm 匯出的 GLB。用法見 `maps/README.md`。
+- 玩家／車子碰撞：`r03-player.js` 移動後呼叫 `GLBMAP.solve()`；`r05-main.js` 每幀呼叫 `GLBMAP.tick()`。
+- 新 GLB 先跑 `python3 tools/glb_check.py <檔案>` 檢查。

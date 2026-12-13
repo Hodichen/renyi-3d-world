@@ -40,12 +40,12 @@ function toggleCar(){if(PL.inCar){PL.inCar=false;PL.pos.set(PL.carPos.x+Math.cos
 function inputVec(){let f=0,s=0;if(KEY.KeyW||KEY.ArrowUp)f+=1;if(KEY.KeyS||KEY.ArrowDown)f-=1;if(KEY.KeyA||KEY.ArrowLeft)s-=1;if(KEY.KeyD||KEY.ArrowRight)s+=1;f+=-JOY.y;s+=JOY.x;return{f:clamp(f,-1,1),s:clamp(s,-1,1)};}
 function updatePlayer(dt){const iv=inputVec();
  if(!PL.inCar){const run=KEY.ShiftLeft||KEY.ShiftRight||JOY.run;const sp=(run?7:3.2);const mag=Math.min(1,Math.hypot(iv.f,iv.s));
-  if(mag>0.05){const ang=CAM.yaw+Math.PI-Math.atan2(iv.s,iv.f);/*相機正後方為前進*/const tx=Math.sin(ang),tz=Math.cos(ang);PL.pos.x+=tx*sp*mag*dt;PL.pos.z+=tz*sp*mag*dt;let d=Math.atan2(tx,tz)-PL.rot;d=Math.atan2(Math.sin(d),Math.cos(d));PL.rot+=d*Math.min(1,dt*10);PL.walkT+=dt*sp*2.2*mag;}
+  if(mag>0.05){const ang=CAM.yaw+Math.PI-Math.atan2(iv.s,iv.f);/*相機正後方為前進*/const tx=Math.sin(ang),tz=Math.cos(ang);const ox=PL.pos.x,oz=PL.pos.z;PL.pos.x+=tx*sp*mag*dt;PL.pos.z+=tz*sp*mag*dt;GLBMAP.solve(PL.pos,ox,oz,0.3);/*GLB 建築碰撞*/let d=Math.atan2(tx,tz)-PL.rot;d=Math.atan2(Math.sin(d),Math.cos(d));PL.rot+=d*Math.min(1,dt*10);PL.walkT+=dt*sp*2.2*mag;}
   else PL.walkT*=0.9;
   PL.g.position.copy(PL.pos);PL.g.rotation.y=PL.rot;const sw=Math.sin(PL.walkT)*0.6*Math.min(1,mag||0);PL.g.userData.legs.forEach((l,i)=>l.rotation.x=(i?sw:-sw));PL.g.userData.arms.forEach((a,i)=>a.rotation.x=(i?-sw:sw)*0.8);}
  else{const acc=iv.f;const max=acc<0&&PL.carSpeed<=0.5?-8:22;PL.carSpeed+=acc*(acc*PL.carSpeed<0?16:7)*dt;if(Math.abs(acc)<0.05)PL.carSpeed*=Math.pow(0.4,dt);PL.carSpeed=clamp(PL.carSpeed,-8,max);
   PL.steer+=((iv.s)*-0.6-PL.steer)*Math.min(1,dt*6);PL.carRot+=PL.steer*PL.carSpeed*dt/3.0;
-  PL.carPos.x+=Math.sin(PL.carRot)*PL.carSpeed*dt;PL.carPos.z+=Math.cos(PL.carRot)*PL.carSpeed*dt;PL.pos.copy(PL.carPos);
+  const cox=PL.carPos.x,coz=PL.carPos.z;PL.carPos.x+=Math.sin(PL.carRot)*PL.carSpeed*dt;PL.carPos.z+=Math.cos(PL.carRot)*PL.carSpeed*dt;if(GLBMAP.solve(PL.carPos,cox,coz,1.1))PL.carSpeed*=-0.25;/*GLB 建築碰撞*/PL.pos.copy(PL.carPos);
   for(const w of PL.car.userData.wheels)w.rotation.x+=PL.carSpeed*dt/0.34;}
  PL.car.position.copy(PL.carPos);PL.car.rotation.y=PL.carRot;
  // 高架橋上：照路面高度（找最近的橋）
