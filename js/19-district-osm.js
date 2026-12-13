@@ -381,15 +381,21 @@
  // 捷運出口留空地
  for(const k of[1,2]){const e=EXP[k];reserveRect(e.x,e.z,9,6,e.ry,3);}
  // ===== V93：Blender＋Blosm 真實建築（js/19a-glb-data.js，地圖資料 © OpenStreetMap 貢獻者）=====
- // 放在手工區、真實店家之後，一般補房子之前：真實位置優先，剩下的空地才補一般房子。手工區（inE）、路、公園學校保留地一律不蓋。
- {const GB=window.GLB_BLD||[];const st={ok:0,road:0,busy:0,hand:0};window.__GLB=st;
+ // V93.1：放在一般沿街房子之前；三和路四段、溪尾街、仁愛街兩側留給原本的沿街房子（跟 V92 一樣），GLB 只蓋巷弄裡：真實位置優先，剩下的空地才補一般房子。手工區（inE）、路、公園學校保留地一律不蓋。
+ {const GB=window.GLB_BLD||[];const S_ROWS=rnd.get();window.__RND_IN=S_ROWS;const st={ok:0,road:0,busy:0,hand:0};window.__GLB=st;
   const BRAND={'星巴克':'星巴客','藏壽司':'藏壽思'};const PUBS=/圖書館|消防|活動中心|幼兒園/;
   const scan=(cx,cz,ry,W,D)=>{const fx=Math.sin(ry),fz=Math.cos(ry),sx=Math.cos(ry),sz=-Math.sin(ry);let n=0,rd=0,bz=0;
    for(let a=-W/2+0.5;a<=W/2-0.5;a+=1)for(let b=-D/2+0.5;b<=D/2-0.5;b+=1){const x=cx+sx*a+fx*b,z=cz+sz*a+fz*b;const v=getO(x,z);n++;if(v===1)rd++;else if(v!==0||inE(x,z))bz++;}
    let front=0;for(let a=-W/2+1;a<=W/2-1;a+=1.5){const x=cx+sx*a+fx*(D/2+2.5),z=cz+sz*a+fz*(D/2+2.5);if(getO(x,z)===1)front++;}
    return{rd:rd/Math.max(1,n),bz:bz/Math.max(1,n),front};};
+  /*V93.1：三和路四段、溪尾街、仁愛街沿街兩排維持原本的樣子（使用者要求），GLB 只蓋在巷弄裡面*/
+  const KEEP=RD.filter(r=>/^(三和路四段|溪尾街|仁愛街)$/.test(r.n));
+  const nearKeep=(x,z,pad)=>{for(const r of KEEP)for(let i=0;i+1<r.pts.length;i++){const a=r.pts[i],b=r.pts[i+1];const dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=t<0?0:t>1?1:t;if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<r.hw+r.sw+pad)return true;}return false;};
+  st.keep=0;
   for(const[cx,cz,ang,w0,d0,h,nm0]of GB){if(/天橋/.test(nm0))continue;
    if(inE(cx,cz)){st.hand++;continue;}
+   {const R2=Math.hypot(w0,d0)/2;if(nearKeep(cx,cz,R2+24)){st.keep++;continue;}}
+
    let best=null;for(const k of[0,1,2,3]){const ry=ang+k*Math.PI/2;const W=Math.max(4,(k%2?w0:d0)-0.8),D=Math.max(4,(k%2?d0:w0)-0.8);const r=scan(cx,cz,ry,W,D);if(!best||r.front>best.r.front)best={ry,W,D,r};}
    const{ry,W,D,r}=best;if(r.rd>0.12){st.road++;continue;}if(r.bz>0.1){st.busy++;continue;}
    reserveRect(cx,cz,W,D,ry,2);
@@ -397,7 +403,8 @@
    const o={};if(r.front>=2){o.kind=pick(['shop','eatery','shutter','shutter2','shop','gate']);o.arcade=W>=5&&D>=9&&fl>=3;}else{o.kind='gate';}
    if(nm&&PUBS.test(nm)){o.kind='gate';o.sign=signMat(nm,'#f4f0e4','#24406a',false);}else if(nm&&!/樓|教學|行政|警衛|宿舍|司令台|操場/.test(nm)){o.kind='shop';o.sign=signMat(nm,pick(SIGN_COLS)[0],'#fff',false);}
    if(/樓|教學|行政|警衛|宿舍/.test(nm0)){o.kind='gate';o.plain=1;}
-   BLD(cx,cz,ry,W,D,fl,o);st.ok++;}}
+   BLD(cx,cz,ry,W,D,fl,o);st.ok++;}
+  rnd.set(S_ROWS);window.__GLB_SROWS=S_ROWS;}/*GLB 自己用掉的亂數還回去*/
  // ---- 全部的路：兩側沿街建築（第一排＋後面一排）----
  const ORDER={main:0,mid:1,res:2,lane:3};
  const RDs=[...RD].sort((a,b)=>ORDER[a.k]-ORDER[b.k]);

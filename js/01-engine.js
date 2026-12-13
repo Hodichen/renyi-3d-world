@@ -41,7 +41,7 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(1000,24,14),new THREE.ShaderMa
  fragmentShader:'uniform vec3 top;uniform vec3 bot;uniform vec3 glow;varying vec3 vP;void main(){float h=clamp(vP.y*1.4+0.02,0.,1.);vec3 c=mix(bot,top,pow(h,0.6));c+=glow*exp(-max(vP.y,0.)*9.);gl_FragColor=vec4(c,1.);}'}));
 sky.renderOrder=-1;scene.add(sky);
 
-function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function mulberry32(a){const f=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};f.get=()=>a|0;f.set=v=>{a=v|0};return f}/*V93.1：可讀寫狀態，讓新增內容不影響既有街景的亂數*/
 const rnd=mulberry32(20261107);
 const R=(a,b)=>a+(b-a)*rnd(),RI=(a,b)=>Math.floor(a+(b-a+1)*rnd()),pick=a=>a[Math.floor(rnd()*a.length)];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
