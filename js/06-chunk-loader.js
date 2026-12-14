@@ -59,13 +59,21 @@ function buildActors(){if(!ACTORS)ACTORS=[];if(performance.now()<ACT_T)return;AC
  /*人物、機車的 GLB 是後來才非同步載入的，所以每 4 秒補一次新加進來的*/
  if(!ACT_SKIP)ACT_SKIP=new Set([S,sky]);for(const v of vehicles)if(v.g)ACT_SKIP.add(v.g);for(const p of peds)if(p.c&&p.c.g)ACT_SKIP.add(p.c.g);
  if(!ACT_SKIP.__m){for(const m of MERGED)ACT_SKIP.add(m);ACT_SKIP.__m=1;}
- const con=(o,dep)=>{if(o.userData.__act||ACT_SKIP.has(o)||o.isLight||o.isCamera)return;if(o.isMesh){if(dep>0||o===sky||o.isInstancedMesh)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const sc=Math.max(o.scale.x,o.scale.y,o.scale.z);if(g.boundingSphere.radius*sc<6){o.userData.__act=1;ACTORS.push({o,q:Math.random(),on:true});}return;}let n=0;o.traverse(c=>{if(c.isMesh)n++;});if(!n)return;
+ const con=(o,dep)=>{if(o===player.g||o.userData.__act||ACT_SKIP.has(o)||o.isLight||o.isCamera)return;if(o.isMesh){if(dep>0||o===sky||o.isInstancedMesh)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const sc=Math.max(o.scale.x,o.scale.y,o.scale.z);if(g.boundingSphere.radius*sc<6){o.userData.__act=1;ACTORS.push({o,q:Math.random(),on:true});}return;}let n=0;o.traverse(c=>{if(c.isMesh)n++;});if(!n)return;
   _bx.setFromObject(o);_bx.getSize(_sz);if(n<=150&&_sz.x<12&&_sz.z<12&&_sz.y<12){o.userData.__act=1;ACTORS.push({o,q:Math.random(),on:true});return;}
   if(dep<5)for(const c of o.children)con(c,dep+1);};
  for(const o of scene.children)con(o,0);}
+// Density changes should only affect the background, never the player or nearby interactions.
+function nearPlayer(x,z){return (x-PL.pos.x)**2+(z-PL.pos.z)**2<=18*18;}
+function showPed(p,cp){
+ const {x,z}=p.c.g.position;
+ if(p.qi===undefined)p.qi=Math.random();
+ const limit=(ACTD[QUALITY.level]||60)+25;
+ return nearPlayer(x,z)||((x-cp.x)**2+(z-cp.z)**2<limit*limit&&p.qi<QUALITY.npc);
+}
 function cullActors(cp){buildActors();const D=ACTD[QUALITY.level]||60,D2=D*D;
- for(const a of ACTORS){const e=a.o.matrixWorld.elements;const dx=e[12]-cp.x,dz=e[14]-cp.z;const on=dx*dx+dz*dz<D2&&a.q<Math.max(0.45,QUALITY.npc);if(on!==a.on){a.on=on;a.o.traverse(c=>c.layers.set(on?0:1));}}
- const PD=(ACTD[QUALITY.level]||60)+25;for(const p of peds){const g=p.c&&p.c.g;if(!g)continue;if(p.qi===undefined)p.qi=Math.random();const dx=g.position.x-cp.x,dz=g.position.z-cp.z;const on=dx*dx+dz*dz<PD*PD&&p.qi<QUALITY.npc;if(on!==p._qOn){p._qOn=on;g.traverse(c=>c.layers.set(on?0:1));if(p.dog){p.dog.g.traverse(c=>c.layers.set(on?0:1));if(p.dog.leash)p.dog.leash.layers.set(on?0:1);}}}
+ for(const a of ACTORS){const e=a.o.matrixWorld.elements;const dx=e[12]-cp.x,dz=e[14]-cp.z;const on=nearPlayer(e[12],e[14])||(dx*dx+dz*dz<D2&&a.q<Math.max(0.45,QUALITY.npc));if(on!==a.on){a.on=on;a.o.traverse(c=>c.layers.set(on?0:1));}}
+ for(const p of peds){const g=p.c&&p.c.g;if(!g)continue;const on=showPed(p,cp);g.visible=on;if(on!==p._qOn){p._qOn=on;g.traverse(c=>c.layers.set(on?0:1));if(p.dog){p.dog.g.traverse(c=>c.layers.set(on?0:1));if(p.dog.leash)p.dog.leash.layers.set(on?0:1);}}}
  const VD=VEHD();for(const v of vehicles){if(!v.g||v===PL.veh)continue;const dx=v.pos.x-cp.x,dz=v.pos.z-cp.z;const lim=v.ai?Math.max(90,VD*3):VD+10;const on=dx*dx+dz*dz<lim*lim;if(on!==v._qOn){v._qOn=on;v.g.traverse(c=>c.layers.set(on?0:1));}}}
 const cx0=p=>p.x;
 

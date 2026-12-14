@@ -157,7 +157,7 @@ function updateAI(dt,camP){const plv=PL.veh;
   for(const w of v.wheels)w.rotation.x+=v.speed*dt/v.wr;
   if(v.rider&&v.type==='bike'){v.rider.phase+=v.speed*dt*2;v.rider.legs[0].rotation.x=-1.45+Math.sin(v.rider.phase)*0.5;v.rider.legs[1].rotation.x=-1.45-Math.sin(v.rider.phase)*0.5;}}}
 function updatePeds(dt,camP,frame){const pv=PL.veh;
- for(const p of peds){if(frame%15===0){const d=Math.hypot(p.c.g.position.x-camP.x,p.c.g.position.z-camP.z);if(p.qi===undefined)p.qi=Math.random();p.c.g.visible=d<(ACTD[QUALITY.level]||60)+25&&p.qi<QUALITY.npc;}
+ for(const p of peds){if(frame%15===0)p.c.g.visible=showPed(p,camP);
   if(!p.c.g.visible){if(p.dog){p.dog.g.visible=false;p.dog.leash.visible=false;}continue;}const s=p.seg;const ux=(s[2]-s[0])/p.L,uz=(s[3]-s[1])/p.L;let sp=0;
   if(p.pause>0)p.pause-=dt;else{sp=p.sp*(ST.rain?1.15:1);p.t+=p.dir*sp*dt;if(p.t>p.L){p.t=p.L;p.dir=-1;p.pause=R(.5,3);}if(p.t<0){p.t=0;p.dir=1;p.pause=R(.5,3);}if(rnd()<dt*0.02)p.pause=R(1,4);}
   let x=s[0]+ux*p.t,z=s[1]+uz*p.t;const nx=-uz,nz=ux;
@@ -203,6 +203,11 @@ function updateCamera(dt){if(FREECAM){camera.position.set(...FREECAM[0]);camera.
  raycaster.set(tgt,dir);raycaster.far=dist+0.3;const hits=raycaster.intersectObjects(blockers,false);if(hits.length)dist=Math.max(0.6,hits[0].distance-0.35);
  if(inGym)dist=Math.min(dist,7);const want=tgt.clone().addScaledVector(dir,dist);if(indoor)want.y=Math.min(want.y,tgt.y+1.3);if(!v&&PL.pos.y<-1&&PL.pos.z<-318.5)want.y=Math.min(want.y,-0.4);if(inGym)want.y=Math.min(want.y,6.2);
  camPos.lerp(want,Math.min(1,dt*14));if(camPos.distanceTo(want)>dist*1.5)camPos.copy(want);
- camera.position.copy(camPos);camera.lookAt(tgt);player.g.visible=!(PL.veh&&PL.veh.type==='car')&&camPos.distanceTo(tgt)>1.25;
+ // During a tight turn keep the camera outside the avatar and frame the shoulders.
+ if(!v&&camPos.distanceToSquared(tgt)<.36)camPos.copy(tgt).addScaledVector(dir,.6);
+ camera.position.copy(camPos);
+ if(!v&&dist<1.4)camera.lookAt(tgt.x,tgt.y-(1.4-dist)*.22,tgt.z);
+ else camera.lookAt(tgt);
+ player.g.visible=!(PL.veh&&PL.veh.type==='car');
  sky.position.copy(camera.position);sun.position.copy(tgt).add(SUN_OFF);sun.target.position.copy(tgt);rainMat.uniforms.uC.value.copy(camera.position);rain.visible=ST.rain&&PL.pos.x<290&&!(typeof inFM==='function'&&inFM());}
 
