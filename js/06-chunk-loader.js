@@ -40,7 +40,7 @@ const MERGED=[];let mergedT=0;
 const CHUNK={loaded:new Set(),up:0,last:null,vx:0,vz:0,cls:0,next:0,prev:0};
 function classifyMerged(){const bs=new Set(blockers);for(const m of MERGED){const p=m.geometry.attributes.position.array;const n=(p.length/9)|0;let area=0,c=0;const step=Math.max(1,(n/48)|0);
  for(let t=0;t<n;t+=step){const i=t*9;const ax=p[i+3]-p[i],ay=p[i+4]-p[i+1],az=p[i+5]-p[i+2],bx=p[i+6]-p[i],by=p[i+7]-p[i+1],bz=p[i+8]-p[i+2];area+=0.5*Math.hypot(ay*bz-az*by,az*bx-ax*bz,ax*by-ay*bx);c++;}
- m.userData.cls=(bs.has(m)||(c&&area/c>2.5))?'shell':'detail';if(m.userData.cls==='detail'&&!QUALITY.detailShadow)m.castShadow=false;/*小零件不投影，陰影 Draw Calls 少一半*/}CHUNK.cls=1;}
+ m.userData.cls=(bs.has(m)||(c&&area/c>2.5))?'shell':'detail';if(m.userData.cls==='detail'&&!QUALITY.detailShadow&&!LEAF.includes(m.material))m.castShadow=false;/*小零件不投影，陰影 Draw Calls 少一半*/}CHUNK.cls=1;}
 function cullMerged(dt){const cp=camera.position;const jump=CHUNK.last&&Math.hypot(cp.x-CHUNK.last.x,cp.z-CHUNK.last.z)>40;const now=performance.now();if(now<CHUNK.next&&!jump)return;const iv=Math.max(0.05,CHUNK.prev?(now-CHUNK.prev)/1000:0.25);CHUNK.prev=now;CHUNK.next=now+250;/*用真實時間，不受 dt 影響*/
  if(!CHUNK.cls)classifyMerged();
  if(CHUNK.last&&!jump){CHUNK.vx=CHUNK.vx*0.5+0.5*(cp.x-CHUNK.last.x)/iv;CHUNK.vz=CHUNK.vz*0.5+0.5*(cp.z-CHUNK.last.z)/iv;}else{CHUNK.vx=CHUNK.vz=0;}CHUNK.last={x:cp.x,z:cp.z};

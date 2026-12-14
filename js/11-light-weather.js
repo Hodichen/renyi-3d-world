@@ -67,6 +67,7 @@ function applyPreset(){const p=PRESETS[ST.tod];ST.night=p.night;
  rain.visible=ST.rain;rainMat.uniforms.uA.value=p.night>0.5?0.32:0.4;rainMat.uniforms.uCol.value.set(p.night>0.5?'#8f9bb0':'#c3cad3');
  if(bloom){bloom.enabled=ST.bloom;bloom.strength=p.bloom[0];bloom.radius=p.bloom[1];bloom.threshold=p.bloom[2];}
  if(finalPass){const u=finalPass.uniforms;u.uLift.value.set(...p.lift);u.uGain.value.set(...p.gain);u.uGamma.value=p.gamma;u.uSat.value=p.sat*(ST.rain?0.9:1);u.uExpo.value=p.expo;const nt=p.night>0.5;u.uGrain.value=ST.film?(nt?0.085:0.05):0;u.uVig.value=ST.film?(nt?0.58:0.42):0;u.uBlur.value=ST.film?(nt?1:0.6):0;u.uAsp.value=innerWidth/innerHeight;}
+ StreetLight.preset();
  buildEnv(p);
  document.querySelectorAll('[data-tod]').forEach(b=>b.classList.toggle('on',b.dataset.tod===ST.tod));
  bRain.classList.toggle('on',ST.rain);bBloom.classList.toggle('on',ST.bloom);bFilm.classList.toggle('on',ST.film);bSound.classList.toggle('on',ST.sound);
