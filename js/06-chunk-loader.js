@@ -17,7 +17,9 @@ function mergeStatic(root){
  root.updateMatrixWorld(true);const buckets=new Map();const jobs=[];
  root.traverse(o=>{if(!o.isMesh)return;if(o.userData.v53CarPlaceholder){jobs.push({o,rm:1});return;}const g=o.geometry;const mats=Array.isArray(o.material)?o.material:[o.material];
   const pos=g.attributes.position,idx=g.index;const groups=g.groups.length?g.groups:[{start:0,count:idx?idx.count:pos.count,materialIndex:0}];
-  const mw=o.matrixWorld;const tk=Math.floor(mw.elements[12]/128)+','+Math.floor(mw.elements[14]/128);const ks=[];
+  const mw=o.matrixWorld;// Split only dense geometry. Unique signs stay in large batches.
+  const cell=isTouch&&(!mats[0].map||mats[0].map===LEAF_TEX)?48:128;
+  const tk=Math.floor(mw.elements[12]/cell)+','+Math.floor(mw.elements[14]/cell);const ks=[];
   for(const gr of groups){const mat=mats[gr.materialIndex]||mats[0];const pl=plainMat(mat);const key=(pl?'PLAIN'+mat.side:mat.uuid)+'|'+(o.castShadow?1:0)+(o.userData.block?1:0)+'|'+tk;
    let b=buckets.get(key);if(!b){b={mat:pl?vcMat(mat.side):mat,plain:pl,n:0,cast:o.castShadow,block:!!o.userData.block,ck:tk};buckets.set(key,b);}b.n+=gr.count;ks.push({b,c:pl?mat.color:null});}
   jobs.push({o,ks,groups});});
@@ -32,7 +34,7 @@ function mergeStatic(root){
     if(b.U){if(UA){b.U[k*2]=UA[vi*2];b.U[k*2+1]=UA[vi*2+1];}b.S[k]=seed;}}});}
  jobs.length=0;
  for(const b of buckets.values()){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(b.P,3));g.setAttribute('normal',new THREE.BufferAttribute(b.N,3));if(b.U){g.setAttribute('uv',new THREE.BufferAttribute(b.U,2));g.setAttribute('aSeed',new THREE.BufferAttribute(b.S,1));}if(b.C)g.setAttribute('color',new THREE.BufferAttribute(b.C,4,true));b.P=b.N=b.U=b.S=b.C=null;
-  g.computeBoundingSphere();g.computeBoundingBox();const m=new THREE.Mesh(g,b.mat);m.castShadow=b.cast;m.receiveShadow=true;m.userData.chunk=b.ck;root.add(m);if(b.block)blockers.push(m);MERGED.push(m);}}
+  g.computeBoundingSphere();g.computeBoundingBox();const m=new THREE.Mesh(g,b.mat);m.castShadow=b.cast;m.receiveShadow=true;m.userData.chunk=b.ck;if(root===S)m.matrixAutoUpdate=false;root.add(m);if(b.block)blockers.push(m);MERGED.push(m);}}
 const MERGED=[];let mergedT=0;
 /* ===== V88 動態分區載入（Chunk Loading）＋ LOD =====
  每塊 128m×128m（mergeStatic 依此切塊）。離玩家（開車時加上前方預測點）超過視距就不畫，再遠一點就把顯示卡上的資料釋放（只釋放合併後各自獨立的 Geometry，材質和貼圖是共用的，不動）。
@@ -45,8 +47,19 @@ function cullMerged(dt){const cp=camera.position;const jump=CHUNK.last&&Math.hyp
  if(!CHUNK.cls)classifyMerged();
  if(CHUNK.last&&!jump){CHUNK.vx=CHUNK.vx*0.5+0.5*(cp.x-CHUNK.last.x)/iv;CHUNK.vz=CHUNK.vz*0.5+0.5*(cp.z-CHUNK.last.z)/iv;}else{CHUNK.vx=CHUNK.vz=0;}CHUNK.last={x:cp.x,z:cp.z};
  const sp=Math.hypot(CHUNK.vx,CHUNK.vz);const ah=sp>4?Math.min(3,90/sp):0;const ax=cp.x+CHUNK.vx*ah,az=cp.z+CHUNK.vz*ah;/*開車時預先載入前方約 3 秒的路*/
- const V=Math.min(QUALITY.view,(scene.fog?scene.fog.far:400))+30,LD=QUALITY.lod;CHUNK.loaded.clear();let up=0;
- for(const m of MERGED){const b=m.geometry.boundingSphere;let dx=b.center.x-cx0(cp),dz=b.center.z-cp.z;let d=dx*dx+dz*dz;dx=b.center.x-ax;dz=b.center.z-az;d=Math.sqrt(Math.min(d,dx*dx+dz*dz))-b.radius;
+ const V=Math.min(QUALITY.view,(scene.fog?scene.fog.far:400))+(isTouch?8:30),LD=isTouch?({low:28,medium:57}[QUALITY.level]||QUALITY.lod):QUALITY.lod;CHUNK.loaded.clear();let up=0;
+ for(const m of MERGED){
+  let d;
+  if(isTouch){
+    const bb=m.geometry.boundingBox;
+    const x=Math.max(0,bb.min.x-cp.x,cp.x-bb.max.x),z=Math.max(0,bb.min.z-cp.z,cp.z-bb.max.z);
+    const u=Math.max(0,bb.min.x-ax,ax-bb.max.x),v=Math.max(0,bb.min.z-az,az-bb.max.z);
+    d=Math.sqrt(Math.min(x*x+z*z,u*u+v*v));
+  }else{
+    const b=m.geometry.boundingSphere;
+    const x=b.center.x-cp.x,z=b.center.z-cp.z,u=b.center.x-ax,v=b.center.z-az;
+    d=Math.sqrt(Math.min(x*x+z*z,u*u+v*v))-b.radius;
+  }
   let vis=d<V;if(vis&&m.userData.cls==='detail'&&d>LD)vis=false;
   if(vis){m.userData.up=1;CHUNK.loaded.add(m.userData.chunk);}else if(m.userData.up&&d>V+90){m.geometry.dispose();m.userData.up=0;}
   if(m.userData.up)up++;m.visible=vis;}
@@ -70,6 +83,23 @@ function showPed(p,cp){
  if(p.qi===undefined)p.qi=Math.random();
  const limit=(ACTD[QUALITY.level]||60)+25;
  return nearPlayer(x,z)||((x-cp.x)**2+(z-cp.z)**2<limit*limit&&p.qi<QUALITY.npc);
+}
+// Limit camera ray tests to solid geometry near the avatar. Keep the global
+// blocker list intact for interactions and dynamically removed arcade towers.
+const cameraSolids=[],solidAnchor=new THREE.Vector3();
+let solidCount=-1,solidRadius=0;
+function localSolids(origin,range){
+ if(!isTouch)return blockers;
+ if(solidCount===blockers.length&&Math.abs(origin.x-solidAnchor.x)+Math.abs(origin.z-solidAnchor.z)+range<=solidRadius)return cameraSolids;
+ solidAnchor.copy(origin);solidCount=blockers.length;solidRadius=range+=6;
+ cameraSolids.length=0;
+ for(const o of blockers){
+   const b=o.geometry?.boundingBox;
+   if(o.parent===S && b && (b.min.x>origin.x+range||b.max.x<origin.x-range||
+     b.min.z>origin.z+range||b.max.z<origin.z-range))continue;
+   cameraSolids.push(o);
+ }
+ return cameraSolids;
 }
 function cullActors(cp){buildActors();const D=ACTD[QUALITY.level]||60,D2=D*D;
  for(const a of ACTORS){const e=a.o.matrixWorld.elements;const dx=e[12]-cp.x,dz=e[14]-cp.z;const on=nearPlayer(e[12],e[14])||(dx*dx+dz*dz<D2&&a.q<Math.max(0.45,QUALITY.npc));if(on!==a.on){a.on=on;a.o.traverse(c=>c.layers.set(on?0:1));}}

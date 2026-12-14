@@ -5,11 +5,15 @@
 /* ===== 啟動：執行各區域延後的工作 → 合併靜態網格 → 光源、後製（V89 從 19-district-osm.js 搬來，之後新增的區域模組放在 20 之前即可）===== */
 (window.__LATE||[]).forEach(f=>f());liftSchool();StreetLight.landscape();Avenue.build();mergeStatic(S);buildLightFX();setupComposer();applyPreset();drawMapBg();
 // V58: 先把所有貼圖和 shader 送進顯示卡（分批，不卡畫面），走進店裡時就不會因為第一次看到新貼圖而卡一下
-{const TX=new Set();scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms)for(const k of['map','emissiveMap','normalMap','roughnessMap','alphaMap','aoMap'])if(m[k]&&m[k].isTexture)TX.add(m[k]);});
+if(!isTouch){const TX=new Set();scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms)for(const k of['map','emissiveMap','normalMap','roughnessMap','alphaMap','aoMap'])if(m[k]&&m[k].isTexture)TX.add(m[k]);});
  const list=[...TX];let i=0;const step=()=>{const t0=performance.now();while(i<list.length&&performance.now()-t0<8){try{renderer.initTexture(list[i]);}catch(_){}i++;}if(i<list.length)setTimeout(step,16);};setTimeout(step,200);
  setTimeout(()=>{try{renderer.compile(scene,camera);}catch(_){}},600);}
 // Real cars only: expand nearby GLB display without burdening tablets.
 CARRIG.max=isTouch?16:27;CARRIG.range=isTouch?62:92;
+ if(isTouch){
+   scene.matrixAutoUpdate=false;
+   applyActorBudget(QUALITY.level);
+ }
 v53VehicleGrounding();v52LoadBikeModels();
 PL.pos.y=groundY(PL.pos.x,PL.pos.z);camYaw=PL.rot+Math.PI;camPos.set(PL.pos.x,PL.pos.y+4,PL.pos.z+7);
 
@@ -21,7 +25,7 @@ for(const id of['ttStart','ttDesign','ttDay'])document.getElementById(id).disabl
  * Audio starts ONLY after a user click (browser autoplay policy).
  * No licensed tracks or external media files.
  */
-const GAME_META={version:'V96.1',updated:'2026/12/14',feature:'修正主角靠牆、畫質切換與近距離人物消失'};
+const GAME_META={version:'V96.2',updated:'2026/12/14',feature:'平板走路、雨夜效能與鏡頭平滑'};
 window.GAME_META=GAME_META;
 document.getElementById('ttBuildVersion').textContent=GAME_META.version;
 document.getElementById('ttBuildDate').textContent='更新日期｜'+GAME_META.updated;

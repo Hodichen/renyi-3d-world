@@ -4,14 +4,20 @@
  */
 /* ===== V88 效能管理：套用畫質、自動調整、效能監控面板 ===== */
 function applyQuality(level){const q=QPRESETS[level];if(!q)return;Object.assign(QUALITY,q,{level});
+ applyActorBudget(level);
  PR=Math.min(devicePixelRatio,q.pr);renderer.setPixelRatio(PR);if(composer)composer.setPixelRatio(PR);dispatchEvent(new Event('resize'));
  sun.castShadow=q.shadow>0;if(q.shadow>0&&sun.shadow.mapSize.x!==q.shadow){sun.shadow.mapSize.set(q.shadow,q.shadow);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}
  try{applyPreset();}catch(_){}CHUNK.next=0;qUI();}
 function setQualityMode(mode){QUALITY.mode=mode;try{localStorage.setItem('sc_quality',mode);}catch(_){}const texChange=mode!=='auto'&&QPRESETS[mode].tex!==QUALITY.texScale;applyQuality(mode==='auto'?(isTouch?'medium':'high'):mode);if(texChange)qNote('貼圖解析度會在重新載入後套用');}
-const PERF={acc:0,frames:0,fps:0,t:0,n:0,good:0,cool:5};
+const PERF={acc:0,frames:0,fps:0,t:0,n:0,good:0,cool:isTouch?1.5:5};
 function perfTick(rdt){if(!(rdt>0&&rdt<1))return;PERF.acc+=rdt;PERF.frames++;if(PERF.acc>=0.5){PERF.fps=PERF.frames/PERF.acc;PERF.acc=0;PERF.frames=0;perfPanel();}
- if(!started||QUALITY.mode!=='auto')return;PERF.t+=rdt;PERF.n++;PERF.cool-=rdt;if(PERF.t<3)return;const f=PERF.n/PERF.t;PERF.t=0;PERF.n=0;if(PERF.cool>0)return;
+ if(!started||QUALITY.mode!=='auto')return;PERF.t+=rdt;PERF.n++;PERF.cool-=rdt;if(PERF.t<(isTouch&&QUALITY.level==='medium'?1.5:3))return;const f=PERF.n/PERF.t;PERF.t=0;PERF.n=0;if(PERF.cool>0)return;
  const i=QORDER.indexOf(QUALITY.level),max=isTouch?2:3;
+ if(isTouch&&i===0&&f<21&&PR>.56){
+   PR=Math.max(.55,PR-.1);renderer.setPixelRatio(PR);
+   if(composer)composer.setPixelRatio(PR);
+   PERF.cool=4;PERF.good=0;return;
+ }
  if(f<QUALITY.target*0.85&&i>0){applyQuality(QORDER[i-1]);PERF.cool=6;PERF.good=0;}
  else if(f>QUALITY.target*1.12&&i<max){if(++PERF.good>=3){applyQuality(QORDER[i+1]);PERF.cool=8;PERF.good=0;}}else PERF.good=0;}
 const perfEl=document.createElement('div');perfEl.id='perfPanel';perfEl.style.cssText='position:fixed;top:70px;left:8px;z-index:9000;font:12px/1.45 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.62);color:#b8f5b0;padding:6px 9px;border-radius:6px;white-space:pre;pointer-events:none;display:none';document.body.appendChild(perfEl);
@@ -26,3 +32,11 @@ qBtn.onclick=e=>{e.stopPropagation();qMenu.style.display=qMenu.style.display==='
 addEventListener('keydown',e=>{if(e.key==='F3'){e.preventDefault();togglePerf();}});
 try{if(localStorage.getItem('sc_perf')==='1')perfEl.style.display='block';}catch(_){}qUI();
 window.__perf={applyQuality,setQualityMode,togglePerf,CHUNK,PERF};
+
+function applyActorBudget(level){
+ if(isTouch){
+   const low=level==='low', mid=level==='medium';
+   NPC_RIG.max=low?5:mid?9:18;NPC_RIG.range=low?22:mid?30:42;
+   CARRIG.max=low?6:mid?10:16;CARRIG.range=low?32:mid?44:62;
+ }
+}

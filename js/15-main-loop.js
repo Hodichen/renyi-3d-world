@@ -6,8 +6,14 @@
 //  主迴圈
 // =====================================================================
 let last=performance.now(),frame=0,time=0,started=false,perfT=0,perfN=0,perfDone=false;
-function loop(now){requestAnimationFrame(loop);const rawDt=(now-last)/1000;const dt=Math.min(0.05,rawDt);last=now;perfTick(rawDt);renderer.info.reset();time+=dt;frame++;liftRestore();
- if(started){updatePlayer(dt);updateBattle(dt);}if(typeof rigTick==='function')rigTick(dt);v53RefreshCarVisuals();v53DecorScooterTick(frame);if(!started&&typeof titleCam==='function')titleCam(dt);
+function loop(now){requestAnimationFrame(loop);const rawDt=(now-last)/1000;// Split slow on-foot frames into short collision steps. Never catch up after a tab switch.
+ const walking=started&&!PL.veh&&!PL.sit&&!AIM&&!BATTLE&&!DESIGN&&!window.__TAXI;
+ const dt=rawDt>.3?1/60:Math.min(walking ? .125:.05,Math.max(0,rawDt));last=now;perfTick(rawDt);renderer.info.reset();time+=dt;frame++;liftRestore();
+ if(started){
+   const steps=walking?Math.max(1,Math.ceil(dt/.034)):1;
+   for(let i=0;i<steps;i++)updatePlayer(dt/steps);
+   updateBattle(dt);
+ }if(typeof rigTick==='function')rigTick(dt);v53RefreshCarVisuals();v53DecorScooterTick(frame);if(!started&&typeof titleCam==='function')titleCam(dt);
  const camP=camera.position;
  updateAI(dt,camP);v52WheelTick(dt);updatePeds(dt,camP,frame);if(started)v50PhysicsTick(dt);v54WheelGroundTick(frame);updateSchool(dt,camP,time);updateXinbei(dt,time,camP);updateInteract(dt);for(let i=0;i<(window.__LIFE_X||1);i++)updateSchoolLife(dt,time);if(window.__TICKS)for(const f of window.__TICKS)f(dt,time);cullMerged(dt);if(isTouch){renderer.shadowMap.autoUpdate=false;if(frame%3===0)renderer.shadowMap.needsUpdate=true;}updateCamera(dt);StreetLight.frameUpdate(time);updateLightFX(camP,frame);
  rainMat.uniforms.uT.value=time;if(finalPass)finalPass.uniforms.uTime.value=time;
@@ -19,7 +25,9 @@ function loop(now){requestAnimationFrame(loop);const rawDt=(now-last)/1000;const
   if(isTouch)document.getElementById('tbVeh').textContent=PL.sit?'起立':PL.veh?'下車':(nearestInteract()?'互動':'上車');
   if(AC&&ST.sound){let nv=0;for(const v of vehicles){if(v.ai&&!v.active)continue;const d=Math.hypot(v.pos.x-camP.x,v.pos.z-camP.z);if(v.speed>1)nv+=(v.type==='car'?1:0.7)*Math.min(1,25/(d*d+4));}updateAudio(nv);}}
  if(false&&started&&!perfDone){/*V88：改由效能管理自動調整*/perfT+=dt;perfN++;if(perfT>5){perfDone=true;if(perfN/perfT<28&&PR>1){PR=1;renderer.setPixelRatio(PR);if(composer){composer.setPixelRatio(PR);composer.setSize(innerWidth,innerHeight);}}}}
- liftApply(dt);if(composer)composer.render(dt);else renderer.render(scene,camera);}
+ liftApply(dt);
+ const direct=isTouch&&QUALITY.level==='low'&&!ST.film&&!ST.bloom;
+ if(composer&&!direct)composer.render(dt);else renderer.render(scene,camera);}
 
 // ===================== 學習區墊高：所有大樓（含走廊）都在 1.2 公尺高的基座上，用樓梯上下；中庭和操場在下面 =====================
 const LIFT=1.2;

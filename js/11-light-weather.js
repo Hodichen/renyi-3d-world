@@ -31,7 +31,7 @@ const rainMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,unifor
 let rain;
 {const pos=new Float32Array(RAIN_N*6),ao=new Float32Array(RAIN_N*8);for(let i=0;i<RAIN_N;i++){const o=[rnd(),rnd(),rnd(),rnd()];pos[i*6+4]=1;for(let k=0;k<2;k++)ao.set(o,i*8+k*4);}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('aO',new THREE.BufferAttribute(ao,4));rain=new THREE.LineSegments(g,rainMat);rain.frustumCulled=false;scene.add(rain);}
-const PLIGHTS=[];for(let i=0;i<6;i++){const l=new THREE.PointLight(0xffd8a0,0,20,2);scene.add(l);PLIGHTS.push(l);}
+const PLIGHTS=[];for(let i=0;i<(isTouch?3:6);i++){const l=new THREE.PointLight(0xffd8a0,0,20,2);scene.add(l);PLIGHTS.push(l);}
 
 // =====================================================================
 //  時間與天氣
@@ -53,7 +53,7 @@ let composer=null,bloom=null,finalPass=null;
 function applyPreset(){const p=PRESETS[ST.tod];ST.night=p.night;
  sky.material.uniforms.top.value.set(p.top);sky.material.uniforms.bot.value.set(p.bot);sky.material.uniforms.glow.value.set(p.glow);
  const fogC=new THREE.Color(p.fog);if(ST.rain)fogC.lerp(new THREE.Color(ST.tod==='day'?'#9aa4ad':'#20252e'),0.45);
- scene.fog.color.copy(fogC);scene.background.copy(fogC);scene.fog.far=Math.min(QUALITY.view,p.fogF*(ST.rain?0.7:1));scene.fog.near=Math.min(p.fogN*(ST.rain?0.6:1),scene.fog.far*0.45);camera.far=Math.min(1400,QUALITY.view+260);camera.updateProjectionMatrix();/*V88：看多遠由畫質決定*/
+ scene.fog.color.copy(fogC);scene.background.copy(fogC);scene.fog.far=Math.min(isTouch&&QUALITY.level==='low'?110:QUALITY.view,p.fogF*(ST.rain?0.7:1));scene.fog.near=Math.min(p.fogN*(ST.rain?0.6:1),scene.fog.far*0.45);camera.far=Math.min(1400,QUALITY.view+260);camera.updateProjectionMatrix();/*V88：看多遠由畫質決定*/
  if(ST.rain&&ST.tod==='day'){sky.material.uniforms.top.value.set('#7d8996');sky.material.uniforms.bot.value.set('#a9b2ba');}
  hemi.color.set(p.hs);hemi.groundColor.set(p.hg);hemi.intensity=p.hemi*(ST.rain&&ST.tod==='day'?0.92:1);
  sun.color.set(p.sun);sun.intensity=p.sunI*(ST.rain?0.35:1)*(1-((typeof V50_REAL!=='undefined'&&V50_REAL.auto)?V50_REAL.cloud:0)*.5);SUN_OFF.set(...p.dir);
@@ -64,6 +64,7 @@ function applyPreset(){const p=PRESETS[ST.tod];ST.night=p.night;
  poolMat.opacity=p.night;
  for(const w of WET){w.m.roughness=ST.rain?w.wet:w.dry;w.m.envMapIntensity=ST.rain?(p.night>0.5?1.1:0.8):0.3;w.m.color.setScalar(ST.rain?0.72:1);}
  ROAD.roughnessMap=ST.rain?T_PUDDLE:null;ROAD.needsUpdate=true;
+ if(isTouch)rain.geometry.setDrawRange(0,QUALITY.level==='low'?2200:5200);
  rain.visible=ST.rain;rainMat.uniforms.uA.value=p.night>0.5?0.32:0.4;rainMat.uniforms.uCol.value.set(p.night>0.5?'#8f9bb0':'#c3cad3');
  if(bloom){bloom.enabled=ST.bloom;bloom.strength=p.bloom[0];bloom.radius=p.bloom[1];bloom.threshold=p.bloom[2];}
  if(finalPass){const u=finalPass.uniforms;u.uLift.value.set(...p.lift);u.uGain.value.set(...p.gain);u.uGamma.value=p.gamma;u.uSat.value=p.sat*(ST.rain?0.9:1);u.uExpo.value=p.expo;const nt=p.night>0.5;u.uGrain.value=ST.film?(nt?0.085:0.05):0;u.uVig.value=ST.film?(nt?0.58:0.42):0;u.uBlur.value=ST.film?(nt?1:0.6):0;u.uAsp.value=innerWidth/innerHeight;}
@@ -82,7 +83,7 @@ const FinalShader={uniforms:{tDiffuse:{value:null},uTime:{value:0},uGrain:{value
  c+=(rnd(vUv*vec2(1733.,977.)+fract(uTime*7.13))-.5)*uGrain;gl_FragColor=vec4(clamp(c,0.,1.),1.);}`};
 function setupComposer(){if(!THREE.EffectComposer||!THREE.UnrealBloomPass||!THREE.ShaderPass||!THREE.RenderPass)return;
  try{const size=renderer.getDrawingBufferSize(new THREE.Vector2());let rt;
-  if(renderer.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget){rt=new THREE.WebGLMultisampleRenderTarget(size.x,size.y,{format:THREE.RGBAFormat});rt.samples=4;}else rt=new THREE.WebGLRenderTarget(size.x,size.y,{format:THREE.RGBAFormat});
+  if(!isTouch&&renderer.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget){rt=new THREE.WebGLMultisampleRenderTarget(size.x,size.y,{format:THREE.RGBAFormat});rt.samples=4;}else rt=new THREE.WebGLRenderTarget(size.x,size.y,{format:THREE.RGBAFormat});
   composer=new THREE.EffectComposer(renderer,rt);composer.addPass(new THREE.RenderPass(scene,camera));
   bloom=new THREE.UnrealBloomPass(new THREE.Vector2(size.x/2,size.y/2),0.9,0.55,0.5);composer.addPass(bloom);
   finalPass=new THREE.ShaderPass(FinalShader);composer.addPass(finalPass);composer.setPixelRatio(PR);composer.setSize(innerWidth,innerHeight);}catch(err){console.warn('composer off',err);composer=null;bloom=null;finalPass=null;}}

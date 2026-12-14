@@ -200,9 +200,9 @@ function updateCamera(dt){if(FREECAM){camera.position.set(...FREECAM[0]);camera.
  const indoor=!v&&((PL.pos.x>290)||(typeof inFM==='function'&&inFM())||(PL.pos.y<-0.6)||(PL.pos.x>-29&&PL.pos.x<25&&PL.pos.z>BZ1-0.5&&PL.pos.z<BZ2+0.5)||(PL.pos.x>5&&PL.pos.x<25&&PL.pos.z>-319&&PL.pos.z<-307)||(PL.pos.y>4.2&&Math.abs(PL.pos.x)<12.5&&PL.pos.z>-319&&PL.pos.z<-307)||(PL.pos.x>25&&PL.pos.x<41&&PL.pos.z>-256&&PL.pos.z<-213));const inGym=!v&&insideGym();
  let dist=v?camDistCar:(indoor?Math.min(camDist,4.2):camDist);const pitch=(indoor||(!v&&insideGym()))?Math.min(camPitch,0.32):camPitch;
  const dir=tmpV2.set(Math.sin(camYaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(camYaw)*Math.cos(pitch));
- raycaster.set(tgt,dir);raycaster.far=dist+0.3;const hits=raycaster.intersectObjects(blockers,false);if(hits.length)dist=Math.max(0.6,hits[0].distance-0.35);
+ raycaster.set(tgt,dir);raycaster.far=dist+0.3;const hits=raycaster.intersectObjects(localSolids(tgt,dist+1),false);if(hits.length)dist=Math.max(0.6,hits[0].distance-0.35);
  if(inGym)dist=Math.min(dist,7);const want=tgt.clone().addScaledVector(dir,dist);if(indoor)want.y=Math.min(want.y,tgt.y+1.3);if(!v&&PL.pos.y<-1&&PL.pos.z<-318.5)want.y=Math.min(want.y,-0.4);if(inGym)want.y=Math.min(want.y,6.2);
- camPos.lerp(want,Math.min(1,dt*14));if(camPos.distanceTo(want)>dist*1.5)camPos.copy(want);
+ camPos.lerp(want,1-Math.exp(-18*dt));if(camPos.distanceTo(want)>dist*1.5)camPos.copy(want);
  // During a tight turn keep the camera outside the avatar and frame the shoulders.
  if(!v&&camPos.distanceToSquared(tgt)<.36)camPos.copy(tgt).addScaledVector(dir,.6);
  camera.position.copy(camPos);
