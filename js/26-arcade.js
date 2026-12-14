@@ -1,4 +1,4 @@
-// Opt-in arcade effects. All state is local to one play session.
+// Default arcade effects. All state is local to one play session.
 const Arcade=(()=>{
  const wand=new THREE.Group();
  const glow=new THREE.MeshBasicMaterial({color:0xffffff});
@@ -18,13 +18,13 @@ const Arcade=(()=>{
    for(let i=0;i<3;i++){loops[i].visible=i<=slot;loops[i].rotation.y=clock*2+i*1.047;}
  }
  const items=[
-   {name:'衝擊波',color:0xff9260,delay:1.1,power:1,radius:8,tip:'震倒周圍路人，震裂牆面'},
+   {name:'衝擊波',color:0xff9260,delay:1.1,power:1,radius:8,tip:'施放震倒路人、震裂牆面｜1–3 切換'},
    {name:'泡泡棒',color:0x52e7ff,delay:1.6,power:0,radius:12,tip:'泡泡困住附近路人 3 秒'},
    {name:'重力球',color:0xc197ff,delay:3.2,power:2,radius:10,tip:'碎片先浮起再落下，建築損傷加倍'}
  ];
  const panel=document.createElement('div');
  panel.id='arcade';panel.hidden=true;
- panel.innerHTML='<div id="arcGear"></div><button id="arcFire"></button><button id="arcUndo">復原</button><button id="arcOff">退出</button>';
+ panel.innerHTML='<div id="arcGear"></div><button id="arcFire"></button><button id="arcUndo">復原</button><button id="arcOff">收起</button>';
  document.body.append(panel);
  const style=document.createElement('style');
  style.textContent=`
@@ -34,13 +34,14 @@ const Arcade=(()=>{
  #arcade #arcFire{min-width:105px;color:#121621;background:var(--arc)}
  #arcade button[aria-pressed=true]{border-color:var(--arc);color:var(--arc)}
  #arcade button:disabled{opacity:.58}
- @media(pointer:coarse),(max-width:760px){#arcade{bottom:190px}}
+ @media(pointer:coarse),(max-width:760px){#arcade{bottom:154px}}
+ @media(max-width:540px){#arcade{white-space:normal;width:260px;text-align:center}#arcGear{display:block}}
  @media(max-width:390px){#arcade button{font-size:13px;padding:4px 7px}}
  @media(max-height:500px){#arcade{bottom:57px}#arcade button{min-height:32px;padding:4px 6px;font-size:12px}}
  `;
  document.head.append(style);
  const fire=panel.querySelector('#arcFire'),gear=panel.querySelector('#arcGear');
- let active=false,slot=0,clock=0,elapsed=0;
+ let autoEquip=true,active=false,slot=0,clock=0,elapsed=0;
  const ready=[0,0,0],effects=[],marked=new Map(),marks=[];
  const random=mulberry32(962),cube=new THREE.BoxGeometry(1,1,1);
  const bubble=new THREE.SphereGeometry(1,16,10),ring=new THREE.RingGeometry(.91,1,48);
@@ -107,9 +108,9 @@ const Arcade=(()=>{
      PL.pos.set(10.5,groundY(10.5,124),124);PL.rot=Math.PI/2;camYaw=-Math.PI/2;
      camPitch=.04;PL.vy=0;PL.vel={x:0,z:0};PL.onGround=true;
    }
-   active=true;panel.hidden=false;select(0);
+   autoEquip=true;active=true;panel.hidden=false;select(0);
  }
- function exit(){if(wand.parent)wand.parent.remove(wand);reset();active=false;panel.hidden=true;}
+ function exit(){autoEquip=false;if(wand.parent)wand.parent.remove(wand);reset();active=false;panel.hidden=true;}
  function wallDamage(origin,dir,item){
    const ray=new THREE.Raycaster(origin,dir,0,20);
    const hit=ray.intersectObjects(blockers.filter(o=>o.visible),false).find(h=>Math.abs(h.face.normal.y)<.45);
@@ -162,8 +163,9 @@ const Arcade=(()=>{
    toast([status,hits?'影響 '+hits+' 位路人':''].filter(Boolean).join('　')||item.tip,1.45);
  }
  function tick(dt){
+   if(!active&&autoEquip&&available())enter(false);
    if(!active)return;
-   if(PL.veh||BATTLE||AIM||window.__TAXI||PL.sit){exit();return;}
+   if(PL.veh||BATTLE||AIM||window.__TAXI||PL.sit){if(wand.parent)wand.parent.remove(wand);panel.hidden=true;return;}
    panel.hidden=!available();
    equip();clock+=dt;elapsed+=dt;if(elapsed>.08){refresh();elapsed=0;}
    for(const [p,e] of marked)if(clock>=e.end)restorePed(p,e);
@@ -195,6 +197,7 @@ const Arcade=(()=>{
  items.forEach((item,i)=>{const b=document.createElement('button');b.textContent=(i+1)+' '+item.name;b.onclick=()=>select(i);gear.append(b);});
  fire.onclick=cast;panel.querySelector('#arcUndo').onclick=reset;panel.querySelector('#arcOff').onclick=exit;
  window.addEventListener('keydown',e=>{
+   if(!active&&e.code==='KeyF'&&!e.repeat&&available()){enter(false);return;}
    if(!active||e.repeat||e.ctrlKey||e.altKey||e.metaKey||!available())return;
    if(e.code==='Escape')exit();
    if(e.code==='KeyF')cast();

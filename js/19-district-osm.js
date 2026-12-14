@@ -30,11 +30,12 @@
  // 自強路四段 接到 V76 的自強路（x=-345, z=ZQ）
  for(const r of RD)if(r.n==='自強路四段'){const e=r.pts[r.pts.length-1];if(e[0]>-350){e[0]=-345;e[1]=ZQ;}}
  // 五華街北段（溪尾街以北，直線 x=-318）
- RD.push({c:'t',n:'五華街',hw:7,sw:4,k:'mid',pts:[[WX,-395],[WX,ZMIN+1]],noBld:0,north:1});
+ RD.push({c:'t',n:'五華街',hw:7,sw:4,k:'mid',pts:[[WX,-392],[WX,ZMIN+1]],noBld:0,north:1});
  // ---- 先畫進格子 ----
  for(const r of RD)for(let i=0;i+1<r.pts.length;i++){segRast(r.pts[i],r.pts[i+1],r.hw+r.sw+0.3,OCC,1);segRast(r.pts[i],r.pts[i+1],r.hw,CAR,1);}
  const CID=new Uint16Array(GW*GH);{const ORD={main:0,mid:1,res:2,lane:3};RD.forEach((r,i)=>r.id=i+1);for(const r of [...RD].sort((a,b)=>ORD[a.k]-ORD[b.k]))for(let i=0;i+1<r.pts.length;i++){const a=r.pts[i],b=r.pts[i+1],R2=r.hw+0.2;const x0=Math.floor(Math.min(a[0],b[0])-R2),x1=Math.ceil(Math.max(a[0],b[0])+R2),z0=Math.floor(Math.min(a[1],b[1])-R2),z1=Math.ceil(Math.max(a[1],b[1])+R2);const dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;
   for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const px=x+0.5,pz=z+0.5;let t=((px-a[0])*dx+(pz-a[1])*dz)/L2;t=t<0?0:t>1?1:t;const qx=a[0]+dx*t-px,qz=a[1]+dz*t-pz;if(qx*qx+qz*qz<=R2*R2){const k=oi(px,pz);if(k>=0&&!CID[k])CID[k]=r.id;}}}}
+ const roadNames=RD.map(r=>r.n);window.streetAt98=(x,z)=>roadNames[CID[oi(x,z)]-1]||'';
  // ---- 畫路面 ----
  const YK={main:0.019,mid:0.017,res:0.015,lane:0.013};
  const disc=(x,z,r,mat,y)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(r,14),mat);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;S.add(m);};
@@ -43,7 +44,7 @@
   for(const s of segs(r)){flat((s.a[0]+s.b[0])/2,(s.a[1]+s.b[1])/2,2*r.hw,s.L,mat,y,s.ry);
    const hw=r.hw;mapPolys.push([[[s.a[0]-s.uz*hw,s.a[1]+s.ux*hw],[s.a[0]+s.uz*hw,s.a[1]-s.ux*hw],[s.b[0]+s.uz*hw,s.b[1]-s.ux*hw],[s.b[0]-s.uz*hw,s.b[1]+s.ux*hw]],r.k==='lane'?'#6a6e74':'#55595f']);}
   for(let i=1;i+1<r.pts.length;i++)disc(r.pts[i][0],r.pts[i][1],r.hw,mat,y);}
- {const r=RD[RD.length-1];flat(WX,(r.pts[0][1]+r.pts[1][1])/2,14,r.pts[0][1]-r.pts[1][1],ASP,0.014);mapRects.push([WX-7,ZMIN,WX+7,-395,'#55595f']);lineZ(WX,ZMIN,-395,0.15,P_YEL);for(const s of[-1,1])lineZ(WX+s*6.6,ZMIN,-395,0.12,P_RED);}
+ {const r=RD[RD.length-1];flat(WX,(r.pts[0][1]+r.pts[1][1])/2,14,r.pts[0][1]-r.pts[1][1],ASP,0.014);mapRects.push([WX-7,ZMIN,WX+7,-392,'#55595f']);lineZ(WX,ZMIN,-392,0.15,P_YEL);for(const s of[-1,1])lineZ(WX+s*6.6,ZMIN,-392,0.12,P_RED);}
  // ---- 標線：大路中間雙黃線、車道虛線；巷子兩邊紅／白線 ----
  const LINEW=new THREE.MeshBasicMaterial({color:'#eeeeea'}),LINEY=new THREE.MeshBasicMaterial({color:'#f2c230'}),LINER=new THREE.MeshBasicMaterial({color:'#c8302a'});
  for(const r of RD){if(r.north)continue;const y=YK[r.k]+0.006;
