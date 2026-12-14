@@ -18,7 +18,7 @@ function mergeStatic(root){
  root.traverse(o=>{if(!o.isMesh)return;if(o.userData.v53CarPlaceholder){jobs.push({o,rm:1});return;}const g=o.geometry;const mats=Array.isArray(o.material)?o.material:[o.material];
   const pos=g.attributes.position,idx=g.index;const groups=g.groups.length?g.groups:[{start:0,count:idx?idx.count:pos.count,materialIndex:0}];
   const mw=o.matrixWorld;// Split only dense geometry. Unique signs stay in large batches.
-  const cell=isTouch&&(!mats[0].map||mats[0].map===LEAF_TEX)?48:128;
+  const cell=isTouch&&(!mats[0].map||mats[0].map===LEAF_TEX||mats[0].userData.twig)?48:128;
   const tk=Math.floor(mw.elements[12]/cell)+','+Math.floor(mw.elements[14]/cell);const ks=[];
   for(const gr of groups){const mat=mats[gr.materialIndex]||mats[0];const pl=plainMat(mat);const key=(pl?'PLAIN'+mat.side:mat.uuid)+'|'+(o.castShadow?1:0)+(o.userData.block?1:0)+'|'+tk;
    let b=buckets.get(key);if(!b){b={mat:pl?vcMat(mat.side):mat,plain:pl,n:0,cast:o.castShadow,block:!!o.userData.block,ck:tk};buckets.set(key,b);}b.n+=gr.count;ks.push({b,c:pl?mat.color:null});}
@@ -47,7 +47,7 @@ function cullMerged(dt){const cp=camera.position;const jump=CHUNK.last&&Math.hyp
  if(!CHUNK.cls)classifyMerged();
  if(CHUNK.last&&!jump){CHUNK.vx=CHUNK.vx*0.5+0.5*(cp.x-CHUNK.last.x)/iv;CHUNK.vz=CHUNK.vz*0.5+0.5*(cp.z-CHUNK.last.z)/iv;}else{CHUNK.vx=CHUNK.vz=0;}CHUNK.last={x:cp.x,z:cp.z};
  const sp=Math.hypot(CHUNK.vx,CHUNK.vz);const ah=sp>4?Math.min(3,90/sp):0;const ax=cp.x+CHUNK.vx*ah,az=cp.z+CHUNK.vz*ah;/*開車時預先載入前方約 3 秒的路*/
- const V=Math.min(QUALITY.view,(scene.fog?scene.fog.far:400))+(isTouch?8:30),LD=isTouch?({low:28,medium:57}[QUALITY.level]||QUALITY.lod):QUALITY.lod;CHUNK.loaded.clear();let up=0;
+ const V=Math.min(QUALITY.view,(scene.fog?scene.fog.far:400))+(isTouch?8:30),LD=isTouch?({low:QUALITY.tight?30:42,medium:60}[QUALITY.level]||QUALITY.lod):QUALITY.lod;CHUNK.loaded.clear();let up=0;
  for(const m of MERGED){
   let d;
   if(isTouch){
@@ -60,7 +60,14 @@ function cullMerged(dt){const cp=camera.position;const jump=CHUNK.last&&Math.hyp
     const x=b.center.x-cp.x,z=b.center.z-cp.z,u=b.center.x-ax,v=b.center.z-az;
     d=Math.sqrt(Math.min(x*x+z*z,u*u+v*v))-b.radius;
   }
-  let vis=d<V;if(vis&&m.userData.cls==='detail'&&d>LD)vis=false;
+  let vis=d<V;
+  if(isTouch&&m.material.userData.twig)vis=d<Math.min(LD,34);
+  else if(vis&&m.userData.cls==='detail'&&d>LD){
+    // Keep crowns with their trunks, and retain large facade surfaces through the fog.
+    const bb=m.geometry.boundingBox;
+    vis=isTouch&&(m.material.map===LEAF_TEX||m.material===TRUNK||m.material===TRUNK2||
+      (bb.max.y-bb.min.y>9&&m.geometry.attributes.position.count<600));
+  }
   if(vis){m.userData.up=1;CHUNK.loaded.add(m.userData.chunk);}else if(m.userData.up&&d>V+90){m.geometry.dispose();m.userData.up=0;}
   if(m.userData.up)up++;m.visible=vis;}
  CHUNK.up=up;cullActors(cp);}

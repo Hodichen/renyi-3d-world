@@ -3,7 +3,7 @@
  * 全部模組都是一般 <script>（不是 ES module），共用全域變數；載入順序寫在 index.html。
  */
 /* ===== V88 效能管理：套用畫質、自動調整、效能監控面板 ===== */
-function applyQuality(level){const q=QPRESETS[level];if(!q)return;Object.assign(QUALITY,q,{level});
+function applyQuality(level){const q=QPRESETS[level];if(!q)return;Object.assign(QUALITY,q,{level,tight:false});
  applyActorBudget(level);
  PR=Math.min(devicePixelRatio,q.pr);renderer.setPixelRatio(PR);if(composer)composer.setPixelRatio(PR);dispatchEvent(new Event('resize'));
  sun.castShadow=q.shadow>0;if(q.shadow>0&&sun.shadow.mapSize.x!==q.shadow){sun.shadow.mapSize.set(q.shadow,q.shadow);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}
@@ -13,10 +13,10 @@ const PERF={acc:0,frames:0,fps:0,t:0,n:0,good:0,cool:isTouch?1.5:5};
 function perfTick(rdt){if(!(rdt>0&&rdt<1))return;PERF.acc+=rdt;PERF.frames++;if(PERF.acc>=0.5){PERF.fps=PERF.frames/PERF.acc;PERF.acc=0;PERF.frames=0;perfPanel();}
  if(!started||QUALITY.mode!=='auto')return;PERF.t+=rdt;PERF.n++;PERF.cool-=rdt;if(PERF.t<(isTouch&&QUALITY.level==='medium'?1.5:3))return;const f=PERF.n/PERF.t;PERF.t=0;PERF.n=0;if(PERF.cool>0)return;
  const i=QORDER.indexOf(QUALITY.level),max=isTouch?2:3;
- if(isTouch&&i===0&&f<21&&PR>.56){
-   PR=Math.max(.55,PR-.1);renderer.setPixelRatio(PR);
-   if(composer)composer.setPixelRatio(PR);
-   PERF.cool=4;PERF.good=0;return;
+ // Keep a one-CSS-pixel floor. Adjust background range with hysteresis.
+ if(isTouch&&i===0){
+   if(f<23&&!QUALITY.tight){QUALITY.tight=true;CHUNK.next=0;PERF.cool=4;}
+   else if(f>32&&QUALITY.tight){QUALITY.tight=false;CHUNK.next=0;PERF.cool=4;return;}
  }
  if(f<QUALITY.target*0.85&&i>0){applyQuality(QORDER[i-1]);PERF.cool=6;PERF.good=0;}
  else if(f>QUALITY.target*1.12&&i<max){if(++PERF.good>=3){applyQuality(QORDER[i+1]);PERF.cool=8;PERF.good=0;}}else PERF.good=0;}

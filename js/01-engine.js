@@ -17,7 +17,7 @@ if(IS_APPLE_WEBKIT){try{window.createImageBitmap=undefined;}catch(_){}}
  THREE.DefaultLoadingManager.onError=u=>console.warn('[三重漫遊] 資源載入失敗：',u);})();
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:!!window.__TOPSHOT});
 /* ===== V88 效能管理：畫質等級（低／中／高／超高／自動）===== */
-const QPRESETS={low:{name:'低',view:170,lod:70,shadow:0,tex:0.5,pr:0.75,npc:0.35,car:0.35},medium:{name:'中',view:260,lod:110,shadow:1024,tex:isTouch?0.75:1,pr:1,npc:0.65,car:0.65},high:{name:'高',view:380,lod:170,shadow:2048,tex:1,pr:1.4,npc:1,car:1},ultra:{name:'超高',view:560,lod:280,shadow:4096,tex:1,pr:2,npc:1,car:1,detailShadow:1}};
+const QPRESETS={low:{name:'低',view:170,lod:70,shadow:0,tex:isTouch?0.75:0.5,pr:1,npc:0.35,car:0.35},medium:{name:'中',view:260,lod:110,shadow:1024,tex:isTouch?0.75:1,pr:1,npc:0.65,car:0.65},high:{name:'高',view:380,lod:170,shadow:2048,tex:1,pr:1.4,npc:1,car:1},ultra:{name:'超高',view:560,lod:280,shadow:4096,tex:1,pr:2,npc:1,car:1,detailShadow:1}};
 const QORDER=['low','medium','high','ultra'];
 const ACTD={low:40,medium:58,high:85,ultra:115};const VEHD=()=>({low:28,medium:38,high:52,ultra:70})[QUALITY.level]||52;
 const QUALITY=(()=>{let mode='auto';try{mode=localStorage.getItem('sc_quality')||'auto';}catch(_){}if(mode!=='auto'&&!QPRESETS[mode])mode='auto';const level=mode==='auto'?(isTouch?'medium':'high'):mode;const q=Object.assign({mode,level,target:isTouch?30:60},QPRESETS[level]);q.texScale=q.tex;return q;})();window.QUALITY=QUALITY;

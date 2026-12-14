@@ -26,8 +26,8 @@ function loop(now){requestAnimationFrame(loop);const rawDt=(now-last)/1000;// Sp
   if(AC&&ST.sound){let nv=0;for(const v of vehicles){if(v.ai&&!v.active)continue;const d=Math.hypot(v.pos.x-camP.x,v.pos.z-camP.z);if(v.speed>1)nv+=(v.type==='car'?1:0.7)*Math.min(1,25/(d*d+4));}updateAudio(nv);}}
  if(false&&started&&!perfDone){/*V88：改由效能管理自動調整*/perfT+=dt;perfN++;if(perfT>5){perfDone=true;if(perfN/perfT<28&&PR>1){PR=1;renderer.setPixelRatio(PR);if(composer){composer.setPixelRatio(PR);composer.setSize(innerWidth,innerHeight);}}}}
  liftApply(dt);
- const direct=isTouch&&QUALITY.level==='low'&&!ST.film&&!ST.bloom;
- if(composer&&!direct)composer.render(dt);else renderer.render(scene,camera);}
+ Detail97.tick();
+ if(composer)composer.render(dt);else renderer.render(scene,camera);}
 
 // ===================== 學習區墊高：所有大樓（含走廊）都在 1.2 公尺高的基座上，用樓梯上下；中庭和操場在下面 =====================
 const LIFT=1.2;

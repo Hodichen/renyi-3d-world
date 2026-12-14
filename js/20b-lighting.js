@@ -110,9 +110,11 @@ const StreetLight = (() => {
      }
    }
    const mat=new THREE.MeshLambertMaterial({map:mkTex(canvas,false),alphaTest:.43,side:THREE.DoubleSide});
+   mat.userData.twig=true;
    const pos=[],uv=[],norm=[];
-   for(let j=0;j<23;j++){
-     const y=(j+.5)/11.5-1, a=j*2.39996, r=Math.sqrt(1-y*y);
+   const cards=isTouch?9:23;
+   for(let j=0;j<cards;j++){
+     const y=2*(j+.5)/cards-1, a=j*2.39996, r=Math.sqrt(1-y*y);
      const axis=new THREE.Vector3(r*Math.cos(a),y,r*Math.sin(a));
      const u=new THREE.Vector3(-Math.sin(a),0,Math.cos(a));
      const v=new THREE.Vector3().crossVectors(axis,u);
@@ -130,14 +132,14 @@ const StreetLight = (() => {
    for(const o of list){
      const twig=new THREE.Mesh(geo,mat);
      twig.position.copy(o.position);twig.scale.copy(o.scale);twig.rotation.y=rng()*6.28;
-     o.scale.multiplyScalar(.84);
+     o.scale.multiplyScalar(isTouch ? .94:.84);
      o.parent.add(twig);
    }
    return mat;
  }
  let foliage=null;
  function landscape(){
-   if(!isTouch && QUALITY.level!=='low')foliage=branches();
+   if(isTouch||QUALITY.level!=='low')foliage=branches();
    for(const m of [...LEAF,...LEAFS])m.color.multiply(new THREE.Color(.74,.77,.8));
    // Grouted, bevelled running bond paving. The height channel drives the normal map.
    const n=isTouch?256:512;
@@ -247,6 +249,7 @@ const StreetLight = (() => {
    skyU.lightDir.value.copy(SUN_OFF).normalize();
    skyU.sunTint.value.copy(sun.color).multiplyScalar(night ? .24:1);
    skyU.top.value.set(top);skyU.bot.value.set(base);
+   if(isTouch)scene.fog.color.lerp(skyU.bot.value,.76);
    if(rainOn){
      skyU.top.value.lerp(new THREE.Color(night?'#152239':'#62707f'),.76);
      skyU.bot.value.lerp(scene.fog.color,.8);
