@@ -31,6 +31,7 @@
 <div id="help"><div class="card">
   <h1>操作說明</h1>
   <table>
+    <tr><td>街區挑戰</td><td>按 J 或點「街區挑戰」，參加百米跨欄或收集三重地標章。再按一次可查看進度或退出。</td></tr>
     <tr><td>移動</td><td>WASD／方向鍵（觸控：左下搖桿）</td></tr>
     <tr><td>轉視角</td><td>拖曳畫面</td></tr>
     <tr><td>放大縮小</td><td>雙指捏合、滑鼠滾輪，或右側 ＋／－（鍵盤 = 和 -）</td></tr>
@@ -53,14 +54,14 @@
  <div id="ttFilmCaption" aria-live="polite"></div>
  <button id="ttSkip" type="button">略過片頭 ›</button>
  <div class="tt">
-  <div id="ttBuild"><span class="mini">CURRENT BUILD ・ 三重漫遊</span><strong id="ttBuildVersion">V56</strong><span class="date" id="ttBuildDate">更新日期｜2026/11/23</span></div>
+  <div id="ttBuild"><span class="mini">CURRENT BUILD ・ 三重漫遊</span><strong id="ttBuildVersion">V94</strong><span class="date" id="ttBuildDate">更新日期｜2026/12/14</span></div>
   <div class="ttLogo"><div class="ttSeal">三<br>重</div><div><div class="ttName">漫遊</div><div class="ttSub">SANCHONG AFTERGLOW ・ 仁義街 × 五華國小</div></div></div>
   <div class="ttMenu">
    <button id="ttStart" disabled><b>開始漫遊</b><i>START</i><em id="loading">建造街道中…</em></button>
    <button id="ttDesign" disabled><b>設計角色</b><i>CHARACTER</i></button>
    <button id="ttDay" disabled><b>白天出發</b><i>DAYTIME</i></button>
    <button id="ttHelp"><b>操作說明</b><i>CONTROLS</i></button>
-   <div id="ttHelpBox">左下搖桿移動，拖曳畫面轉視角，「跑」加速、「跳」跳躍。<br>鍵盤：WASD 移動、Shift 跑、空白鍵跳、E 互動 / 上下車、C 設計角色、K 等級技能。<br>走路時鏡頭會慢慢轉到角色背後。</div>
+   <div id="ttHelpBox">按 J 或點「街區挑戰」參加百米跨欄、地標集章。<br>左下搖桿移動，拖曳畫面轉視角，「跑」加速、「跳」跳躍。<br>鍵盤：WASD 移動、Shift 跑、空白鍵跳、E 互動 / 上下車、C 設計角色、K 等級技能。<br>走路時鏡頭會慢慢轉到角色背後。</div>
   </div>
   <div id="ttTitleActions">
    <button type="button" id="ttFilmPlay">▶ 播放電影片頭</button>
@@ -104,7 +105,7 @@
 <script src="js/19-district-osm.js?v=94"></script>
 <script src="js/19b-district-tonghua.js?v=94"></script>
 <script src="js/20-performance.js?v=94"></script>
-<script src="js/21-boot.js?v=94"></script>
+<script src="js/21-boot.js?v=95"></script>
 
 <!-- V71：右下角手機（裡面有 App） -->
 <link rel="stylesheet" href="css/phone.css?v=94">
@@ -118,4 +119,5 @@
 <script src="js/23-music.js?v=94"></script>
 <div id="bgmNow"></div>
 <script src="js/24-taxi.js?v=94"></script>
+<script src="js/25-challenges.js?v=95"></script>
 </body></html>
