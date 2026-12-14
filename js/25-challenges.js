@@ -105,6 +105,10 @@
     if(book.open || busy()) return;
     const list = stops.map((s,i)=>`<span class="stamp ${stamps & (1<<i)?'got':''}">${stamps & (1<<i)?'✓ ':''}${s[1]}</span>`).join('');
     book.innerHTML = `<small>三重漫遊　/　街區挑戰</small><h2>${result || '今天想去哪裡？'}</h2>
+      <section><strong>街機破壞模式</strong>
+      <p>1～3 切換武器，F 施放，Esc 退出。面向大樓使用衝擊波或重力球，耐久歸零時上層會崩落。退出自動復原。</p>
+      <button data-go="arena">前往仁義街體驗區 →</button>
+      <button class="back" data-go="here">在原地開啟</button></section>
       <section><strong>仁義街　100 m 跨欄</strong>
       <p>個人最佳　${record()}<br>移至起點，向前就開始計時。按住 Shift 或點「跑」，踩到薄荷綠線就按空白鍵或「跳」，跨過粉紅欄。每漏一欄加 2 秒，完賽 10～25 EXP。</p>
       <button data-go="race">${PL.veh?'下車後才能參賽':race||result?'再跑一次':'前往起點'} →</button></section>
@@ -119,12 +123,17 @@
     for(const k in keys) keys[k] = false;
     joy.x = joy.y = 0;
     if(race && PL.vel) PL.vel.x = PL.vel.z = 0;
-    book.showModal();
+    for(const btn of book.querySelectorAll('[data-go=arena],[data-go=here]'))btn.disabled=!!PL.veh;
+    book.showModal();book.scrollTop=0;
   }
   book.onclick = e => {
     const action = e.target.dataset.go;
     if(!action) return;
     book.close();
+    if(action==='here'||action==='arena'){
+      clear();Arcade.enter(action==='arena');
+    }
+    if((action==='race'||action==='tour')&&Arcade.active)Arcade.exit();
     if(action==='race') startRace();
     if(action==='end') clear();
     if(action==='tour') {

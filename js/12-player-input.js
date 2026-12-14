@@ -111,9 +111,9 @@ const RIG={kits:{},loading:{}};
    m.onBeforeCompile=sh=>{sh.uniforms.mk3={value:K.mask3};sh.uniforms.sCol={value:sc};sh.uniforms.pCol={value:pc};sh.uniforms.skMul={value:mul};sh.uniforms.own={value:own};
     sh.fragmentShader='uniform sampler2D mk3;uniform vec3 sCol,pCol,skMul;uniform float own;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n vec3 mk=texture2D(mk3,vUv).rgb; float L=dot(diffuseColor.rgb,vec3(.3,.59,.11));\n diffuseColor.rgb=mix(diffuseColor.rgb,sCol*clamp(L/0.62,0.,1.25),mk.r*own);\n diffuseColor.rgb=mix(diffuseColor.rgb,pCol*clamp(L/0.22,0.35,1.6),mk.g*own);\n diffuseColor.rgb*=mix(vec3(1.),skMul,mk.b);');};
    m.customProgramCacheKey=()=>'rigmat3';}
-  return K.tints[id]=m;};
+  Portrait.finish(m,key==='SUIT'?'suit':'body');return K.tints[id]=m;};
  RIG.hair=function(K,o,col){const id='h'+o.name+col;if(K.tints[id])return K.tints[id];const m=o.material.clone();const c=new THREE.Color(col);
-  m.onBeforeCompile=sh=>{sh.uniforms.hCol={value:c};sh.fragmentShader='uniform vec3 hCol;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n float hl=dot(diffuseColor.rgb,vec3(.3,.59,.11)); diffuseColor.rgb=hCol*(0.4+hl*1.5);');};m.customProgramCacheKey=()=>id;return K.tints[id]=m;};
+  m.onBeforeCompile=sh=>{sh.uniforms.hCol={value:c};sh.fragmentShader='uniform vec3 hCol;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n float hl=dot(diffuseColor.rgb,vec3(.3,.59,.11)); diffuseColor.rgb=hCol*(0.4+hl*1.5);');};m.customProgramCacheKey=()=>id;Portrait.finish(m,'hair');return K.tints[id]=m;};
 })();
 function rigKeyFor(av){return av.body==='SUIT'?'SUIT':av.body==='F'?'F':(av.uniform==='pe'?'PE':'M');}
 /*V72：新雨傘——8 片傘布有圓弧下垂、傘骨沿著傘面、尖頂、J 型木柄；從手往上直直撐*/
@@ -139,10 +139,7 @@ function rigBuild(c,av,K,key){
   if(o.name.startsWith('Hair_')&&!/lash/.test(o.name)){if(av.hair&&o.visible)o.material=RIG.hair(K,o,av.hair);}else if(!o.name.startsWith('Hair_'))o.material=mat;});
  c.g.add(m);c.rt.visible=false;const mx=new THREE.AnimationMixer(m);const U=mkUmb((c._o&&c._o.umbrella)||(c===player?'#2d3142':null));c.g.add(U);
  const b=n=>m.getObjectByName(K.pre+n);
- if(av.bag){const sp=b('Spine2')||b('Spine1');if(sp){const bg=new THREE.Group(),bm=new THREE.MeshStandardMaterial({color:av.bag,roughness:.7});
-   const bx=new THREE.Mesh(new THREE.BoxGeometry(.3,.36,.13),bm);bx.castShadow=true;bg.add(bx);const fl=new THREE.Mesh(new THREE.BoxGeometry(.31,.14,.03),new THREE.MeshStandardMaterial({color:new THREE.Color(av.bag).multiplyScalar(.75),roughness:.7}));fl.position.set(0,.1,-.075);bg.add(fl);
-   for(const x of[-.1,.1]){const st=new THREE.Mesh(new THREE.BoxGeometry(.035,.34,.02),new THREE.MeshStandardMaterial({color:'#2b2b2b'}));st.position.set(x,.02,.19);bg.add(st);}
-   bg.position.set(0,.0,-.2);sp.add(bg);}}
+ if(av.bag){const sp=b('Spine2')||b('Spine1');if(sp)sp.add(Portrait.bag(av.bag));}
  // 先播一格待機，避免出現 T 字姿勢
  const ia=mx.clipAction(K.clips.idle);ia.play();mx.update(0.01);
  return {m,mx,K,acts:{idle:ia},cur:ia,curName:'idle',RH:b('RightHand'),SP:b('Spine1')||b('Spine'),U};}
