@@ -268,11 +268,11 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
     if(rnd()<0.6){g.fillStyle='#3f8a3a';g.beginPath();g.arc(x+20+rnd()*100,wy+wh-12,9,0,7);g.fill();}}},true);return litMat(m,e,2);})();
  const SIDEP=(o,south,y,w,h,mat)=>vplane(FE+w/2+0.2,y,south?o.z2+0.06:o.z1-0.06,w,h,mat,south?0:Math.PI);
  const MANN=(x,z,c)=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.26,1.1,10),M(c));b.position.set(x,0.85,z);S.add(b);const t=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.15,0.45,10),M('#efe6dc'));t.position.set(x,1.62,z);S.add(t);const hd=new THREE.Mesh(new THREE.SphereGeometry(0.1,10,8),M('#efe6dc'));hd.position.set(x,1.95,z);S.add(hd);cyl(x,0.16,z,0.02,0.02,0.15,M('#888'),6);};
- // 傑升通信（碧華街口轉角）：藍色弧形大招牌＋黃色條、藍色直立招牌、手機市場最低價立牌
+ // 傑昇通信（碧華街口轉角）：藍色弧形大招牌＋黃色條、藍色直立招牌、手機市場最低價立牌
  const JIE=TXE(512,144,(g,W,H)=>{g.fillStyle='#2a7ad8';g.fillRect(0,0,W,H);g.fillStyle='#f2c430';g.fillRect(0,H-38,W,38);g.fillStyle='#1d3a9a';g.beginPath();g.moveTo(70,14);g.lineTo(116,92);g.lineTo(24,92);g.closePath();g.fill();g.strokeStyle='#f0b050';g.lineWidth=5;g.beginPath();g.ellipse(70,58,44,14,-0.2,0,7);g.stroke();
-   g.lineWidth=6;g.strokeStyle='#1d3a7a';g.font=`900 66px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.strokeText('傑 升 通 信',320,56);g.fillStyle='#e8eef8';g.fillText('傑 升 通 信',320,56);SH_TXT(g,'空機破盤・手機保險・門號申辦・高價回估・三重五華門市',W/2,H-19,20,'#1d3a7a');},0.45);
+   g.lineWidth=6;g.strokeStyle='#1d3a7a';g.font=`900 66px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.strokeText('傑 昇 通 信',320,56);g.fillStyle='#e8eef8';g.fillText('傑 昇 通 信',320,56);SH_TXT(g,'空機破盤・手機保險・門號申辦・高價回估・五華街133號',W/2,H-19,20,'#1d3a7a');},0.45);
  D64.jie=o=>{const{z1,z2}=o,zc=(z1+z2)/2,w=z2-z1;FP(zc,GH+0.65,w-0.3,1.5,JIE);SIDEP(o,true,GH+0.65,6,1.5,JIE);
-  VBOX(z1+0.5,GH+3.0,4.4,TXE(96,400,(g,W,H)=>{g.fillStyle='#2a7ad8';g.fillRect(0,0,W,H);g.strokeStyle='#fff';g.lineWidth=4;g.strokeRect(4,4,W-8,H-8);for(let i=0;i<4;i++)SH_TXT(g,'傑升通信'[i],W/2,60+i*88,64,'#fff');},0.45),'#2a7ad8');
+  VBOX(z1+0.5,GH+3.0,4.4,TXE(96,400,(g,W,H)=>{g.fillStyle='#2a7ad8';g.fillRect(0,0,W,H);g.strokeStyle='#fff';g.lineWidth=4;g.strokeRect(4,4,W-8,H-8);for(let i=0;i<4;i++)SH_TXT(g,'傑昇通信'[i],W/2,60+i*88,64,'#fff');},0.45),'#2a7ad8');
   for(const zz of[z1+0.7,z2-0.7])void 0;
   void 0;};
  // 上憶鑰匙刻印行：白色招牌＋黑色鑰匙、「碧華街404號 →」
@@ -672,7 +672,7 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
    [3.6,'多肴小吃','food','#f8f8f4','#5a2a2a','鍋燒・炒飯・炒烏龍',{fl:4,fv:BEIGE,nosign:1,d64:'dk'}],[3.4,'台南鱔魚意麵','food','#f6d21e','#d42a2a','',{fl:4,fv:BEIGE,nosign:1,d64:'shan'}],[5.6,'明逵書局','books','#f2dc4a','#d42a2a','文具・漫畫・禮品・玩具',{fl:4,fv:BEIGE,nosign:1,d64:'mk2'}],
    [4.5,'麵包坊','food','#5a2a2a','#f2e0c8','',{fl:4,fv:BEIGE,nosign:1,d64:'bak'}]]],
   // V68：碧華街～141巷（照 Google 街景 133／158）
-  [-135,-176,[[7.5,'傑升通信','phone','#2a7ad8','#fff','手機・平板',{fl:4,facm:CAGE,nosign:1,d64:'jie'}],[3.6,'上憶鑰匙刻印行','office','#fbfaf4','#c8302a','配鎖・刻印',{fl:4,fv:BEIGE,nosign:1,d64:'key'}],[3.6,'公寓','door',0,0,'',{fl:4,fv:BEIGE}],
+  [-135,-176,[[7.5,'傑昇通信','phone','#2a7ad8','#fff','手機・平板',{fl:4,facm:CAGE,nosign:1,d64:'jie'}],[3.6,'上憶鑰匙刻印行','office','#fbfaf4','#c8302a','配鎖・刻印',{fl:4,fv:BEIGE,nosign:1,d64:'key'}],[3.6,'公寓','door',0,0,'',{fl:4,fv:BEIGE}],
    [7,'池上飯包','food','#f6d21e','#d42a2a','外送 2857-8299',{fl:4,fv:BEIGE,nosign:1,d64:'chi'}],[6,'北海道炙烤拉麵','food','#ece4d0','#1d1d1f','',{fl:4,facm:SPECK,nosign:1,d64:'hok'}],[7,'莎威馬の店','food','#f2a050','#e8502a','漢堡・三明治・咖啡',{fl:4,facm:SPECK,nosign:1,d64:'saw'}]]],
   [-184,-247,[[6.5,'喜芝莓名品','clothes','#d83a8a','#fff','BEAUTY BLOSSOMING',{fl:4,facm:SPECK,nosign:1,d64:'xzm'}],[6,'維新診所','clinic','#2a4ab0','#fff','家庭醫學科',{fl:4,facm:SPECK,nosign:1,d64:'wx'}],[5.5,'甜不辣牛肉麵','food','#f6f4ee','#1d1d1f','Since 2011',{fl:4,facm:SPECK,nosign:1,d64:'tbl'}],
    [5,'立方社區','door',0,0,'',{fl:5,fv:BEIGE,d64:'lif'}],[14,'慧文幼兒園','kinder','#f4f2ee','#2a8a4a','WELCOME',{castle:1,fl:2}],[8,'WeLEADZ 學習中心','kinder','#efeee9','#6a4a2a','',{fl:3,fv:WHITE,nosign:1,d64:'wl'}],
@@ -682,7 +682,7 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
    [12.5,'7-TEN 七拾便利','conv','#ffffff','#008061','重華門市',{fl:10,facm:VENT,band:'#f58220',band2:'#e5202e',d64:'s7',ws:1}],[7,'喬丹上頂國中文理','school','#f6d21e','#c8302a','小一到國三完整的教育規劃',{fl:6,fv:TAN,d64:'jd1',board:'國中文理 段考衝刺',board2:'數學  理化  國文'}],[8,'喬丹美語','school','#f6d21e','#c8302a',"Jordan's Language System",{fl:6,fv:TAN,d64:'jd2'}],
    [7,'大樓門廳','door',0,0,'',{fl:2,fv:BRICK,d64:'lobby'}],[8,'奧昇英國小學','school','#f4f4f2','#1d1d1f','OXEN ENGLISH SCHOOL',{fl:3,fv:BRICK,nosign:1,d64:'oxen',wall:'#e8eef8',board:'OXEN ENGLISH',board2:'Oxford  Cambridge'}],[5,'車道','door',0,0,'',{fl:3,fv:BRICK,d64:'drive'}],
    [9,'上頂文理補習班','school','#8ac83a','#fff','上頂文理補習班',{fl:3,fv:BRICK,nosign:1,d64:'s215'}],[3.6,'公寓','door',0,0,'',{fl:3,fv:TAN,d64:'gate'}],[4.5,'公寓','door',0,0,'',{fl:5,fv:PINK,d64:'orng'}],[5,'公寓','door',0,0,'',{fl:4,fv:BEIGE}],
-   [16,'慧文兒童領袖托兒所','kinder','#7a2232','#fff','',{fl:2,fv:WHITE,nosign:1,d64:'lead'}],[5,'公寓','door',0,0,'',{fl:6,fv:BEIGE}],[8,'丁實寵物沙龍精品店','pet','#f2c12e','#c8302a','美容・旅館',{fl:5}],[6,'KW 寵物美容','pet','#c8302a','#fff','',{fl:4}],[6,'公寓','door',0,0,'',{fl:5}]]]];
+   [16,'慧文兒童領袖托兒所','kinder','#7a2232','#fff','',{fl:2,fv:WHITE,nosign:1,d64:'lead'}],[5,'公寓','door',0,0,'',{fl:6,fv:BEIGE}],[8,'丁寶寵物沙龍精品店','pet','#f2c12e','#c8302a','美容・旅館',{fl:5}],[6,'KW 寵物美容','pet','#c8302a','#fff','',{fl:4}],[6,'公寓','door',0,0,'',{fl:5}]]]];
 // 西側（雙號，門朝東）
  const W=[
   // V71：西側 照 Google 街景（由南往北；每段第一間是南邊那間）
@@ -770,12 +770,25 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
   if(o.green){boxR(side>0?FE:FW-0.4,side>0?FE+0.4:FW,z1,z2,GH,10,M('#2a8a4a'),{});}
  }
  buildSide(1,E);buildSide(-1,W);V64_after();
+ for(const sh of WH2.shops){
+   const no={'傑昇通信':133,'丁寶寵物沙龍精品店':213}[sh.n];
+   if(no)sh.no=no;
+ }
+ streetPlate(FE-.7,-394.4,'五華街241巷','#1f4f8a',Math.PI/2);
+ for(const c of [BI_Z,FR_Z]){
+   const p=LJ(-18,c-5.6);
+   streetPlate(p[0],p[1],c===BI_Z?'碧華街':'仁義街',undefined,JX_RY);
+   flat(jxW(c)-2.3,c,7.3,2.8,P_ZEB,.031,Math.PI/2);
+ }
+ streetPlate(FW+1,BI_Z+5,'五華街');
+ 
  /*V92：第 1～5 段騎樓停機車（每間店兩側各一台，門口留空）*/
  for(const sh of WH2.shops)if(sh.side<0&&sh.z>156&&sh.z<249)for(const dz of[-2.2,-1.4,1.4,2.2])if(rnd()<0.7)decorScooter(FW-1.5,sh.z+dz,Math.PI/2+R(-0.15,0.15));
  // ---------- 西側：碧華國小（碧華街以北）＋南端住宅 ----------
- {const x1=-392,x2=FW,zA=-135,zB=-381;sidewalk(FW-4,zB,FW,zA,'paver');
+ {const x1=-392,x2=FW,zA=-135,zB=-338;sidewalk(FW-4,zB,FW,zA,'paver');
   const FENCE=M('#3a5a3a'),WALL=M('#a8a49b');boxR(FW-4.3,FW-4,zB,zA,0.15,0.9,WALL,{col:1});for(let z=zB;z<zA;z+=2.4)boxR(FW-4.25,FW-4.05,z,z+0.06,1.05,1.3,FENCE,{cast:false});boxR(FW-4.25,FW-4.05,zB,zA,2.3,0.06,FENCE,{cast:false});
   for(let z=zA-4;z>zB+3;z-=8.5){tree(FW-2,z,1.3,'big');boxR(FW-3,FW-1,z-1,z+1,0.15,0.35,[CURB,CURB,grassMat(),CURB,CURB,CURB],{cast:false,col:1});}
+  sidewalk(x1,-376,FW-14.5,zB,'conc');mapRects.push([x1,-376,FW-14.5,zB,'#c9c2b0']);
   sidewalk(x1,zB,FW-4.3,zA,'conc');mapRects.push([x1,zB,FW-4.3,zA,'#c9c2b0']);
   const SB=(()=>{const[m,e]=tex2(384,205,(g,e,W,H)=>{g.fillStyle='#d8cdb4';g.fillRect(0,0,W,H);g.fillStyle='#c8302a';g.fillRect(0,H*0.62,W,10);for(const x of[20,200]){glassFill(g,x,40,160,90);if(rnd()<0.4){e.fillStyle='#fff1d0';e.fillRect(x+3,43,154,84);}}},true);return litMat(m,e,2);})();
   for(const[za,zb,h]of[[-150,-200,13],[-215,-245,16],[-265,-320,13],[-330,-370,10]]){boxR(-364,-344,zb,za,0,h,[SB,SB,ROOFM,MAT_CEIL,SB,SB],{tu:6,tv:3.2,col:1,block:1,map:'#d8cdb4'});}
@@ -795,7 +808,7 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
  // ---------- 道路：人行道、標線、斑馬線、機車格 ----------
  const CROSS=[[117,2.5,'五華街71巷'],[153,3,'五華街53巷'],[92,3,'仁愛街425巷／五華街75巷'],[37.5+2.5,2.5,'五華街87巷'],[5.5,4,'五華街93巷'],[FH_Z,3.5,'富華街'],[FU_Z,3.5,'富福街'],[BI_Z,4,'碧華街'],[FR_Z,4,'五華街141巷'],[-250,3,'五華街163巷'],[-388,4,'溪尾街']];
  const WCROSS=[/*V92：377巷、五福街、397巷、92巷*/[237.6,3],[210.9,3],[187,3],[167,2],[117,2.5],[134,2.5],[153,3],[92,3],[34,2.5],[5,2.5],[FH_Z,3.5],[FU_Z,3.5],[BI_Z,4]];
- const gapsE=CROSS.map(c=>[c[0]-c[1]-0.01,c[0]+c[1]+0.01]),gapsW=WCROSS.map(c=>[c[0]-c[1],c[0]+c[1]]);
+ const gapsE=CROSS.filter(c=>c[2]!=='溪尾街').map(c=>[c[0]-c[1]-0.01,c[0]+c[1]+0.01]),gapsW=WCROSS.map(c=>[c[0]-c[1],c[0]+c[1]]);
  const segs=(gaps,a,b)=>{const s=[];let z=a;for(const[g1,g2]of[...gaps].sort((p,q)=>p[0]-q[0])){if(g2<a||g1>b)continue;if(g1>z)s.push([z,g1]);z=Math.max(z,g2);}if(z<b)s.push([z,b]);return s;};
  for(const[a,b]of segs(gapsE,-392,ZE))sidewalk(X+7,a,FE,b,'paver');
  for(const[a,b]of segs(gapsW,-135,ZE))sidewalk(FW,a,X-7,b,'paver');
@@ -804,7 +817,7 @@ const WH2={X:-318,FE:-307,FW:-329,AD:2.6,SD:9.6,BD:15,GH:3.54,shops:[]};
   for(let z=a+1;z<b-1;z+=1.1){if(z>-260&&rnd()<0.42)decorScooter(X+5.7,z,Math.PI/2+R(-.12,.12));if(rnd()<0.42&&z>-135)decorScooter(X-5.7,z,-Math.PI/2+R(-.12,.12));}
   for(const s of[1,-1])for(let z=a+0.5;z<b-0.5;z+=1.1)flat(X+s*5.7,z,2,0.06,P_WHITE,0.026);}
  for(const[c,hw,name]of CROSS){for(let k=-6;k<=6;k+=1.2)flat(X+k,c+hw+1.4,0.6,2.4,P_WHITE,0.027);for(let k=-6;k<=6;k+=1.2)flat(X+k,c-hw-1.4,0.6,2.4,P_WHITE,0.027);
-  if(name){streetPlate(FE-0.6,c+hw+0.6,name,'#1f4f8a',Math.PI/2);}const pole=new THREE.MeshLambertMaterial({map:tex(32,128,(g,W,H)=>{for(let y=-W;y<H;y+=16){g.fillStyle=(Math.floor(y/16)%2)?'#111':'#f2c12e';g.beginPath();g.moveTo(0,y);g.lineTo(W,y+W/2);g.lineTo(W,y+W/2+16);g.lineTo(0,y+16);g.fill();}},false)});
+  if(name){streetPlate(name==='溪尾街'?FW+0.6:FE-0.6,c+hw+0.6,name,'#1f4f8a',Math.PI/2);}const pole=new THREE.MeshLambertMaterial({map:tex(32,128,(g,W,H)=>{for(let y=-W;y<H;y+=16){g.fillStyle=(Math.floor(y/16)%2)?'#111':'#f2c12e';g.beginPath();g.moveTo(0,y);g.lineTo(W,y+W/2);g.lineTo(W,y+W/2+16);g.lineTo(0,y+16);g.fill();}},false)});
   cyl(X+7.4,0.15,c+hw+0.6,0.14,0.16,2.2,pole,10);cyl(X+7.4,2.35,c+hw+0.6,0.12,0.14,6.5,M('#8a8f94'),8);addCol(X+7.25,c+hw+0.45,X+7.55,c+hw+0.75);}
  for(let z=-380;z<ZE;z+=32)lamp(X+7.2,z,-1,LAMP_LED,'#e8f0ff',2.2);
  // 十字路口黃網（富福街、141巷、163巷）

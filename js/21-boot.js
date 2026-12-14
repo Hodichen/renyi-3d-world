@@ -25,7 +25,7 @@ for(const id of['ttStart','ttDesign','ttDay'])document.getElementById(id).disabl
  * Audio starts ONLY after a user click (browser autoplay policy).
  * No licensed tracks or external media files.
  */
-const GAME_META={version:'V98',updated:'2026/12/14',feature:'開局裝備、五華街路網與校區定位修正'};
+const GAME_META={version:'V99',updated:'2026/12/14',feature:'五華街北段接通、店面門牌與路口定位'};
 window.GAME_META=GAME_META;
 document.getElementById('ttBuildVersion').textContent=GAME_META.version;
 document.getElementById('ttBuildDate').textContent='更新日期｜'+GAME_META.updated;

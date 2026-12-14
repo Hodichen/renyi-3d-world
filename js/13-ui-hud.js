@@ -7,14 +7,28 @@
 // =====================================================================
 const locEl=document.getElementById('loc'),promptEl=document.getElementById('prompt'),speedEl=document.getElementById('speed');
 function locationName(x,z){
+ const dx=x-WH2.X;
+ if(Math.abs(dx)<=7.1){
+   if(Math.abs(z+388)<5)return ['五華街 × 溪尾街','往西接溪尾街'];
+   if(Math.abs(z+398)<3)return ['五華街 × 241巷','往東進巷'];
+   if(Math.abs(z-FR_Z)<4)return ['五華街 × 141巷','往東接仁義街'];
+   if(Math.abs(z+250)<3)return ['五華街 × 163巷','碧華國小'];
+ }
+ if(z>=-412&&z<=JX_END&&Math.abs(x-jxC(z))*JXD.z<=JX_HW){
+   if(Math.abs(z-BI_Z)<5)return ['集賢路 × 碧華街','進安公園方向'];
+   if(Math.abs(z-FR_Z)<5)return ['集賢路 × 仁義街','五華國小方向'];
+   if(!(Math.abs(x-jxC(z))<4.5&&z>MRT_Z1&&z<MRT_Z2))return ['集賢路','五華國小 ・ 重劃區'];
+ }
+ if(Math.abs(x-JA_X)<5&&Math.abs(z-BI_Z)<5)return ['進安街 × 碧華街','進安公園'];
+ if(x<-150&&x>WH2.X&&Math.abs(z-FR_Z)<4)return ['五華街141巷','五華街方向'];
  const road=window.streetAt98?.(x,z);
  if(road&&road!=='五華街')return [road,'新北市三重區'];
- if(x>=-470&&x<WH2.FW&&z>-378&&z<-138)return ['碧華國小','五華街 160 號'];
- if(road==='五華街'||(Math.abs(x-WH2.X)<=11&&z>=ZMIN&&z<ZE)){
+ if(x>=-470&&x<WH2.FW&&(x<-343.5||z>-338)&&z>-376&&z<-138)return ['碧華國小','五華街 160 號'];
+ if(road==='五華街'||(Math.abs(x-WH2.X)<=14&&z>=ZMIN&&z<ZE)){
    for(const [c,n] of [[BI_Z,'碧華街'],[FU_Z,'富福街'],[FH_Z,'富華街']])
      if(Math.abs(z-c)<5)return ['五華街 × '+n,'新北市三重區'];
    let label='新北市三重區',d=15;
-   for(const sh of WH2.shops){const r=Math.hypot(x-sh.x,z-sh.z);if(r<d){label=sh.n;d=r;}}
+   for(const sh of WH2.shops){const r=Math.hypot(x-sh.x,z-sh.z);if(r<d){label=sh.no?sh.n+' ・ '+sh.no+'號':sh.n;d=r;}}
    return ['五華街',label];
  }
  if(z<SCH.z1||x<-470)return ['三重區','新北市'];
@@ -58,7 +72,9 @@ function drawMapBg(){const g=mapBg.getContext('2d');g.fillStyle='#3b3f45';g.fill
  g.font=`900 20px ${FONT}`;g.textAlign='center';g.textBaseline='middle';
  const lab=(t,x,z,rot)=>{g.save();g.translate((x-mapOX)*2,(z-mapOZ)*2);if(rot)g.rotate(rot);g.lineWidth=5;g.strokeStyle='rgba(0,0,0,.7)';g.strokeText(t,0,0);g.fillStyle='#fff';g.fillText(t,0,0);g.restore();};
  for(const[pts,col]of mapPolys){g.fillStyle=col;g.beginPath();pts.forEach((p,k)=>{const X=(p[0]-mapOX)*2,Y=(p[1]-mapOZ)*2;k?g.lineTo(X,Y):g.moveTo(X,Y);});g.closePath();g.fill();}
- lab('仁義街',0,60,-Math.PI/2);lab('仁義街',0,-60,-Math.PI/2);lab('仁義街',60,FR_Z);lab('碧華街',-40,BI_Z);lab('富福街',-40,FU_Z);lab('富華街',-40,FH_Z);lab('通華街',50,TH_Z);lab('進安街',JA_X,40,-Math.PI/2);for(const z of [-590,-370,-220,-50,120])lab('五華街',WH2.X,z,-Math.PI/2);lab('碧華國小',-400,-250);lab('五華公園',-128,81);lab('集賢路',jxC(-280),-280,-Math.PI/2+JX_RY);lab('五華國小',0,-285);lab('新北高中',-100,-355);lab('進安公園',37,-154);
+ lab('溪尾街',-364,-381,-.14);lab('241巷',-291,-401,-.18);lab('141巷',-267,FR_Z);
+ lab('碧華街',-258,BI_Z);lab('碧華街',110,BI_Z);lab('集賢路',jxC(-155),-155,Math.PI/2-JX_RY);
+ lab('仁義街',0,60,-Math.PI/2);lab('仁義街',0,-60,-Math.PI/2);lab('仁義街',60,FR_Z);lab('碧華街',-40,BI_Z);lab('富福街',-40,FU_Z);lab('富華街',-40,FH_Z);lab('通華街',50,TH_Z);lab('進安街',JA_X,40,-Math.PI/2);for(const z of [-590,-370,-220,-50,120])lab('五華街',WH2.X,z,-Math.PI/2);lab('碧華國小',-400,-250);lab('五華公園',-128,81);lab('集賢路',jxC(-280),-280,Math.PI/2-JX_RY);lab('五華國小',0,-285);lab('新北高中',-100,-355);lab('進安公園',37,-154);
  g.font=`700 13px ${FONT}`;for(const a of ALLEYS){if(a.name==='巷弄')continue;g.fillStyle='rgba(255,255,255,.75)';g.fillText(a.name.replace('仁義街','').replace('五華街',''),(-40-mapOX)*2,(a.z-mapOZ)*2);}}
 const mapCv=document.getElementById('map'),mapG=mapCv.getContext('2d');
 function drawMap(){const W=mapCv.width,sc=1.1;const px=PL.pos.x,pz=PL.pos.z;
